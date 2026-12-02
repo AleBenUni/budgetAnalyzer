@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAR Polymers s.r.l. - Conto Economico 2022</title>
+
+  <!-- Bootstrap 6.0.0-alpha.2 (solo CSS via CDN, senza npm né JS) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" />
+  <!-- Foglio di stile separato -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- Intestazione con selettore tema puro CSS -->
+    <header class="topbar py-2 mb-3">
+      <div class="container-fluid px-3 lg:px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <strong class="fs-md">FAR Polymers s.r.l.</strong>
+          <span class="muted-text ms-2">Controllo di Gestione — Anno 2022</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="theme-switch" role="group" aria-label="Selettore tema">
+            <input type="radio" name="tema" id="theme-auto" class="theme-radio" checked />
+            <label for="theme-auto" class="theme-label">Auto</label>
+
+            <input type="radio" name="tema" id="theme-light" class="theme-radio" />
+            <label for="theme-light" class="theme-label">Chiaro</label>
+
+            <input type="radio" name="tema" id="theme-dark" class="theme-radio" />
+            <label for="theme-dark" class="theme-label">Scuro</label>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container-fluid px-3 lg:px-4 pb-4">
+
+      <!-- ========================================================= -->
+      <!-- RIGA 1: CE CONSUNTIVO 2022 / BUDGET   +   + CALCOLO       -->
+      <!-- ========================================================= -->
+      <div class="row g-3 mb-3 align-items-stretch">
+
+        <!-- SINISTRA: CE CONSUNTIVO 2022 / BUDGET (Completamente flessibile) -->
+        <div class="col-12 lg:col-8 d-flex">
+          <section class="box-sezione w-100 d-flex flex-column">
+            <div class="box-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <h1 class="h6 mb-0 fw-bold">CE Consuntivo 2022 / Budget</h1>
+                <div class="fs-sm muted-text">
+                  Voci, Consuntivo e Budget modificabili · righe aggiungibili e rimovibili
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="form-field fs-sm mb-0">
+                  <input class="check" type="checkbox" id="auto-calcolo" checked />
+                  <label for="auto-calcolo">
+                    Aggiorna all'uscita / Invio
+                  </label>
+                </div>
+                <button type="button" class="btn btn-calcola btn-sm">Calcola</button>
+              </div>
+            </div>
+
+            <div class="ce-scroll flex-grow-1">
+              <table class="table table-bordered table-sm table-ce">
+                <thead>
+                  <tr>
+                    <th class="col-voce">Voce</th>
+                    <th class="num col-consuntivo">Consuntivo (€)</th>
+                    <th class="num col-budget">Budget (€)</th>
+                    <th class="col-note d-none md:d-table-cell">Note</th>
+                    <th class="col-azioni" title="Rimuovi riga"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- SEZIONE A: RICAVI -->
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Ricavi delle vendite di prodotti finiti" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="61.294.659" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="69.310.073" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Foglio2 (PF)" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Ricavi vendite materie prime - Riaddebiti MP a Gamma" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="528.227" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="196.584" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Foglio2 (MP)" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Ricavi conto lavorazione - Gamma e Polikemia" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="1.877.590" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="2.489.619" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Foglio2 (PCL)" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Altri ricavi e lavori in economia" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="120.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="120.000" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Costante" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Variazione prodotti finiti" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="500.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="0" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Prodotto = venduto" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-aggiungi">
+                    <td colspan="5">
+                      <button type="button" class="btn-add-row">+ Aggiungi voce in Ricavi (A)</button>
+                    </td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>A) TOTALE RICAVI PRODUZIONE</td>
+                    <td class="num">64.320.476</td>
+                    <td class="num">72.116.276</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- SEZIONE B: MATERIE PRIME -->
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Acquisto materie prime" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-49.370.806" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-52.760.921" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="CMP + cambio USD" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Variazione scorte" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="2.500.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="0" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Prodotto = venduto" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-aggiungi">
+                    <td colspan="5">
+                      <button type="button" class="btn-add-row">+ Aggiungi voce in Materie Prime (B)</button>
+                    </td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>B) TOTALE COSTI MATERIE PRIME</td>
+                    <td class="num">-46.870.806</td>
+                    <td class="num">-52.760.921</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- SEZIONE C: COSTI VARIABILI -->
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Costo energia totale" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-5.167.840" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-4.992.848" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Da + Calcolo Energia" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Materiali di consumo" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-175.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-153.750" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="+2,5% vs 2021" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Pulizia e smaltimento rifiuti" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-519.960" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-449.212" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="10,24 €/t emulsioni" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-aggiungi">
+                    <td colspan="5">
+                      <button type="button" class="btn-add-row">+ Aggiungi voce in Costi Variabili (C)</button>
+                    </td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>C) COSTI VARIABILI DI PRODUZIONE</td>
+                    <td class="num">-5.862.800</td>
+                    <td class="num">-5.595.810</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- SEZIONE D: COSTI DI VENDITA -->
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Trasporti e oneri di vendita + acquisto" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-1.000.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-1.476.695" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="40 € × 1,08 / t" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Costo di vendita - Provvigioni - Enasarco" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-550.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-881.789" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="2% su polveri" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-aggiungi">
+                    <td colspan="5">
+                      <button type="button" class="btn-add-row">+ Aggiungi voce in Costi di Vendita (D)</button>
+                    </td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>D) TOTALE COSTI DI VENDITA</td>
+                    <td class="num">-1.550.000</td>
+                    <td class="num">-2.358.484</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- E) MOL -->
+                  <tr class="riga-margine">
+                    <td>E) MARGINE OPERATIVO LORDO (A-B-C-D)</td>
+                    <td class="num">10.036.871</td>
+                    <td class="num">11.401.061</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- SEZIONE F: COSTI FISSI DI PRODUZIONE -->
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Costo del personale" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-5.650.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-5.575.786" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Ipotesi tredicesima" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Manutenzioni" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-1.100.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-1.050.000" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="2021 + 150.000" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Altri oneri del personale" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-305.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-307.500" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="+2,5% vs 2021" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Assicurazioni" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-145.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-151.700" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="+2,5% vs 2021" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Consulenze tecniche e canoni acque" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-307.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-309.550" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="+2,5% vs 2021" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Costo per godimento di beni di terzi" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-209.500" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-212.175" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="+2,5% vs 2021" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-aggiungi">
+                    <td colspan="5">
+                      <button type="button" class="btn-add-row">+ Aggiungi voce in Costi Fissi Prod. (F)</button>
+                    </td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>F) TOTALE COSTI FISSI DI PRODUZIONE</td>
+                    <td class="num">-7.716.500</td>
+                    <td class="num">-7.606.711</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- SEZIONE G: STRUTTURA COMM./AMM.VA -->
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Consulenze e amministratori" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-556.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-563.750" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="+2,5% vs 2021" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Spese ufficio varie e oneri diversi di gestione" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-297.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-307.500" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="+2,5% vs 2021" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Imposte e tasse varie non sul reddito" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-98.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-102.500" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="+2,5% vs 2021" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-aggiungi">
+                    <td colspan="5">
+                      <button type="button" class="btn-add-row">+ Aggiungi voce in Struttura Comm./Amm.va (G)</button>
+                    </td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>G) TOTALE COSTI STRUTTURA COMM./AMM.VA</td>
+                    <td class="num">-951.000</td>
+                    <td class="num">-973.750</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- H) EBITDA -->
+                  <tr class="riga-margine">
+                    <td>H) REDDITO OPERATIVO (EBITDA) (E-F-G)</td>
+                    <td class="num">1.369.371</td>
+                    <td class="num">2.820.600</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- SEZIONE I: AMMORTAMENTI -->
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Ammortamenti immobilizzazioni immateriali" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-190.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-275.000" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Aliquota 10%" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Ammortamenti immobilizzazioni materiali" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-810.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-810.000" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="Svalutazione crediti" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-25.000" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="0" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-aggiungi">
+                    <td colspan="5">
+                      <button type="button" class="btn-add-row">+ Aggiungi voce in Ammortamenti (I)</button>
+                    </td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>I) TOTALE AMMORTAMENTI</td>
+                    <td class="num">-1.025.000</td>
+                    <td class="num">-1.085.000</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- L) EBIT -->
+                  <tr class="riga-margine">
+                    <td>L) MARGINE OPERATIVO NETTO (EBIT) (H-I)</td>
+                    <td class="num">344.371</td>
+                    <td class="num">1.735.600</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+
+                  <!-- M, N, O, P, IMPOSTE, NETTO -->
+                  <tr>
+                    <td><input type="text" class="input-cell" value="M) Oneri e proventi finanziari netti" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-136.589" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="-87.500" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>N) REDDITO OPERATIVO GEST. CARATTERISTICA (L-M)</td>
+                    <td class="num">207.781</td>
+                    <td class="num">1.648.100</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><input type="text" class="input-cell" value="O) Oneri e proventi straordinari netti" aria-label="Nome voce" /></td>
+                    <td><input type="text" class="input-cell num" value="-130.504" aria-label="Consuntivo" /></td>
+                    <td><input type="text" class="input-cell input-budget num" value="0" aria-label="Budget" /></td>
+                    <td class="d-none md:d-table-cell"><input type="text" class="input-cell input-note" value="Non ipotizzati" aria-label="Note" /></td>
+                    <td class="col-azioni"><button type="button" class="btn-del-row" title="Rimuovi voce">×</button></td>
+                  </tr>
+                  <tr class="riga-subtotale">
+                    <td>P) RISULTATO ANTE IMPOSTE (N-O)</td>
+                    <td class="num">77.277</td>
+                    <td class="num">1.648.100</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>Imposte sul reddito</td>
+                    <td class="num">-23.183</td>
+                    <td class="num">-494.430</td>
+                    <td class="muted-text d-none md:d-table-cell">30% su ante imposte</td>
+                    <td></td>
+                  </tr>
+                  <tr class="riga-finale">
+                    <td>RISULTATO NETTO</td>
+                    <td class="num">54.094</td>
+                    <td class="num">1.153.670</td>
+                    <td class="d-none md:d-table-cell"></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- DESTRA: + CALCOLO (Specifici precaricati) -->
+        <div class="col-12 lg:col-4 d-flex">
+          <aside class="box-sezione w-100 d-flex flex-column">
+            <div class="box-header d-flex justify-content-between align-items-center">
+              <h2 class="h6 mb-0 fw-bold">+ Calcolo</h2>
+              <span class="fs-sm muted-text">Parametri specifici</span>
+            </div>
+
+            <div class="p-3 d-flex flex-column gap-3 flex-grow-1">
+              <!-- Parametri energetici -->
+              <div>
+                <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">
+                  Energia e Quote CO₂
+                </div>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="p-metano">Var. Metano (%)</label>
+                    <input id="p-metano" type="text" class="form-control form-control-sm input-param" value="+14,0" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="p-ee">Var. Energia El. (%)</label>
+                    <input id="p-ee" type="text" class="form-control form-control-sm input-param" value="+11,0" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="p-co2">Costo CO₂ (€/t)</label>
+                    <input id="p-co2" type="text" class="form-control form-control-sm input-param" value="71,00" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="p-quote">Quote a pagam. (%)</label>
+                    <input id="p-quote" type="text" class="form-control form-control-sm input-param" value="25,0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Parametri commerciali e cambi -->
+              <div>
+                <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">
+                  Cambi, Dazi e Costi
+                </div>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="p-cambio">Tasso USD → EUR</label>
+                    <input id="p-cambio" type="text" class="form-control form-control-sm input-param" value="0,9178" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="p-dazio">Dazio MP (%)</label>
+                    <input id="p-dazio" type="text" class="form-control form-control-sm input-param" value="6,5" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="p-provv">Provvigioni (%)</label>
+                    <input id="p-provv" type="text" class="form-control form-control-sm input-param" value="2,0" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="p-inflaz">Inflaz. costi fissi (%)</label>
+                    <input id="p-inflaz" type="text" class="form-control form-control-sm input-param" value="+2,5" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Volumi di riferimento -->
+              <div>
+                <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">
+                  Volumi &amp; Aliquota di riferimento
+                </div>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="v-venduti">Prodotti venduti (t)</label>
+                    <input id="v-venduti" type="text" class="form-control form-control-sm input-param" value="34.182,75" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="v-emuls">Emulsioni prodotte (t)</label>
+                    <input id="v-emuls" type="text" class="form-control form-control-sm input-param" value="43.868,33" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="v-vapore">Vapore prodotto (t)</label>
+                    <input id="v-vapore" type="text" class="form-control form-control-sm input-param" value="31.827,17" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label fs-sm mb-1" for="v-imposte">Aliquota imposte (%)</label>
+                    <input id="v-imposte" type="text" class="form-control form-control-sm input-param" value="30,0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pulsanti -->
+              <div class="mt-auto pt-2 border-top d-flex flex-column gap-2">
+                <button type="button" class="btn btn-calcola btn-sm">Applica parametri &amp; Calcola</button>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-secondario btn-sm w-50">+ Nuovo calcolo</button>
+                  <button type="button" class="btn btn-secondario btn-sm w-50">Ripristina</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- RIGA 2: SCOSTAMENTI                                       -->
+      <!-- ========================================================= -->
+      <section class="box-sezione mb-3">
+        <div class="box-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h2 class="h6 mb-0 fw-bold">Scostamenti</h2>
+          <span class="fs-sm muted-text">Confronto Consuntivo 2022 − Budget 2022</span>
+        </div>
+
+        <div class="p-3">
+          <!-- Sintesi numerica -->
+          <div class="row g-2 mb-3 text-center sm:text-start">
+            <div class="col-6 md:col-3">
+              <div class="kpi-tile p-2">
+                <div class="fs-sm muted-text">Δ Ricavi (A)</div>
+                <div class="fw-bold neg num sm:text-start">-7.795.800 € (-10,8%)</div>
+              </div>
+            </div>
+            <div class="col-6 md:col-3">
+              <div class="kpi-tile p-2">
+                <div class="fs-sm muted-text">Δ Materie Prime (B)</div>
+                <div class="fw-bold pos num sm:text-start">+5.890.115 € (-11,2%)</div>
+              </div>
+            </div>
+            <div class="col-6 md:col-3">
+              <div class="kpi-tile p-2">
+                <div class="fs-sm muted-text">Δ EBITDA (H)</div>
+                <div class="fw-bold neg num sm:text-start">-1.451.229 € (-51,5%)</div>
+              </div>
+            </div>
+            <div class="col-6 md:col-3">
+              <div class="kpi-tile p-2">
+                <div class="fs-sm muted-text">Δ Risultato Netto</div>
+                <div class="fw-bold neg num sm:text-start">-1.099.576 € (-95,3%)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabella scostamenti -->
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm mb-0 table-scostamenti">
+              <thead>
+                <tr class="riga-evidenziata">
+                  <th>Macro-voce</th>
+                  <th class="num">Consuntivo 2022 (€)</th>
+                  <th class="num">Budget 2022 (€)</th>
+                  <th class="num">Scostamento (€)</th>
+                  <th class="num">Scostamento (%)</th>
+                  <th class="text-center">Esito</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>A) Totale Ricavi Produzione</td>
+                  <td class="num">64.320.476</td>
+                  <td class="num">72.116.276</td>
+                  <td class="num neg fw-semibold">-7.795.800</td>
+                  <td class="num neg">-10,8%</td>
+                  <td class="text-center neg">Sfavorevole</td>
+                </tr>
+                <tr>
+                  <td>B) Totale Costi Materie Prime</td>
+                  <td class="num">-46.870.806</td>
+                  <td class="num">-52.760.921</td>
+                  <td class="num pos fw-semibold">+5.890.115</td>
+                  <td class="num pos">-11,2%</td>
+                  <td class="text-center pos">Favorevole</td>
+                </tr>
+                <tr>
+                  <td>C) Costi Variabili di Produzione</td>
+                  <td class="num">-5.862.800</td>
+                  <td class="num">-5.595.810</td>
+                  <td class="num neg fw-semibold">-266.990</td>
+                  <td class="num neg">+4,8%</td>
+                  <td class="text-center neg">Sfavorevole</td>
+                </tr>
+                <tr>
+                  <td>D) Totale Costi di Vendita</td>
+                  <td class="num">-1.550.000</td>
+                  <td class="num">-2.358.484</td>
+                  <td class="num pos fw-semibold">+808.484</td>
+                  <td class="num pos">-34,3%</td>
+                  <td class="text-center pos">Favorevole</td>
+                </tr>
+                <tr class="riga-evidenziata">
+                  <td>E) Margine Operativo Lordo (MOL)</td>
+                  <td class="num">10.036.871</td>
+                  <td class="num">11.401.061</td>
+                  <td class="num neg">-1.364.190</td>
+                  <td class="num neg">-12,0%</td>
+                  <td class="text-center neg">Sfavorevole</td>
+                </tr>
+                <tr>
+                  <td>F) Totale Costi Fissi di Produzione</td>
+                  <td class="num">-7.716.500</td>
+                  <td class="num">-7.606.711</td>
+                  <td class="num neg fw-semibold">-109.789</td>
+                  <td class="num neg">+1,4%</td>
+                  <td class="text-center neg">Sfavorevole</td>
+                </tr>
+                <tr>
+                  <td>G) Totale Costi Struttura Comm./Amm.va</td>
+                  <td class="num">-951.000</td>
+                  <td class="num">-973.750</td>
+                  <td class="num pos fw-semibold">+22.750</td>
+                  <td class="num pos">-2,3%</td>
+                  <td class="text-center pos">Favorevole</td>
+                </tr>
+                <tr class="riga-evidenziata">
+                  <td>H) Reddito Operativo (EBITDA)</td>
+                  <td class="num">1.369.371</td>
+                  <td class="num">2.820.600</td>
+                  <td class="num neg">-1.451.229</td>
+                  <td class="num neg">-51,5%</td>
+                  <td class="text-center neg">Sfavorevole</td>
+                </tr>
+                <tr>
+                  <td>L) Margine Operativo Netto (EBIT)</td>
+                  <td class="num">344.371</td>
+                  <td class="num">1.735.600</td>
+                  <td class="num neg fw-semibold">-1.391.229</td>
+                  <td class="num neg">-80,2%</td>
+                  <td class="text-center neg">Sfavorevole</td>
+                </tr>
+                <tr class="riga-finale">
+                  <td>Risultato Netto</td>
+                  <td class="num">54.094</td>
+                  <td class="num">1.153.670</td>
+                  <td class="num neg">-1.099.576</td>
+                  <td class="num neg">-95,3%</td>
+                  <td class="text-center neg">Sfavorevole</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- RIGA 3: GRAFICA / GRAFICI (Placeholder)                   -->
+      <!-- ========================================================= -->
+      <section class="box-sezione">
+        <div class="box-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h2 class="h6 mb-0 fw-bold">Grafica / Grafici</h2>
+            <span class="fs-sm muted-text">Placeholder grafici — saranno generati dal motore Python</span>
+          </div>
+          <div class="fs-sm muted-text">
+            <span class="me-3"><span class="legenda-cons">■</span> Consuntivo 2022</span>
+            <span><span class="legenda-bgt">■</span> Budget 2022</span>
+          </div>
+        </div>
+
+        <div class="p-3">
+          <div class="row g-3">
+
+            <!-- Grafico 1: Consuntivo vs Budget -->
+            <div class="col-12 lg:col-6">
+              <div class="chart-box">
+                <div class="fw-semibold mb-2">Confronto Consuntivo vs Budget (M€)</div>
+                <svg viewBox="0 0 520 230" class="w-100" role="img" aria-label="Consuntivo vs Budget">
+                  <g class="svg-grid">
+                    <line x1="45" y1="20" x2="505" y2="20" />
+                    <line x1="45" y1="65" x2="505" y2="65" />
+                    <line x1="45" y1="110" x2="505" y2="110" />
+                    <line x1="45" y1="155" x2="505" y2="155" />
+                  </g>
+                  <line x1="45" y1="200" x2="505" y2="200" class="svg-axis" />
+                  <g class="svg-axis-label" text-anchor="end">
+                    <text x="38" y="24">80</text>
+                    <text x="38" y="69">60</text>
+                    <text x="38" y="114">40</text>
+                    <text x="38" y="159">20</text>
+                    <text x="38" y="204">0</text>
+                  </g>
+
+                  <rect x="70" y="55" width="24" height="145" class="svg-bar-cons" />
+                  <rect x="98" y="38" width="24" height="162" class="svg-bar-bgt" />
+                  <text x="96" y="218" class="svg-label" text-anchor="middle">Ricavi</text>
+
+                  <rect x="160" y="95" width="24" height="105" class="svg-bar-cons" />
+                  <rect x="188" y="81" width="24" height="119" class="svg-bar-bgt" />
+                  <text x="186" y="218" class="svg-label" text-anchor="middle">Mat. Prime</text>
+
+                  <rect x="250" y="177" width="24" height="23" class="svg-bar-cons" />
+                  <rect x="278" y="174" width="24" height="26" class="svg-bar-bgt" />
+                  <text x="276" y="218" class="svg-label" text-anchor="middle">MOL</text>
+
+                  <rect x="340" y="180" width="24" height="20" class="svg-bar-cons" />
+                  <rect x="368" y="181" width="24" height="19" class="svg-bar-bgt" />
+                  <text x="366" y="218" class="svg-label" text-anchor="middle">Costi Fissi</text>
+
+                  <rect x="430" y="196" width="24" height="4" class="svg-bar-cons" />
+                  <rect x="458" y="192" width="24" height="8" class="svg-bar-bgt" />
+                  <text x="456" y="218" class="svg-label" text-anchor="middle">EBITDA</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Grafico 2: Scostamenti -->
+            <div class="col-12 lg:col-6">
+              <div class="chart-box">
+                <div class="fw-semibold mb-2">Scostamenti per macro-voce (M€)</div>
+                <svg viewBox="0 0 520 230" class="w-100" role="img" aria-label="Grafico scostamenti">
+                  <line x1="280" y1="15" x2="280" y2="215" class="svg-axis" />
+
+                  <text x="8" y="38" class="svg-label">A) Ricavi</text>
+                  <rect x="130" y="26" width="150" height="16" class="svg-bar-neg" />
+                  <text x="124" y="38" class="svg-val-neg" text-anchor="end">-7,80 M</text>
+
+                  <text x="8" y="72" class="svg-label">B) Mat. Prime</text>
+                  <rect x="280" y="60" width="114" height="16" class="svg-bar-pos" />
+                  <text x="400" y="72" class="svg-val-pos">+5,89 M</text>
+
+                  <text x="8" y="106" class="svg-label">C) Variabili</text>
+                  <rect x="272" y="94" width="8" height="16" class="svg-bar-neg" />
+                  <text x="266" y="106" class="svg-val-neg" text-anchor="end">-0,27 M</text>
+
+                  <text x="8" y="140" class="svg-label">D) Vendita</text>
+                  <rect x="280" y="128" width="22" height="16" class="svg-bar-pos" />
+                  <text x="308" y="140" class="svg-val-pos">+0,81 M</text>
+
+                  <text x="8" y="174" class="svg-label">F+G) Fissi</text>
+                  <rect x="275" y="162" width="5" height="16" class="svg-bar-neg" />
+                  <text x="269" y="174" class="svg-val-neg" text-anchor="end">-0,09 M</text>
+
+                  <text x="8" y="206" class="svg-label-bold">H) EBITDA</text>
+                  <rect x="242" y="194" width="38" height="16" class="svg-bar-cons" />
+                  <text x="236" y="206" class="svg-val-neutral" text-anchor="end">-1,45 M</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Grafico 3: Costi Energetici -->
+            <div class="col-12 md:col-6">
+              <div class="chart-box">
+                <div class="fw-semibold mb-2">Ripartizione Costo Energia a Budget (4,99 M€)</div>
+                <div class="row align-items-center">
+                  <div class="col-5">
+                    <svg viewBox="0 0 160 160" class="w-100" role="img" aria-label="Ripartizione energia">
+                      <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-track" stroke-width="22" />
+                      <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-cons" stroke-width="22" stroke-dasharray="199 352" transform="rotate(-90 80 80)" />
+                      <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-bgt" stroke-width="22" stroke-dasharray="113 352" stroke-dashoffset="-199" transform="rotate(-90 80 80)" />
+                      <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-muted" stroke-width="22" stroke-dasharray="40 352" stroke-dashoffset="-312" transform="rotate(-90 80 80)" />
+                    </svg>
+                  </div>
+                  <div class="col-7">
+                    <table class="table table-sm table-borderless mb-0 fs-sm table-scostamenti">
+                      <tbody>
+                        <tr>
+                          <td>Metano</td>
+                          <td class="num fw-semibold">2,82 M€</td>
+                          <td class="num muted-text">56,5%</td>
+                        </tr>
+                        <tr>
+                          <td>Energia elettrica</td>
+                          <td class="num fw-semibold">1,61 M€</td>
+                          <td class="num muted-text">32,2%</td>
+                        </tr>
+                        <tr>
+                          <td>Quote CO₂</td>
+                          <td class="num fw-semibold">0,56 M€</td>
+                          <td class="num muted-text">11,3%</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grafico 4: Volumi per famiglia -->
+            <div class="col-12 md:col-6">
+              <div class="chart-box">
+                <div class="fw-semibold mb-3">Volumi venduti a Budget per famiglia (34.183 t)</div>
+
+                <div class="mb-2 fs-sm">
+                  <div class="d-flex justify-content-between">
+                    <span>PF Polveri (PF_P)</span>
+                    <span class="num">14.625 t (42,8%)</span>
+                  </div>
+                  <div class="progress rounded-0 bar-track">
+                    <div class="progress-bar bar-pf-p"></div>
+                  </div>
+                </div>
+
+                <div class="mb-2 fs-sm">
+                  <div class="d-flex justify-content-between">
+                    <span>PF Acriliche (PF_A)</span>
+                    <span class="num">9.655 t (28,2%)</span>
+                  </div>
+                  <div class="progress rounded-0 bar-track">
+                    <div class="progress-bar bar-pf-a"></div>
+                  </div>
+                </div>
+
+                <div class="mb-2 fs-sm">
+                  <div class="d-flex justify-content-between">
+                    <span>PF Viniliche (PF_V)</span>
+                    <span class="num">6.470 t (18,9%)</span>
+                  </div>
+                  <div class="progress rounded-0 bar-track">
+                    <div class="progress-bar bar-pf-v"></div>
+                  </div>
+                </div>
+
+                <div class="mb-2 fs-sm">
+                  <div class="d-flex justify-content-between">
+                    <span>Conto Lavorazione (PCL)</span>
+                    <span class="num">3.320 t (9,7%)</span>
+                  </div>
+                  <div class="progress rounded-0 bar-track">
+                    <div class="progress-bar bar-pcl"></div>
+                  </div>
+                </div>
+
+                <div class="fs-sm">
+                  <div class="d-flex justify-content-between">
+                    <span>Materie Prime (MP)</span>
+                    <span class="num">113 t (0,4%)</span>
+                  </div>
+                  <div class="progress rounded-0 bar-track">
+                    <div class="progress-bar bar-mp"></div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>

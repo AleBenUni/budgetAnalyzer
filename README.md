@@ -11,13 +11,13 @@ budgetAnalyzer/
 │   │   ├── index.html   # Bozza grafica HTML + CSS (apribile direttamente nel browser)
 │   │   └── style.css    # Foglio di stile separato (temi Auto / Chiaro / Scuro)
 │   └── web_app/
-│       ├── app.py           # Entrypoint Flask (vuoto, da completare)
+│       ├── app.py           # Entrypoint Flask (route base "/")
 │       ├── engine.py        # Motore di calcolo Python (vuoto, da completare)
 │       ├── requirements.txt # Dipendenze Python (Flask)
 │       ├── static/
-│       │   └── style.css    # Foglio di stile web app (vuoto, da completare)
+│       │   └── style.css    # Foglio di stile web app (copia della bozza)
 │       └── templates/
-│           └── index.html   # Template Flask + HTMX (vuoto, da completare)
+│           └── index.html   # Template Flask (copia della bozza)
 └── Documenti/
     └── scg_project.xlsx # Dati di esempio di riferimento
 ```
