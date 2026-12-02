@@ -1,0 +1,559 @@
+/* ==========================================================================
+   Variabili di tema (Chiaro predefinito + Scuro via Auto / Switch / data-bs-theme)
+   ========================================================================== */
+.page-shell {
+  color-scheme: light;
+  --bg-page: #f4f6f8;
+  --surface-1: #ffffff;
+  --surface-2: #f1f3f5;
+  --surface-3: #e6eaee;
+  --surface-final: #212529;
+  --fg-final: #ffffff;
+  --fg-main: #212529;
+  --fg-muted: #5c636a;
+  --border-main: #ced4da;
+  --border-soft: #dee2e6;
+  --border-strong: #868e96;
+
+  /* Celle modificabili */
+  --edit-bg: #ffffff;
+  --edit-border: #ced4da;
+  --edit-focus-border: #495057;
+  --budget-bg: #fffdf0;
+  --budget-border: #dfd6ad;
+  --budget-fg: #212529;
+
+  /* Esiti contabili */
+  --pos-fg: #146c43;
+  --neg-fg: #b02a37;
+
+  /* Azioni su riga */
+  --add-row-bg: #fafbfc;
+  --add-row-fg: #495057;
+  --del-fg: #6c757d;
+  --del-hover-bg: #f8d7da;
+  --del-hover-fg: #842029;
+
+  /* Grafici SVG */
+  --chart-grid: #dee2e6;
+  --chart-axis: #6c757d;
+  --chart-text: #212529;
+  --chart-cons: #343a40;
+  --chart-bgt: #4e79a7;
+  --chart-muted: #adb5bd;
+  --chart-track: #e9ecef;
+
+  /* Allineamento token Bootstrap 6 */
+  --bs-body-bg: var(--bg-page);
+  --bs-body-color: var(--fg-main);
+  --bs-bg-1: var(--surface-1);
+  --bs-bg-2: var(--surface-2);
+  --bs-bg-3: var(--surface-3);
+  --bs-fg-1: var(--fg-main);
+  --bs-fg-2: var(--fg-muted);
+  --bs-border-color: var(--border-main);
+  --bs-table-bg: var(--surface-1);
+  --bs-table-color: var(--fg-main);
+  --bs-table-border-color: var(--border-soft);
+
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--fg-main);
+  font-size: 0.875rem;
+}
+
+/* Tema Scuro: attivabile da radio button (#theme-dark), data-bs-theme="dark", o sistema (con #theme-auto) */
+.page-shell:has(#theme-dark:checked),
+[data-bs-theme="dark"] .page-shell {
+  color-scheme: dark;
+  --bg-page: #121518;
+  --surface-1: #1b1f24;
+  --surface-2: #232830;
+  --surface-3: #2b313a;
+  --surface-final: #0d1014;
+  --fg-final: #f8f9fa;
+  --fg-main: #e9ecef;
+  --fg-muted: #adb5bd;
+  --border-main: #343a40;
+  --border-soft: #2c3138;
+  --border-strong: #6c757d;
+
+  --edit-bg: #161a1e;
+  --edit-border: #3a414a;
+  --edit-focus-border: #868e96;
+  --budget-bg: #262317;
+  --budget-border: #5c5230;
+  --budget-fg: #f8f0c6;
+
+  --pos-fg: #5dd88b;
+  --neg-fg: #f47983;
+
+  --add-row-bg: #171b20;
+  --add-row-fg: #ced4da;
+  --del-fg: #adb5bd;
+  --del-hover-bg: #4a1f25;
+  --del-hover-fg: #f8aeb5;
+
+  --chart-grid: #2e343d;
+  --chart-axis: #868e96;
+  --chart-text: #e9ecef;
+  --chart-cons: #adb5bd;
+  --chart-bgt: #6ea8fe;
+  --chart-muted: #5c636a;
+  --chart-track: #2b313a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .page-shell:has(#theme-auto:checked) {
+    color-scheme: dark;
+    --bg-page: #121518;
+    --surface-1: #1b1f24;
+    --surface-2: #232830;
+    --surface-3: #2b313a;
+    --surface-final: #0d1014;
+    --fg-final: #f8f9fa;
+    --fg-main: #e9ecef;
+    --fg-muted: #adb5bd;
+    --border-main: #343a40;
+    --border-soft: #2c3138;
+    --border-strong: #6c757d;
+
+    --edit-bg: #161a1e;
+    --edit-border: #3a414a;
+    --edit-focus-border: #868e96;
+    --budget-bg: #262317;
+    --budget-border: #5c5230;
+    --budget-fg: #f8f0c6;
+
+    --pos-fg: #5dd88b;
+    --neg-fg: #f47983;
+
+    --add-row-bg: #171b20;
+    --add-row-fg: #ced4da;
+    --del-fg: #adb5bd;
+    --del-hover-bg: #4a1f25;
+    --del-hover-fg: #f8aeb5;
+
+    --chart-grid: #2e343d;
+    --chart-axis: #868e96;
+    --chart-text: #e9ecef;
+    --chart-cons: #adb5bd;
+    --chart-bgt: #6ea8fe;
+    --chart-muted: #5c636a;
+    --chart-track: #2b313a;
+  }
+}
+
+/* ==========================================================================
+   Header & Selettore Tema puro CSS
+   ========================================================================== */
+.page-shell .border-bottom,
+.page-shell .border-top {
+  border-color: var(--border-soft) !important;
+}
+
+.topbar {
+  background-color: var(--surface-1);
+  border-bottom: 1px solid var(--border-main);
+}
+
+.theme-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-main);
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--surface-2);
+}
+
+.theme-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-label {
+  padding: 0.22rem 0.55rem;
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+  border-right: 1px solid var(--border-soft);
+}
+
+.theme-label:last-of-type {
+  border-right: 0;
+}
+
+.theme-radio:checked + .theme-label {
+  background-color: var(--surface-final);
+  color: var(--fg-final);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Sezioni & Contenitori
+   ========================================================================== */
+.box-sezione {
+  background-color: var(--surface-1);
+  border: 1px solid var(--border-main);
+  border-radius: 4px;
+}
+
+.box-header {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border-soft);
+  background-color: var(--surface-2);
+}
+
+.muted-text {
+  color: var(--fg-muted);
+}
+
+.kpi-tile {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Tabella Conto Economico Flessibile
+   ========================================================================== */
+.table-ce {
+  margin-bottom: 0;
+  font-size: 0.84rem;
+  color: var(--fg-main);
+  --bs-table-bg: var(--surface-1);
+  --bs-table-color: var(--fg-main);
+  --bs-table-border-color: var(--border-soft);
+}
+
+.table-ce th {
+  background-color: var(--surface-2);
+  color: var(--fg-main);
+  font-weight: 600;
+  border-bottom: 2px solid var(--border-strong);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.table-ce td {
+  vertical-align: middle;
+  padding: 0.25rem 0.45rem;
+  background-color: var(--surface-1);
+  color: var(--fg-main);
+}
+
+.col-voce {
+  width: 39%;
+  min-width: 220px;
+}
+
+.col-consuntivo {
+  width: 17%;
+  min-width: 120px;
+}
+
+.col-budget {
+  width: 17%;
+  min-width: 120px;
+}
+
+.col-note {
+  width: 21%;
+  min-width: 140px;
+}
+
+.col-azioni {
+  width: 40px;
+  text-align: center;
+}
+
+.ce-scroll {
+  max-height: 580px;
+  overflow: auto;
+}
+
+.riga-subtotale td {
+  background-color: var(--surface-2);
+  font-weight: 600;
+  border-top: 1px solid var(--border-strong);
+}
+
+.riga-margine td {
+  background-color: var(--surface-3);
+  font-weight: 700;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.riga-finale td {
+  background-color: var(--surface-final);
+  color: var(--fg-final);
+  font-weight: 700;
+  border-color: var(--border-strong);
+}
+
+/* Righe aggiungi voce */
+.riga-aggiungi td {
+  background-color: var(--add-row-bg);
+  padding: 0.22rem 0.45rem;
+}
+
+.btn-add-row {
+  background: transparent;
+  border: 1px dashed var(--border-main);
+  color: var(--add-row-fg);
+  font-size: 0.78rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.btn-add-row:hover {
+  border-style: solid;
+  background-color: var(--surface-2);
+}
+
+.btn-del-row {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--del-fg);
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.2rem 0.42rem;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.btn-del-row:hover {
+  background-color: var(--del-hover-bg);
+  color: var(--del-hover-fg);
+}
+
+/* Input celle tabella (Voce, Consuntivo, Budget, Note) */
+.input-cell {
+  width: 100%;
+  font-size: 0.83rem;
+  padding: 0.18rem 0.42rem;
+  background-color: var(--edit-bg);
+  border: 1px solid var(--edit-border);
+  border-radius: 2px;
+  color: var(--fg-main);
+}
+
+.input-cell:focus {
+  outline: none;
+  border-color: var(--edit-focus-border);
+}
+
+.input-budget {
+  background-color: var(--budget-bg);
+  border-color: var(--budget-border);
+  color: var(--budget-fg);
+  font-weight: 600;
+}
+
+.input-note {
+  color: var(--fg-muted);
+}
+
+.input-param {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--edit-bg);
+  border-color: var(--edit-border);
+  color: var(--fg-main);
+}
+
+.input-param:focus {
+  background-color: var(--edit-bg);
+  color: var(--fg-main);
+  border-color: var(--edit-focus-border);
+  box-shadow: none;
+}
+
+/* Pulsanti neutri coerenti con entrambi i temi */
+.btn-calcola {
+  background-color: var(--surface-final);
+  color: var(--fg-final);
+  border: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+.btn-calcola:hover {
+  opacity: 0.9;
+  color: var(--fg-final);
+}
+
+.btn-secondario {
+  background-color: var(--surface-1);
+  color: var(--fg-main);
+  border: 1px solid var(--border-main);
+}
+
+.btn-secondario:hover {
+  background-color: var(--surface-2);
+  color: var(--fg-main);
+}
+
+/* ==========================================================================
+   Scostamenti
+   ========================================================================== */
+.table-scostamenti {
+  color: var(--fg-main);
+  --bs-table-bg: var(--surface-1);
+  --bs-table-color: var(--fg-main);
+  --bs-table-border-color: var(--border-soft);
+}
+
+.table-scostamenti th,
+.table-scostamenti td {
+  background-color: var(--surface-1);
+  color: var(--fg-main);
+}
+
+.riga-evidenziata th,
+.riga-evidenziata td {
+  background-color: var(--surface-2);
+  font-weight: 600;
+}
+
+.pos {
+  color: var(--pos-fg) !important;
+}
+
+.neg {
+  color: var(--neg-fg) !important;
+}
+
+/* ==========================================================================
+   Grafici Placeholder (SVG + Progress)
+   ========================================================================== */
+.chart-box {
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  padding: 1rem;
+  background-color: var(--surface-1);
+  height: 100%;
+}
+
+.svg-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.svg-axis {
+  stroke: var(--chart-axis);
+  stroke-width: 1;
+}
+
+.svg-axis-label {
+  fill: var(--fg-muted);
+  font-size: 11px;
+}
+
+.svg-label {
+  fill: var(--chart-text);
+  font-size: 11px;
+}
+
+.svg-label-bold {
+  fill: var(--chart-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.svg-bar-cons {
+  fill: var(--chart-cons);
+}
+
+.svg-bar-bgt {
+  fill: var(--chart-bgt);
+}
+
+.svg-bar-pos {
+  fill: var(--pos-fg);
+}
+
+.svg-bar-neg {
+  fill: var(--neg-fg);
+}
+
+.svg-val-pos {
+  fill: var(--pos-fg);
+  font-size: 10px;
+}
+
+.svg-val-neg {
+  fill: var(--neg-fg);
+  font-size: 10px;
+}
+
+.svg-val-neutral {
+  fill: var(--chart-text);
+  font-size: 10px;
+}
+
+.svg-donut-track {
+  stroke: var(--chart-track);
+}
+
+.svg-donut-cons {
+  stroke: var(--chart-cons);
+}
+
+.svg-donut-bgt {
+  stroke: var(--chart-bgt);
+}
+
+.svg-donut-muted {
+  stroke: var(--chart-muted);
+}
+
+.bar-track {
+  height: 10px;
+  background-color: var(--chart-track);
+}
+
+.bar-pf-p {
+  width: 42.8%;
+  background-color: var(--chart-cons);
+}
+
+.bar-pf-a {
+  width: 28.2%;
+  background-color: var(--chart-bgt);
+}
+
+.bar-pf-v {
+  width: 18.9%;
+  background-color: var(--chart-muted);
+}
+
+.bar-pcl {
+  width: 9.7%;
+  background-color: var(--fg-muted);
+  opacity: 0.65;
+}
+
+.bar-mp {
+  width: 1.5%;
+  background-color: var(--fg-muted);
+  opacity: 0.35;
+}
+
+.legenda-cons {
+  color: var(--chart-cons);
+}
+
+.legenda-bgt {
+  color: var(--chart-bgt);
+}
