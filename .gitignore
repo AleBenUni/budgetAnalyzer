@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Variabili d'ambiente
+.env
+.env.*
+
+# File temporanei Excel e OS
+~$*.xlsx
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
