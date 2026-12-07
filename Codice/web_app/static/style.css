@@ -272,14 +272,33 @@
 }
 
 .col-azioni {
-  width: 34px;
+  width: 38px;
   text-align: center;
 }
 
 .ce-scroll {
   max-height: 580px;
   overflow: auto;
-  scrollbar-gutter: stable;
+  padding-right: 0.45rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.ce-scroll::-webkit-scrollbar,
+.calcolo-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ce-scroll::-webkit-scrollbar-thumb,
+.calcolo-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 3px;
+}
+
+.ce-scroll::-webkit-scrollbar-track,
+.calcolo-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .riga-spazio td {
@@ -299,7 +318,7 @@
   text-transform: uppercase;
   border-top: 2px solid var(--border-strong);
   border-bottom: 1px solid var(--border-main);
-  box-shadow: inset 4px 0 0 var(--surface-final);
+  box-shadow: inset 4px 0 0 var(--surface-final) !important;
   padding: 0.36rem 0.65rem;
 }
 
@@ -319,7 +338,7 @@
 .riga-voce td:first-child,
 .riga-aggiungi td,
 .riga-subtotale td:first-child {
-  box-shadow: inset 4px 0 0 var(--border-strong);
+  box-shadow: inset 4px 0 0 var(--border-strong) !important;
 }
 
 .cel-voce-indent,
@@ -619,6 +638,8 @@
 .calcolo-scroll {
   max-height: 490px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 .custom-calc-card {
