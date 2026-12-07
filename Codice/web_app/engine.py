@@ -229,8 +229,12 @@ def normalize_rows(raw_rows):
     return rows
 
 
-def compute_energy(params, smc=4_565_221.58, kwh=8_044_431.26):
+def compute_energy(params, smc=None, kwh=None, mode="demo"):
     """Calcola dettaglio e totale costo energia a Budget (Metano + EE + CO2)."""
+    if smc is None:
+        smc = 4_565_221.58 if mode == "demo" else 0.0
+    if kwh is None:
+        kwh = 8_044_431.26 if mode == "demo" else 0.0
     metano = (3_950_000.0 * 0.59 / 4_300_000.0) * (1 + params["var_metano_pct"] / 100) * smc
     ee = (3_950_000.0 * 0.41 / 8_997_222.22) * (1 + params["var_ee_pct"] / 100) * kwh
     co2 = params["vapore_prodotto_t"] * (params["quote_pagamento_pct"] / 100) * params["costo_co2"]
@@ -245,7 +249,7 @@ def compute_energy(params, smc=4_565_221.58, kwh=8_044_431.26):
 def apply_families(rows, params, families, mode="empty"):
     """Propaga il Budget per famiglia su volumi, ricavi e costi del CE."""
     if not families:
-        return rows, params, compute_energy(params)
+        return rows, params, compute_energy(params, mode=mode)
 
     updated_rows = deepcopy(rows)
     updated_params = deepcopy(params)
@@ -298,7 +302,7 @@ def apply_families(rows, params, families, mode="empty"):
         first_a["budget"] = round(sum(rev.values()), 2)
     if first_b is not None:
         first_b["budget"] = round(-sum(cost.values()), 2)
-    return updated_rows, updated_params, compute_energy(updated_params)
+    return updated_rows, updated_params, compute_energy(updated_params, mode=mode)
 
 
 def apply_parameters(rows, params, custom_calcs=None):
@@ -581,9 +585,9 @@ def compute_statement(
         rows, params, energy = apply_families(rows, params, families_in, mode=mode)
     if apply_params:
         rows = apply_parameters(rows, params, custom_calcs)
-        energy = compute_energy(params)
+        energy = compute_energy(params, mode=mode)
     if energy is None:
-        energy = compute_energy(params)
+        energy = compute_energy(params, mode=mode)
 
     sec = {code: [0.0, 0.0] for code in SECTION_CODES}
     for r in rows:
