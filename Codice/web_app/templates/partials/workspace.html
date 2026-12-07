@@ -46,7 +46,7 @@
   <!-- ========================================================= -->
   <!-- RIGA 1: CE CONSUNTIVO / BUDGET   +   + CALCOLO            -->
   <!-- ========================================================= -->
-  <div class="row g-3 mb-3 align-items-start">
+  <div class="row g-3 mb-3 ce-top-row">
 
     <!-- SINISTRA: CE CONSUNTIVO / BUDGET -->
     <div class="col-12 lg:col-8">
@@ -160,7 +160,69 @@
           <h2 class="h6 mb-0 fw-bold">+ Calcolo</h2>
         </div>
 
-        <div class="p-3 d-flex flex-column gap-3">
+        <div class="p-3 d-flex flex-column gap-3 calcolo-scroll">
+          <!-- Blocchi personalizzati (+ Nuovo calcolo) -->
+          {% if custom_calcs %}
+          <div class="d-flex flex-column gap-2">
+            <div class="fw-semibold fs-sm muted-text border-bottom pb-1">Calcoli personalizzati</div>
+            {% for c in custom_calcs %}
+            <div class="custom-calc-card p-2">
+              <input type="hidden" name="calc_id" value="{{ c.id }}" />
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <select name="calc_mode" class="form-select form-select-sm input-cell"
+                  hx-post="/calcola?full=1" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
+                  <option value="mul"{% if c.mode != 'pct' %} selected{% endif %}>Quantità × Costo</option>
+                  <option value="pct"{% if c.mode == 'pct' %} selected{% endif %}>Base ± %</option>
+                </select>
+                <button type="button" class="btn-del-row" title="Rimuovi blocco"
+                  hx-post="/calc/delete/{{ c.id }}" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">×</button>
+              </div>
+
+              <div class="row g-2 mb-2">
+                {% if c.mode == 'pct' %}
+                <input type="hidden" name="calc_sign" value="1" />
+                <div class="col-6">
+                  <label class="form-label fs-sm mb-1">Base (€)</label>
+                  <input type="text" name="calc_a" class="form-control form-control-sm input-param" value="{{ c.a }}" placeholder="-100.000" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label fs-sm mb-1">Var. (%)</label>
+                  <input type="text" name="calc_b" class="form-control form-control-sm input-param" value="{{ c.b }}" placeholder="+5,0" />
+                </div>
+                {% else %}
+                <div class="col-4">
+                  <label class="form-label fs-sm mb-1">Segno</label>
+                  <select name="calc_sign" class="form-select form-select-sm input-cell">
+                    <option value="-1"{% if c.sign != '1' %} selected{% endif %}>− Costo</option>
+                    <option value="1"{% if c.sign == '1' %} selected{% endif %}>+ Ricavo</option>
+                  </select>
+                </div>
+                <div class="col-4">
+                  <label class="form-label fs-sm mb-1">Quantità</label>
+                  <input type="text" name="calc_a" class="form-control form-control-sm input-param" value="{{ c.a }}" placeholder="0" />
+                </div>
+                <div class="col-4">
+                  <label class="form-label fs-sm mb-1">Unit. (€)</label>
+                  <input type="text" name="calc_b" class="form-control form-control-sm input-param" value="{{ c.b }}" placeholder="0" />
+                </div>
+                {% endif %}
+              </div>
+
+              <div>
+                <label class="form-label fs-sm mb-1">Scrivi su voce Budget</label>
+                <select name="calc_target" class="form-select form-select-sm input-cell">
+                  {% for r in data.rows %}
+                  <option value="{{ r.id }}"{% if c.target_row_id == r.id %} selected{% endif %}>
+                    [{{ r.section }}] {{ r.voce if r.voce else '(voce senza nome)' }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
           <!-- Parametri energetici -->
           <div>
             <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">Energia e Quote CO₂</div>
@@ -243,85 +305,23 @@
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- Blocchi personalizzati (+ Nuovo calcolo) -->
-          {% if custom_calcs %}
-          <div class="d-flex flex-column gap-2">
-            <div class="fw-semibold fs-sm muted-text border-bottom pb-1">Calcoli personalizzati</div>
-            {% for c in custom_calcs %}
-            <div class="custom-calc-card p-2">
-              <input type="hidden" name="calc_id" value="{{ c.id }}" />
-              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                <select name="calc_mode" class="form-select form-select-sm input-cell"
-                  hx-post="/calcola?full=1" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
-                  <option value="mul"{% if c.mode != 'pct' %} selected{% endif %}>Quantità × Costo</option>
-                  <option value="pct"{% if c.mode == 'pct' %} selected{% endif %}>Base ± %</option>
-                </select>
-                <button type="button" class="btn-del-row" title="Rimuovi blocco"
-                  hx-post="/calc/delete/{{ c.id }}" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">×</button>
-              </div>
-
-              <div class="row g-2 mb-2">
-                {% if c.mode == 'pct' %}
-                <input type="hidden" name="calc_sign" value="1" />
-                <div class="col-6">
-                  <label class="form-label fs-sm mb-1">Base (€)</label>
-                  <input type="text" name="calc_a" class="form-control form-control-sm input-param" value="{{ c.a }}" placeholder="-100.000" />
-                </div>
-                <div class="col-6">
-                  <label class="form-label fs-sm mb-1">Var. (%)</label>
-                  <input type="text" name="calc_b" class="form-control form-control-sm input-param" value="{{ c.b }}" placeholder="+5,0" />
-                </div>
-                {% else %}
-                <div class="col-4">
-                  <label class="form-label fs-sm mb-1">Segno</label>
-                  <select name="calc_sign" class="form-select form-select-sm input-cell">
-                    <option value="-1"{% if c.sign != '1' %} selected{% endif %}>− Costo</option>
-                    <option value="1"{% if c.sign == '1' %} selected{% endif %}>+ Ricavo</option>
-                  </select>
-                </div>
-                <div class="col-4">
-                  <label class="form-label fs-sm mb-1">Quantità</label>
-                  <input type="text" name="calc_a" class="form-control form-control-sm input-param" value="{{ c.a }}" placeholder="0" />
-                </div>
-                <div class="col-4">
-                  <label class="form-label fs-sm mb-1">Unit. (€)</label>
-                  <input type="text" name="calc_b" class="form-control form-control-sm input-param" value="{{ c.b }}" placeholder="0" />
-                </div>
-                {% endif %}
-              </div>
-
-              <div>
-                <label class="form-label fs-sm mb-1">Scrivi su voce Budget</label>
-                <select name="calc_target" class="form-select form-select-sm input-cell">
-                  {% for r in data.rows %}
-                  <option value="{{ r.id }}"{% if c.target_row_id == r.id %} selected{% endif %}>
-                    [{{ r.section }}] {{ r.voce if r.voce else '(voce senza nome)' }}
-                  </option>
-                  {% endfor %}
-                </select>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-
-          <!-- Pulsanti azione -->
-          <div class="mt-auto pt-2 border-top d-flex flex-column gap-2">
-            <button type="button" class="btn btn-calcola btn-sm"
-              hx-post="/applica" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
-              Applica parametri &amp; Calcola
+        <!-- Pulsanti azione fissi in fondo al riquadro -->
+        <div class="p-3 pt-2 border-top d-flex flex-column gap-2">
+          <button type="button" class="btn btn-calcola btn-sm"
+            hx-post="/applica" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
+            Applica parametri &amp; Calcola
+          </button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-secondario btn-sm w-50"
+              hx-post="/calc/add" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
+              + Nuovo calcolo
             </button>
-            <div class="d-flex gap-2">
-              <button type="button" class="btn btn-secondario btn-sm w-50"
-                hx-post="/calc/add" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
-                + Nuovo calcolo
-              </button>
-              <button type="button" class="btn btn-secondario btn-sm w-50"
-                hx-post="/ripristina" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
-                Ripristina
-              </button>
-            </div>
+            <button type="button" class="btn btn-secondario btn-sm w-50"
+              hx-post="/ripristina" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
+              Ripristina
+            </button>
           </div>
         </div>
       </aside>

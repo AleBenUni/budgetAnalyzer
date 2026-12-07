@@ -561,6 +561,15 @@
 /* ==========================================================================
    Blocchi + Nuovo calcolo e stato HTMX
    ========================================================================== */
+.ce-top-row {
+  align-items: start;
+}
+
+.calcolo-scroll {
+  max-height: 490px;
+  overflow-y: auto;
+}
+
 .custom-calc-card {
   background-color: var(--surface-2);
   border: 1px solid var(--border-soft);
