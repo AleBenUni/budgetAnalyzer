@@ -46,20 +46,15 @@
   <!-- ========================================================= -->
   <!-- RIGA 1: CE CONSUNTIVO / BUDGET   +   + CALCOLO            -->
   <!-- ========================================================= -->
-  <div class="row g-3 mb-3 align-items-stretch">
+  <div class="row g-3 mb-3 align-items-start">
 
     <!-- SINISTRA: CE CONSUNTIVO / BUDGET -->
-    <div class="col-12 lg:col-8 d-flex">
-      <section class="box-sezione w-100 d-flex flex-column">
+    <div class="col-12 lg:col-8">
+      <section class="box-sezione w-100">
         <div class="box-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div>
-            <h1 class="h6 mb-0 fw-bold">
-              {% if data.mode == 'demo' %}CE Consuntivo 2022 / Budget{% else %}CE Consuntivo / Budget{% endif %}
-            </h1>
-            <div class="fs-sm muted-text">
-              Voci, Consuntivo e Budget modificabili · righe aggiungibili e rimovibili
-            </div>
-          </div>
+          <h1 class="h6 mb-0 fw-bold">
+            {% if data.mode == 'demo' %}CE Consuntivo 2022 / Budget{% else %}CE Consuntivo / Budget{% endif %}
+          </h1>
 
           <div class="d-flex flex-wrap align-items-center gap-3">
             <div class="form-field fs-sm mb-0">
@@ -71,7 +66,7 @@
           </div>
         </div>
 
-        <div class="ce-scroll flex-grow-1">
+        <div class="ce-scroll">
           <table class="table table-bordered table-sm table-ce">
             <thead>
               <tr>
@@ -159,14 +154,13 @@
     </div>
 
     <!-- DESTRA: + CALCOLO -->
-    <div class="col-12 lg:col-4 d-flex">
-      <aside class="box-sezione w-100 d-flex flex-column">
+    <div class="col-12 lg:col-4">
+      <aside class="box-sezione w-100">
         <div class="box-header d-flex justify-content-between align-items-center">
           <h2 class="h6 mb-0 fw-bold">+ Calcolo</h2>
-          <span class="fs-sm muted-text">Parametri specifici</span>
         </div>
 
-        <div class="p-3 d-flex flex-column gap-3 flex-grow-1">
+        <div class="p-3 d-flex flex-column gap-3">
           <!-- Parametri energetici -->
           <div>
             <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">Energia e Quote CO₂</div>
