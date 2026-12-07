@@ -52,8 +52,8 @@
       </table>
     </div>
 
-    {% if data.families %}
-    <!-- Dettaglio commerciale per famiglia di prodotto (solo /demo) -->
+    {% if data.families and data.families.rows %}
+    <!-- Dettaglio commerciale per famiglia di prodotto -->
     <div class="fw-semibold fs-sm muted-text mb-2">
       Dettaglio commerciale per famiglia di prodotto (scomposizione Δ Volume e Δ Prezzo)
     </div>
@@ -65,7 +65,6 @@
             <th class="num">Volumi Bgt / Cons (t)</th>
             <th class="num">Δ Volumi (t)</th>
             <th class="num">Prezzo Bgt / Cons (€/t)</th>
-            <th class="num">Costo Bgt / Cons (€/t)</th>
             <th class="num">Δ Volume (€)</th>
             <th class="num">Δ Prezzo (€)</th>
             <th class="num">Δ Ricavi (€)</th>
@@ -74,36 +73,35 @@
         <tbody>
           {% for f in data.families.rows %}
           <tr>
-            <td>{{ f.label }}</td>
+            <td>{{ f.label if f.label else '(famiglia senza nome)' }}</td>
             <td class="num">{{ fmt(f.q_bgt, 0) }} → {{ fmt(f.q_cons, 0) }}</td>
-            <td class="num {{ 'pos' if f.delta_q >= 0 else 'neg' }} fw-semibold">
+            <td class="num {{ 'pos' if f.delta_q > 0 else ('neg' if f.delta_q < 0 else 'neutral') }} fw-semibold">
               {{ '+' if f.delta_q > 0 else '' }}{{ fmt(f.delta_q, 0) }}
             </td>
             <td class="num">
-              {{ fmt(f.p_bgt, 0) }} → <span class="{{ 'pos' if f.p_cons >= f.p_bgt else 'neg' }}">{{ fmt(f.p_cons, 0) }}</span>
+              {{ fmt(f.p_bgt, 0) }} → <span class="{{ 'pos' if f.p_cons > f.p_bgt else ('neg' if f.p_cons < f.p_bgt else 'neutral') }}">{{ fmt(f.p_cons, 0) }}</span>
             </td>
-            <td class="num">
-              {{ fmt(f.c_bgt, 0) }} → <span class="{{ 'pos' if f.c_cons <= f.c_bgt else 'neg' }}">{{ fmt(f.c_cons, 0) }}</span>
-            </td>
-            <td class="num {{ 'pos' if f.delta_vol >= 0 else 'neg' }}">
+            <td class="num {{ 'pos' if f.delta_vol > 0 else ('neg' if f.delta_vol < 0 else 'neutral') }}">
               {{ '+' if f.delta_vol > 0 else '' }}{{ fmt(f.delta_vol) }}
             </td>
-            <td class="num {{ 'pos' if f.delta_price >= 0 else 'neg' }}">
+            <td class="num {{ 'pos' if f.delta_price > 0 else ('neg' if f.delta_price < 0 else 'neutral') }}">
               {{ '+' if f.delta_price > 0 else '' }}{{ fmt(f.delta_price) }}
             </td>
-            <td class="num {{ 'pos' if f.delta_r >= 0 else 'neg' }} fw-semibold">
+            <td class="num {{ 'pos' if f.delta_r > 0 else ('neg' if f.delta_r < 0 else 'neutral') }} fw-semibold">
               {{ '+' if f.delta_r > 0 else '' }}{{ fmt(f.delta_r) }}
             </td>
           </tr>
           {% endfor %}
+          {% if data.families.emulsioni_bgt is not none %}
           <tr class="riga-evidenziata">
             <td>Totale Emulsioni prodotte (t)</td>
             <td class="num">{{ fmt(data.families.emulsioni_bgt, 0) }} → {{ fmt(data.families.emulsioni_cons, 0) }}</td>
             <td class="num {{ 'pos' if data.families.emulsioni_delta >= 0 else 'neg' }}">
               {{ '+' if data.families.emulsioni_delta > 0 else '' }}{{ fmt(data.families.emulsioni_delta, 0) }}
             </td>
-            <td class="num muted-text" colspan="5">PF_A + PCL + PF_V + (1,67 × PF_P) · Δ Volume + Δ Prezzo = Δ Ricavi</td>
+            <td class="num muted-text" colspan="4">PF_A + PCL + PF_V + (1,67 × PF_P) · Δ Volume + Δ Prezzo = Δ Ricavi</td>
           </tr>
+          {% endif %}
         </tbody>
       </table>
     </div>

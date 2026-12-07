@@ -8,7 +8,9 @@
 <span id="fam-{{ f.code }}-cost" hx-swap-oob="true">{{ fmt(f.cost_bgt) }}</span>
 {% endfor %}
 <span id="fam-tot-q" hx-swap-oob="true">{{ fmt(data.families.tot_q_bgt, 2) }}</span>
+{% if data.families.emulsioni_bgt is not none %}
 <span id="fam-tot-em" hx-swap-oob="true">{{ fmt(data.families.emulsioni_bgt, 0) }}</span>
+{% endif %}
 <span id="fam-tot-rev" hx-swap-oob="true">{{ fmt(data.families.tot_r_bgt) }}</span>
 <span id="fam-tot-cost" hx-swap-oob="true">{{ fmt(data.families.tot_c_bgt) }}</span>
 {% endif %}

@@ -75,12 +75,18 @@ def _read_form_state():
         })
 
     f_codes = form.getlist("fam_code")
+    f_labels = form.getlist("fam_label")
+    f_qcs = form.getlist("fam_q_cons")
+    f_pcs = form.getlist("fam_p_cons")
     f_qs = form.getlist("fam_q_bgt")
     f_ps = form.getlist("fam_p_bgt")
     f_cs = form.getlist("fam_c_bgt")
     families = [
         {
             "code": f_codes[i],
+            "label": f_labels[i] if i < len(f_labels) else "",
+            "q_cons": f_qcs[i] if i < len(f_qcs) else "0",
+            "p_cons": f_pcs[i] if i < len(f_pcs) else "0",
             "q_bgt": f_qs[i] if i < len(f_qs) else "0",
             "p_bgt": f_ps[i] if i < len(f_ps) else "0",
             "c_bgt": f_cs[i] if i < len(f_cs) else "0",
@@ -116,9 +122,9 @@ def _build_context(rows, params, custom_calcs, mode, auto_calc=True, apply_param
 
 @app.route("/")
 def index():
-    """Pagina vuota (1 riga vuota per ogni sezione A-O)."""
+    """Pagina vuota (1 riga vuota per ogni sezione A-O e 1 famiglia vuota)."""
     state = get_empty_state()
-    ctx = _build_context(state["rows"], state["params"], [], mode="empty")
+    ctx = _build_context(state["rows"], state["params"], [], mode="empty", families=state["families"])
     return render_template("index.html", **ctx)
 
 
@@ -153,6 +159,32 @@ def applica_famiglie():
     """Propaga il Budget per famiglia (Mini Foglio2) su volumi, ricavi e costi CE."""
     mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
     ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families, apply_fam=True)
+    return render_template("partials/workspace.html", **ctx)
+
+
+@app.route("/famiglia/add", methods=["POST"])
+def add_famiglia():
+    """Aggiunge una nuova famiglia di prodotto."""
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
+    families.append({
+        "code": f"fam_{uuid4().hex[:6]}",
+        "label": "",
+        "q_cons": "0",
+        "p_cons": "0",
+        "q_bgt": "0",
+        "p_bgt": "0",
+        "c_bgt": "0",
+    })
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
+    return render_template("partials/workspace.html", **ctx)
+
+
+@app.route("/famiglia/delete/<code>", methods=["POST"])
+def delete_famiglia(code):
+    """Rimuove una famiglia di prodotto."""
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
+    families = [f for f in families if f["code"] != code]
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
     return render_template("partials/workspace.html", **ctx)
 
 
