@@ -46,23 +46,23 @@ DEMO_PARAMS = {
 
 DEMO_ROWS = [
     # A) Ricavi
-    {"id": "a_ricavi_pf", "section": "A", "voce": "Ricavi delle vendite di prodotti finiti", "consuntivo": 61294659.0, "budget": 69107301.0, "note": "PF + trasporto − premio"},
-    {"id": "a_ricavi_mp", "section": "A", "voce": "Ricavi vendite materie prime - Riaddebiti MP a Gamma", "consuntivo": 528227.0, "budget": 196584.0, "note": "Foglio2 (MP)"},
-    {"id": "a_ricavi_pcl", "section": "A", "voce": "Ricavi conto lavorazione - Gamma e Polikemia", "consuntivo": 1877590.0, "budget": 2489619.0, "note": "Foglio2 (PCL)"},
+    {"id": "a_ricavi_pf", "section": "A", "voce": "Ricavi delle vendite di prodotti finiti", "consuntivo": 61294659.02, "budget": 69107301.05, "note": "PF + trasporto − premio"},
+    {"id": "a_ricavi_mp", "section": "A", "voce": "Ricavi vendite materie prime - Riaddebiti MP a Gamma", "consuntivo": 528226.63, "budget": 196584.24, "note": "Foglio2 (MP)"},
+    {"id": "a_ricavi_pcl", "section": "A", "voce": "Ricavi conto lavorazione - Gamma e Polikemia", "consuntivo": 1877590.35, "budget": 2489618.96, "note": "Foglio2 (PCL)"},
     {"id": "a_altri_ricavi", "section": "A", "voce": "Altri ricavi e lavori in economia", "consuntivo": 120000.0, "budget": 0.0, "note": "Non ipotizzati"},
     {"id": "a_var_pf", "section": "A", "voce": "Variazione prodotti finiti", "consuntivo": 500000.0, "budget": 0.0, "note": "Prodotto = venduto"},
     # B) Materie prime
-    {"id": "b_acquisto_mp", "section": "B", "voce": "Acquisto materie prime", "consuntivo": -49370806.0, "budget": -52763786.0, "note": "CMP + cambio USD + dazio 6,5%"},
+    {"id": "b_acquisto_mp", "section": "B", "voce": "Acquisto materie prime", "consuntivo": -49370805.52, "budget": -52763786.47, "note": "CMP + cambio USD + dazio 6,5%"},
     {"id": "b_var_scorte", "section": "B", "voce": "Variazione scorte", "consuntivo": 2500000.0, "budget": 0.0, "note": "Prodotto = venduto"},
     # C) Costi variabili
-    {"id": "c_energia", "section": "C", "voce": "Costo energia totale", "consuntivo": -5167840.0, "budget": -4992848.0, "note": "Da + Calcolo Energia"},
+    {"id": "c_energia", "section": "C", "voce": "Costo energia totale", "consuntivo": -5167840.01, "budget": -4992847.62, "note": "Da + Calcolo Energia"},
     {"id": "c_materiali", "section": "C", "voce": "Materiali di consumo", "consuntivo": -175000.0, "budget": -153750.0, "note": "+2,5% vs 2021"},
-    {"id": "c_smaltimento", "section": "C", "voce": "Pulizia e smaltimento rifiuti", "consuntivo": -519960.0, "budget": -449212.0, "note": "10,24 €/t emulsioni"},
+    {"id": "c_smaltimento", "section": "C", "voce": "Pulizia e smaltimento rifiuti", "consuntivo": -519959.95, "budget": -449211.75, "note": "10,24 €/t emulsioni"},
     # D) Costi di vendita
-    {"id": "d_trasporti", "section": "D", "voce": "Trasporti e oneri di vendita + acquisto", "consuntivo": -1000000.0, "budget": -1476695.0, "note": "40 € × 1,08 / t"},
-    {"id": "d_provvigioni", "section": "D", "voce": "Costo di vendita - Provvigioni - Enasarco", "consuntivo": -550000.0, "budget": -881789.0, "note": "2% su polveri"},
+    {"id": "d_trasporti", "section": "D", "voce": "Trasporti e oneri di vendita + acquisto", "consuntivo": -1000000.0, "budget": -1476694.78, "note": "40 € × 1,08 / t"},
+    {"id": "d_provvigioni", "section": "D", "voce": "Costo di vendita - Provvigioni - Enasarco", "consuntivo": -550000.0, "budget": -881789.37, "note": "2% su polveri"},
     # F) Costi fissi di produzione
-    {"id": "f_personale", "section": "F", "voce": "Costo del personale", "consuntivo": -5650000.0, "budget": -5575786.0, "note": "2021 − 50×100×13"},
+    {"id": "f_personale", "section": "F", "voce": "Costo del personale", "consuntivo": -5650000.0, "budget": -5575785.91, "note": "2021 − 50×100×13"},
     {"id": "f_manutenzioni", "section": "F", "voce": "Manutenzioni", "consuntivo": -1100000.0, "budget": -1050000.0, "note": "2021 + 150.000 (risparmio)"},
     {"id": "f_altri_oneri_pers", "section": "F", "voce": "Altri oneri del personale", "consuntivo": -305000.0, "budget": -307500.0, "note": "+2,5% vs 2021"},
     {"id": "f_assicurazioni", "section": "F", "voce": "Assicurazioni", "consuntivo": -145000.0, "budget": -151700.0, "note": "+2,5% vs 2021"},
@@ -77,10 +77,10 @@ DEMO_ROWS = [
     {"id": "i_materiali", "section": "I", "voce": "Ammortamenti immobilizzazioni materiali", "consuntivo": -810000.0, "budget": -810000.0, "note": ""},
     {"id": "i_svalutazione", "section": "I", "voce": "Svalutazione crediti", "consuntivo": -25000.0, "budget": 0.0, "note": ""},
     # M) Gestione finanziaria
-    {"id": "m_oneri_fin", "section": "M", "voce": "Oneri finanziari", "consuntivo": -140133.0, "budget": -87500.0, "note": "3.000.000 × 5% × 7/12"},
-    {"id": "m_proventi_fin", "section": "M", "voce": "Proventi finanziari", "consuntivo": 3544.0, "budget": 0.0, "note": ""},
+    {"id": "m_oneri_fin", "section": "M", "voce": "Oneri finanziari", "consuntivo": -140133.04, "budget": -87500.0, "note": "3.000.000 × 5% × 7/12"},
+    {"id": "m_proventi_fin", "section": "M", "voce": "Proventi finanziari", "consuntivo": 3543.62, "budget": 0.0, "note": ""},
     # O) Gestione straordinaria
-    {"id": "o_oneri_str", "section": "O", "voce": "Oneri straordinari", "consuntivo": -130504.0, "budget": 0.0, "note": "Non ipotizzati"},
+    {"id": "o_oneri_str", "section": "O", "voce": "Oneri straordinari", "consuntivo": -130503.97, "budget": 0.0, "note": "Non ipotizzati"},
     {"id": "o_proventi_str", "section": "O", "voce": "Proventi straordinari", "consuntivo": 0.0, "budget": 0.0, "note": ""},
     {"id": "o_svalutazioni", "section": "O", "voce": "Svalutazioni e accantonamenti", "consuntivo": 0.0, "budget": 0.0, "note": ""},
 ]
@@ -129,8 +129,8 @@ def parse_number(value, default=0.0):
         return default
 
 
-def format_it(value, decimals=0):
-    """Formatta un numero in stile italiano (es. -52.763.786)."""
+def format_it(value, decimals=2):
+    """Formatta un numero in stile italiano (es. -52.763.786,47)."""
     val = round(float(value), decimals)
     if val == 0:
         val = 0.0
@@ -187,7 +187,7 @@ def compute_energy(params):
         "metano": round(metano, 2),
         "ee": round(ee, 2),
         "co2": round(co2, 2),
-        "totale": round(-(metano + ee + co2), 0),
+        "totale": round(-(metano + ee + co2), 2),
     }
 
 
@@ -199,16 +199,16 @@ def apply_parameters(rows, params, custom_calcs=None):
     fx = params["cambio_usd_eur"]
 
     updates = {
-        "a_ricavi_pf": round(55_461_636.53 + 15_089_387.62 * fx + 25_000.0 - 227_771.85, 0),
-        "b_acquisto_mp": round(-(52_716_841.62 + 48_029.625 * fx * (1 + params["dazio_mp_pct"] / 100)), 0),
+        "a_ricavi_pf": round(55_461_636.53 + 15_089_387.62 * fx + 25_000.0 - 227_771.85, 2),
+        "b_acquisto_mp": round(-(52_716_841.62 + 48_029.625 * fx * (1 + params["dazio_mp_pct"] / 100)), 2),
         "c_energia": energy["totale"],
-        "c_smaltimento": round(-10.24 * params["emulsioni_prodotte_t"], 0),
-        "d_trasporti": round(-40.0 * 1.08 * params["prodotti_venduti_t"], 0),
-        "d_provvigioni": round(-(33_908_225.62 + 11_093_578.94 * fx) * (params["provvigioni_pct"] / 100), 0),
+        "c_smaltimento": round(-10.24 * params["emulsioni_prodotte_t"], 2),
+        "d_trasporti": round(-40.0 * 1.08 * params["prodotti_venduti_t"], 2),
+        "d_provvigioni": round(-(33_908_225.62 + 11_093_578.94 * fx) * (params["provvigioni_pct"] / 100), 2),
     }
     inflaz = 1 + params["inflaz_costi_fissi_pct"] / 100
     for row_id, base_2021 in INFLATION_2021.items():
-        updates[row_id] = round(base_2021 * inflaz, 0)
+        updates[row_id] = round(base_2021 * inflaz, 2)
 
     for row_id, val in updates.items():
         if row_id in by_id:
@@ -224,7 +224,7 @@ def apply_parameters(rows, params, custom_calcs=None):
         else:
             sign = -1.0 if str(calc.get("sign", "-1")).strip() in {"-1", "-", "costo"} else 1.0
             val = sign * parse_number(calc.get("qty")) * parse_number(calc.get("unit_cost"))
-        by_id[target]["budget"] = round(val, 0)
+        by_id[target]["budget"] = round(val, 2)
 
     return updated
 
@@ -238,7 +238,7 @@ def _variance(label, cons, bgt, is_cost=False, highlight=""):
     else:
         pct = delta / abs(bgt) * 100
 
-    if abs(delta) < 0.5:
+    if abs(delta) < 0.005:
         esito, css = "Invariato", "neutral"
     elif delta > 0:
         esito, css = "Favorevole", "pos"
@@ -247,9 +247,9 @@ def _variance(label, cons, bgt, is_cost=False, highlight=""):
 
     return {
         "label": label,
-        "consuntivo": round(cons, 0),
-        "budget": round(bgt, 0),
-        "delta": round(delta, 0),
+        "consuntivo": round(cons, 2),
+        "budget": round(bgt, 2),
+        "delta": round(delta, 2),
         "delta_pct": None if pct is None else round(pct, 1),
         "esito": esito,
         "css": css,
@@ -315,11 +315,11 @@ def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params
     p_c, p_b = n_c + o_c, n_b + o_b
 
     tax = max(0.0, params["aliquota_imposte_pct"]) / 100
-    imp_c, imp_b = round(-max(0.0, p_c) * tax, 0), round(-max(0.0, p_b) * tax, 0)
-    net_c, net_b = round(p_c, 0) + imp_c, round(p_b, 0) + imp_b
+    imp_c, imp_b = round(-max(0.0, p_c) * tax, 2), round(-max(0.0, p_b) * tax, 2)
+    net_c, net_b = round(round(p_c, 2) + imp_c, 2), round(round(p_b, 2) + imp_b, 2)
 
     totals = {
-        k: {"consuntivo": round(vc, 0), "budget": round(vb, 0)}
+        k: {"consuntivo": round(vc, 2), "budget": round(vb, 2)}
         for k, (vc, vb) in {
             "A": (a_c, a_b), "B": (b_c, b_b), "C": (c_c, c_b), "D": (d_c, d_b),
             "E": (e_c, e_b), "F": (f_c, f_b), "G": (g_c, g_b), "H": (h_c, h_b),

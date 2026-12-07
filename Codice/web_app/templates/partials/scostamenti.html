@@ -74,16 +74,16 @@
           {% for f in data.families.rows %}
           <tr>
             <td>{{ f.label }}</td>
-            <td class="num">{{ fmt(f.q_bgt) }}</td>
-            <td class="num">{{ fmt(f.q_cons) }}</td>
+            <td class="num">{{ fmt(f.q_bgt, 0) }}</td>
+            <td class="num">{{ fmt(f.q_cons, 0) }}</td>
             <td class="num {{ 'pos' if f.delta_q >= 0 else 'neg' }} fw-semibold">
-              {{ '+' if f.delta_q > 0 else '' }}{{ fmt(f.delta_q) }}
+              {{ '+' if f.delta_q > 0 else '' }}{{ fmt(f.delta_q, 0) }}
             </td>
             <td class="num">
-              {{ fmt(f.p_bgt) }} → <span class="{{ 'pos' if f.p_cons >= f.p_bgt else 'neg' }}">{{ fmt(f.p_cons) }}</span>
+              {{ fmt(f.p_bgt, 0) }} → <span class="{{ 'pos' if f.p_cons >= f.p_bgt else 'neg' }}">{{ fmt(f.p_cons, 0) }}</span>
             </td>
             <td class="num">
-              {{ fmt(f.c_bgt) }} → <span class="{{ 'pos' if f.c_cons <= f.c_bgt else 'neg' }}">{{ fmt(f.c_cons) }}</span>
+              {{ fmt(f.c_bgt, 0) }} → <span class="{{ 'pos' if f.c_cons <= f.c_bgt else 'neg' }}">{{ fmt(f.c_cons, 0) }}</span>
             </td>
             <td class="num {{ 'pos' if f.delta_r >= 0 else 'neg' }} fw-semibold">
               {{ '+' if f.delta_r > 0 else '' }}{{ fmt(f.delta_r) }}
@@ -92,10 +92,10 @@
           {% endfor %}
           <tr class="riga-evidenziata">
             <td>Totale Emulsioni prodotte (t)</td>
-            <td class="num">{{ fmt(data.families.emulsioni_bgt) }}</td>
-            <td class="num">{{ fmt(data.families.emulsioni_cons) }}</td>
+            <td class="num">{{ fmt(data.families.emulsioni_bgt, 0) }}</td>
+            <td class="num">{{ fmt(data.families.emulsioni_cons, 0) }}</td>
             <td class="num {{ 'pos' if data.families.emulsioni_delta >= 0 else 'neg' }}">
-              {{ '+' if data.families.emulsioni_delta > 0 else '' }}{{ fmt(data.families.emulsioni_delta) }}
+              {{ '+' if data.families.emulsioni_delta > 0 else '' }}{{ fmt(data.families.emulsioni_delta, 0) }}
             </td>
             <td class="num muted-text" colspan="3">PF_A + PCL + PF_V + (1,67 × PF_P)</td>
           </tr>
