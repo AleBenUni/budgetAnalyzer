@@ -253,32 +253,33 @@
 
 .col-voce {
   width: 39%;
-  min-width: 220px;
+  min-width: 190px;
 }
 
 .col-consuntivo {
   width: 17%;
-  min-width: 120px;
+  min-width: 105px;
 }
 
 .col-budget {
   width: 17%;
-  min-width: 120px;
+  min-width: 105px;
 }
 
 .col-note {
   width: 21%;
-  min-width: 140px;
+  min-width: 120px;
 }
 
 .col-azioni {
-  width: 40px;
+  width: 34px;
   text-align: center;
 }
 
 .ce-scroll {
   max-height: 580px;
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .riga-spazio td {
@@ -298,8 +299,8 @@
   text-transform: uppercase;
   border-top: 2px solid var(--border-strong);
   border-bottom: 1px solid var(--border-main);
-  border-left: 3px solid var(--surface-final);
-  padding: 0.36rem 0.5rem;
+  box-shadow: inset 4px 0 0 var(--surface-final);
+  padding: 0.36rem 0.65rem;
 }
 
 .sec-badge {
@@ -318,11 +319,16 @@
 .riga-voce td:first-child,
 .riga-aggiungi td,
 .riga-subtotale td:first-child {
-  border-left: 3px solid var(--border-strong);
+  box-shadow: inset 4px 0 0 var(--border-strong);
 }
 
-.cel-voce-indent {
-  padding-left: 1.2rem !important;
+.cel-voce-indent,
+.riga-aggiungi td {
+  padding-left: 1.25rem !important;
+}
+
+.riga-subtotale td:first-child {
+  padding-left: 0.65rem !important;
 }
 
 .riga-subtotale td {
