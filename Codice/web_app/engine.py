@@ -315,8 +315,8 @@ def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params
     p_c, p_b = n_c + o_c, n_b + o_b
 
     tax = max(0.0, params["aliquota_imposte_pct"]) / 100
-    imp_c, imp_b = -max(0.0, p_c) * tax, -max(0.0, p_b) * tax
-    net_c, net_b = p_c + imp_c, p_b + imp_b
+    imp_c, imp_b = round(-max(0.0, p_c) * tax, 0), round(-max(0.0, p_b) * tax, 0)
+    net_c, net_b = round(p_c, 0) + imp_c, round(p_b, 0) + imp_b
 
     totals = {
         k: {"consuntivo": round(vc, 0), "budget": round(vb, 0)}
