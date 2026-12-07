@@ -58,7 +58,7 @@
 
     <!-- SINISTRA: CE CONSUNTIVO / BUDGET -->
     <div class="col-12 lg:col-8">
-      <section class="box-sezione w-100">
+      <section class="box-sezione ce-panel w-100">
         <div class="box-header d-flex flex-wrap justify-content-between align-items-center gap-2">
           <h1 class="h6 mb-0 fw-bold">
             {% if data.mode == 'demo' %}CE Consuntivo 2022 / Budget{% else %}CE Consuntivo / Budget{% endif %}
@@ -163,7 +163,7 @@
 
     <!-- DESTRA: + CALCOLO -->
     <div class="col-12 lg:col-4">
-      <aside class="box-sezione w-100">
+      <aside class="box-sezione calcolo-panel w-100">
         <div class="box-header d-flex justify-content-between align-items-center">
           <h2 class="h6 mb-0 fw-bold">+ Calcolo</h2>
         </div>
@@ -177,7 +177,7 @@
             <div class="custom-calc-card p-2">
               <input type="hidden" name="calc_id" value="{{ c.id }}" />
               <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                <select name="calc_mode" class="form-select form-select-sm input-cell"
+                <select name="calc_mode" class="form-select form-select-sm"
                   hx-post="/calcola?full=1" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
                   <option value="mul"{% if c.mode != 'pct' %} selected{% endif %}>Quantità × Costo</option>
                   <option value="pct"{% if c.mode == 'pct' %} selected{% endif %}>Base ± %</option>
@@ -186,7 +186,7 @@
                   hx-post="/calc/delete/{{ c.id }}" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">×</button>
               </div>
 
-              <div class="row g-2 mb-2">
+              <div class="row g-2 align-items-end mb-2">
                 {% if c.mode == 'pct' %}
                 <input type="hidden" name="calc_sign" value="1" />
                 <div class="col-6">
@@ -200,7 +200,7 @@
                 {% else %}
                 <div class="col-4">
                   <label class="form-label fs-sm mb-1">Segno</label>
-                  <select name="calc_sign" class="form-select form-select-sm input-cell">
+                  <select name="calc_sign" class="form-select form-select-sm">
                     <option value="-1"{% if c.sign != '1' %} selected{% endif %}>− Costo</option>
                     <option value="1"{% if c.sign == '1' %} selected{% endif %}>+ Ricavo</option>
                   </select>
@@ -218,7 +218,7 @@
 
               <div>
                 <label class="form-label fs-sm mb-1">Scrivi su voce Budget</label>
-                <select id="calc-target-{{ c.id }}" name="calc_target" class="form-select form-select-sm input-cell">
+                <select id="calc-target-{{ c.id }}" name="calc_target" class="form-select form-select-sm">
                   {% if data.rows %}
                   {% for r in data.rows %}
                   <option value="{{ r.id }}"{% if c.target_row_id == r.id %} selected{% endif %}>
@@ -238,7 +238,7 @@
           <!-- Parametri energetici -->
           <div>
             <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">Energia e Quote CO₂</div>
-            <div class="row g-2">
+            <div class="row g-2 align-items-end">
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-metano">Var. Metano (%)</label>
                 <input id="p-metano" name="param_var_metano_pct" type="text" class="form-control form-control-sm input-param"
@@ -265,7 +265,7 @@
           <!-- Parametri commerciali e cambi -->
           <div>
             <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">Cambi, Dazi e Costi</div>
-            <div class="row g-2">
+            <div class="row g-2 align-items-end">
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-cambio">Tasso USD → EUR</label>
                 <input id="p-cambio" name="param_cambio_usd_eur" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
@@ -292,7 +292,7 @@
           <!-- Volumi e aliquota -->
           <div>
             <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">Volumi &amp; Aliquota di riferimento</div>
-            <div class="row g-2">
+            <div class="row g-2 align-items-end">
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="v-venduti">Prodotti venduti (t)</label>
                 <input id="v-venduti" name="param_prodotti_venduti_t" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
@@ -320,7 +320,7 @@
         </div>
 
         <!-- Pulsanti azione fissi in fondo al riquadro -->
-        <div class="p-3 pt-2 border-top d-flex flex-column gap-2">
+        <div class="p-3 pt-2 border-top d-flex flex-column gap-2 calcolo-footer">
           <button type="button" class="btn btn-calcola btn-sm"
             hx-post="/applica" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
             Applica parametri &amp; Calcola

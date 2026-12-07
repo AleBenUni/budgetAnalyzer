@@ -64,7 +64,7 @@
           <div class="fw-semibold mb-2">Ripartizione Costo Energia a Budget ({{ ch.energy.total_label }})</div>
           <div class="row align-items-center">
             <div class="col-5">
-              <svg viewBox="0 0 160 160" class="w-100" role="img" aria-label="Ripartizione energia">
+              <svg viewBox="0 0 160 160" class="w-100 chart-donut" role="img" aria-label="Ripartizione energia">
                 <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-track" stroke-width="22" />
                 {% if ch.energy.d_m > 0 %}
                 <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-cons" stroke-width="22"
@@ -83,9 +83,10 @@
             <div class="col-7">
               <table class="table table-sm table-borderless mb-0 fs-sm table-scostamenti">
                 <tbody>
+                  {% set en_swatches = ['legenda-cons', 'legenda-bgt', 'legenda-muted'] %}
                   {% for r in ch.energy.rows %}
                   <tr>
-                    <td>{{ r.label }}</td>
+                    <td><span class="{{ en_swatches[loop.index0] }} me-1">■</span>{{ r.label }}</td>
                     <td class="num fw-semibold">{{ r.val }}</td>
                     <td class="num muted-text">{{ fmt(r.pct, 1) }}%</td>
                   </tr>

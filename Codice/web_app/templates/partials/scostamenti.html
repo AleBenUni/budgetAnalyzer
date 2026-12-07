@@ -11,7 +11,7 @@
       <div class="col-6 md:col-3">
         <div class="kpi-tile p-2">
           <div class="fs-sm muted-text">{{ kpi.label }}</div>
-          <div class="fw-bold {{ kpi.css }} num sm:text-start">
+          <div class="fw-bold {{ kpi.css }} kpi-val">
             {{ '+' if kpi.delta > 0 else '' }}{{ fmt(kpi.delta) }} €
             ({% if kpi.delta_pct is none %}n.d.{% else %}{{ '+' if kpi.delta_pct > 0 else '' }}{{ fmt(kpi.delta_pct, 1) }}%{% endif %})
           </div>
