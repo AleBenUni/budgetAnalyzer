@@ -15,6 +15,19 @@
 <span id="fam-tot-cost" hx-swap-oob="true">{{ fmt(data.families.tot_c_bgt) }}</span>
 {% endif %}
 <span id="tax-rate-label" hx-swap-oob="true">{{ fmt(data.params.aliquota_imposte_pct, 1) }}% su ante imposte</span>
+{% for c in custom_calcs %}
+<select id="calc-target-{{ c.id }}" name="calc_target" class="form-select form-select-sm input-cell" hx-swap-oob="true">
+  {% if data.rows %}
+  {% for r in data.rows %}
+  <option value="{{ r.id }}"{% if c.target_row_id == r.id %} selected{% endif %}>
+    [{{ r.section }}] {{ r.voce if r.voce else '(voce senza nome)' }}
+  </option>
+  {% endfor %}
+  {% else %}
+  <option value="">(nessuna voce disponibile)</option>
+  {% endif %}
+</select>
+{% endfor %}
 {% set oob = true %}
 {% include "partials/scostamenti.html" %}
 {% include "partials/grafici.html" %}

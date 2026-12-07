@@ -28,30 +28,32 @@
           <tr>
             <td>
               <input type="hidden" name="fam_code" value="{{ f.code }}" />
-              <input type="text" class="input-cell" name="fam_label" value="{{ f.label }}" placeholder="Nome famiglia..." aria-label="Nome famiglia" />
-            </td>
-            <td>
-              <input type="text" class="input-cell num input-param" name="fam_q_cons" value="{{ fmt(f.q_cons, 2) }}" aria-label="Quantità Consuntivo {{ f.code }}"
+              <input type="text" class="input-cell" name="fam_label" value="{{ f.label }}" placeholder="Nome famiglia..." aria-label="Nome famiglia"
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
             </td>
             <td>
-              <input type="text" class="input-cell num input-param" name="fam_p_cons" value="{{ fmt(f.p_cons, 2) }}" aria-label="Prezzo Consuntivo {{ f.code }}"
+              <input type="text" class="input-cell num" data-unsigned="1" name="fam_q_cons" value="{{ fmt(f.q_cons, 2) }}" aria-label="Quantità Consuntivo {{ f.code }}"
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
             </td>
             <td>
-              <input type="text" class="input-cell input-budget num input-param" name="fam_q_bgt" value="{{ fmt(f.q_bgt, 2) }}" aria-label="Quantità Budget {{ f.code }}"
+              <input type="text" class="input-cell num" data-unsigned="1" name="fam_p_cons" value="{{ fmt(f.p_cons, 2) }}" aria-label="Prezzo Consuntivo {{ f.code }}"
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
             </td>
             <td>
-              <input type="text" class="input-cell input-budget num input-param" name="fam_p_bgt" value="{{ fmt(f.p_bgt, 2) }}" aria-label="Prezzo Budget {{ f.code }}"
+              <input type="text" class="input-cell input-budget num" data-unsigned="1" name="fam_q_bgt" value="{{ fmt(f.q_bgt, 2) }}" aria-label="Quantità Budget {{ f.code }}"
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
             </td>
             <td>
-              <input type="text" class="input-cell input-budget num input-param" name="fam_c_bgt" value="{{ fmt(f.c_bgt, 2) }}" aria-label="Costo Budget {{ f.code }}"
+              <input type="text" class="input-cell input-budget num" data-unsigned="1" name="fam_p_bgt" value="{{ fmt(f.p_bgt, 2) }}" aria-label="Prezzo Budget {{ f.code }}"
+                hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+            </td>
+            <td>
+              <input type="text" class="input-cell input-budget num" data-unsigned="1" name="fam_c_bgt" value="{{ fmt(f.c_bgt, 2) }}" aria-label="Costo Budget {{ f.code }}"
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
             </td>

@@ -68,10 +68,12 @@
         scrollState = null;
       });
 
-      const NUM_SELECTOR = "input[name='row_consuntivo'], input[name='row_budget'], .input-param";
+      const NUM_SELECTOR = "input.num, .input-param";
       function cleanNumericInput(el, isBlur) {
-        let v = el.value.replace(/[^0-9+\-,.]/g, "");
-        v = v.replace(/(?!^)[+-]/g, "");
+        const unsigned = el.dataset.unsigned === "1";
+        let v = el.value.replace(unsigned ? /[^0-9,.]/g : /[^0-9+\-,.]/g, "");
+        if (!unsigned) v = v.replace(/(?!^)[+-]/g, "");
+        v = v.replace(/\.{2,}/g, ".").replace(/\.,|,\./g, ",");
         const firstComma = v.indexOf(",");
         if (firstComma !== -1) {
           v = v.slice(0, firstComma + 1) + v.slice(firstComma + 1).replace(/,/g, "");
@@ -87,12 +89,13 @@
       }, true);
       document.addEventListener("keydown", e => {
         if (!e.target.matches(NUM_SELECTOR)) return;
+        const allowed = e.target.dataset.unsigned === "1" ? /[0-9,.]/ : /[0-9+\-,.]/;
         if (e.key === "Enter") {
           cleanNumericInput(e.target, true);
         } else if (e.key === ",") {
           const sel = e.target.value.slice(e.target.selectionStart, e.target.selectionEnd);
           if (e.target.value.includes(",") && !sel.includes(",")) e.preventDefault();
-        } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !/[0-9+\-,.]/.test(e.key)) {
+        } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !allowed.test(e.key)) {
           e.preventDefault();
         }
       }, true);

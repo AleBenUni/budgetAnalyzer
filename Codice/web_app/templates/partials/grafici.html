@@ -29,10 +29,10 @@
               {% endfor %}
             </g>
             {% for b in ch.compare.bars %}
-            <rect x="{{ b.x_cons }}" y="{{ b.y_cons }}" width="24" height="{{ b.h_cons }}" class="svg-bar-cons">
+            <rect x="{{ b.x_cons }}" y="{{ b.y_cons }}" width="24" height="{{ b.h_cons }}" class="{{ b.cls_cons }}">
               <title>{{ b.label }} Consuntivo: {{ fmt(b.cons) }} €</title>
             </rect>
-            <rect x="{{ b.x_bgt }}" y="{{ b.y_bgt }}" width="24" height="{{ b.h_bgt }}" class="svg-bar-bgt">
+            <rect x="{{ b.x_bgt }}" y="{{ b.y_bgt }}" width="24" height="{{ b.h_bgt }}" class="{{ b.cls_bgt }}">
               <title>{{ b.label }} Budget: {{ fmt(b.bgt) }} €</title>
             </rect>
             <text x="{{ b.x_lbl }}" y="218" class="svg-label" text-anchor="middle">{{ b.label }}</text>
@@ -46,7 +46,7 @@
         <div class="chart-box">
           <div class="fw-semibold mb-2">Scostamenti per macro-voce</div>
           <svg viewBox="0 0 520 230" class="w-100" role="img" aria-label="Grafico scostamenti">
-            <line x1="280" y1="15" x2="280" y2="215" class="svg-axis" />
+            <line x1="295" y1="15" x2="295" y2="215" class="svg-axis" />
             {% for v in ch.variances %}
             <text x="8" y="{{ v.y_txt }}" class="{{ 'svg-label-bold' if v.bold else 'svg-label' }}">{{ v.label }}</text>
             <rect x="{{ v.x }}" y="{{ v.y }}" width="{{ v.w }}" height="16" class="{{ v.bar_cls }}">

@@ -327,7 +327,9 @@
 .table-ce th:last-child,
 .riga-voce td:last-child,
 .riga-subtotale td:last-child,
-.riga-margine td:last-child {
+.riga-margine td:last-child,
+.riga-imposte td:last-child,
+.riga-finale td:last-child {
   box-shadow: inset -3px 0 0 var(--border-strong) !important;
 }
 
@@ -584,28 +586,23 @@
 }
 
 .bar-pf-p {
-  width: 42.8%;
   background-color: var(--chart-cons);
 }
 
 .bar-pf-a {
-  width: 28.2%;
   background-color: var(--chart-bgt);
 }
 
 .bar-pf-v {
-  width: 18.9%;
   background-color: var(--chart-muted);
 }
 
 .bar-pcl {
-  width: 9.7%;
   background-color: var(--fg-muted);
   opacity: 0.65;
 }
 
 .bar-mp {
-  width: 1.5%;
   background-color: var(--fg-muted);
   opacity: 0.35;
 }

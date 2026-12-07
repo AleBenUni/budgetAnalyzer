@@ -10,7 +10,9 @@
     <td class="cel-voce-indent">
       <input type="hidden" name="row_id" value="{{ r.id }}" />
       <input type="hidden" name="row_section" value="{{ code }}" />
-      <input type="text" class="input-cell" name="row_voce" value="{{ r.voce }}" placeholder="Nome voce..." aria-label="Nome voce" />
+      <input type="text" class="input-cell" name="row_voce" value="{{ r.voce }}" placeholder="Nome voce..." aria-label="Nome voce"
+        hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+        hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
     </td>
     <td>
       <input type="text" class="input-cell num" name="row_consuntivo" value="{{ fmt(r.consuntivo) }}" aria-label="Consuntivo"
@@ -137,7 +139,7 @@
                 <td class="d-none md:d-table-cell"></td>
                 <td></td>
               </tr>
-              <tr>
+              <tr class="riga-imposte">
                 <td>Imposte sul reddito</td>
                 <td class="num"><span id="tot-IMPOSTE-cons">{{ fmt(data.totals.IMPOSTE.consuntivo) }}</span></td>
                 <td class="num"><span id="tot-IMPOSTE-bgt">{{ fmt(data.totals.IMPOSTE.budget) }}</span></td>
@@ -205,23 +207,27 @@
                 </div>
                 <div class="col-4">
                   <label class="form-label fs-sm mb-1">Quantità</label>
-                  <input type="text" name="calc_a" class="form-control form-control-sm input-param" value="{{ c.a }}" placeholder="0" />
+                  <input type="text" name="calc_a" data-unsigned="1" class="form-control form-control-sm input-param" value="{{ c.a }}" placeholder="0" />
                 </div>
                 <div class="col-4">
                   <label class="form-label fs-sm mb-1">Unit. (€)</label>
-                  <input type="text" name="calc_b" class="form-control form-control-sm input-param" value="{{ c.b }}" placeholder="0" />
+                  <input type="text" name="calc_b" data-unsigned="1" class="form-control form-control-sm input-param" value="{{ c.b }}" placeholder="0" />
                 </div>
                 {% endif %}
               </div>
 
               <div>
                 <label class="form-label fs-sm mb-1">Scrivi su voce Budget</label>
-                <select name="calc_target" class="form-select form-select-sm input-cell">
+                <select id="calc-target-{{ c.id }}" name="calc_target" class="form-select form-select-sm input-cell">
+                  {% if data.rows %}
                   {% for r in data.rows %}
                   <option value="{{ r.id }}"{% if c.target_row_id == r.id %} selected{% endif %}>
                     [{{ r.section }}] {{ r.voce if r.voce else '(voce senza nome)' }}
                   </option>
                   {% endfor %}
+                  {% else %}
+                  <option value="">(nessuna voce disponibile)</option>
+                  {% endif %}
                 </select>
               </div>
             </div>
@@ -245,12 +251,12 @@
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-co2">Costo CO₂ (€/t)</label>
-                <input id="p-co2" name="param_costo_co2" type="text" class="form-control form-control-sm input-param"
+                <input id="p-co2" name="param_costo_co2" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.costo_co2, 2) if data.params.costo_co2 else '0' }}" />
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-quote">Quote a pagam. (%)</label>
-                <input id="p-quote" name="param_quote_pagamento_pct" type="text" class="form-control form-control-sm input-param"
+                <input id="p-quote" name="param_quote_pagamento_pct" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.quote_pagamento_pct, 1) }}" />
               </div>
             </div>
@@ -262,17 +268,17 @@
             <div class="row g-2">
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-cambio">Tasso USD → EUR</label>
-                <input id="p-cambio" name="param_cambio_usd_eur" type="text" class="form-control form-control-sm input-param"
+                <input id="p-cambio" name="param_cambio_usd_eur" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.cambio_usd_eur, 5) if data.params.cambio_usd_eur else '0' }}" />
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-dazio">Dazio MP (%)</label>
-                <input id="p-dazio" name="param_dazio_mp_pct" type="text" class="form-control form-control-sm input-param"
+                <input id="p-dazio" name="param_dazio_mp_pct" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.dazio_mp_pct, 1) }}" />
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-provv">Provvigioni (%)</label>
-                <input id="p-provv" name="param_provvigioni_pct" type="text" class="form-control form-control-sm input-param"
+                <input id="p-provv" name="param_provvigioni_pct" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.provvigioni_pct, 1) }}" />
               </div>
               <div class="col-6">
@@ -289,22 +295,22 @@
             <div class="row g-2">
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="v-venduti">Prodotti venduti (t)</label>
-                <input id="v-venduti" name="param_prodotti_venduti_t" type="text" class="form-control form-control-sm input-param"
+                <input id="v-venduti" name="param_prodotti_venduti_t" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.prodotti_venduti_t, 2) if data.params.prodotti_venduti_t else '0' }}" />
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="v-emuls">Emulsioni prodotte (t)</label>
-                <input id="v-emuls" name="param_emulsioni_prodotte_t" type="text" class="form-control form-control-sm input-param"
+                <input id="v-emuls" name="param_emulsioni_prodotte_t" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.emulsioni_prodotte_t, 2) if data.params.emulsioni_prodotte_t else '0' }}" />
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="v-vapore">Vapore prodotto (t)</label>
-                <input id="v-vapore" name="param_vapore_prodotto_t" type="text" class="form-control form-control-sm input-param"
+                <input id="v-vapore" name="param_vapore_prodotto_t" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.vapore_prodotto_t, 2) if data.params.vapore_prodotto_t else '0' }}" />
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="v-imposte">Aliquota imposte (%)</label>
-                <input id="v-imposte" name="param_aliquota_imposte_pct" type="text" class="form-control form-control-sm input-param"
+                <input id="v-imposte" name="param_aliquota_imposte_pct" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
                   value="{{ fmt(data.params.aliquota_imposte_pct, 1) }}"
                   hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                   hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
@@ -335,7 +341,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MINI FOGLIO2: BUDGET VENDITE PER FAMIGLIA (solo /demo)    -->
+  <!-- MINI FOGLIO2: BUDGET VENDITE PER FAMIGLIA                 -->
   <!-- ========================================================= -->
   {% include "partials/famiglie.html" %}
 
