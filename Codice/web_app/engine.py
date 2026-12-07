@@ -140,6 +140,23 @@ def format_it(value, decimals=2):
     return f"{val:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
+def get_demo_families():
+    """Restituisce le 5 famiglie iniziali di /demo con Q, Prezzo e Costo unitario a Budget."""
+    return [
+        {
+            "code": f["code"],
+            "label": f["label"],
+            "q_bgt": f["q_bgt"],
+            "p_bgt": round(f["r_bgt"] / f["q_bgt"], 2),
+            "c_bgt": round(f["c_bgt"] / f["q_bgt"], 2),
+            "q_cons": f["q_cons"],
+            "r_cons": f["r_cons"],
+            "c_cons": f["c_cons"],
+        }
+        for f in DEMO_FAMILIES
+    ]
+
+
 def get_empty_state():
     """Stato iniziale vuoto per '/': 1 riga vuota per ogni sezione A-O."""
     rows = [
@@ -148,12 +165,38 @@ def get_empty_state():
     ]
     params = {k: 0.0 for k in DEMO_PARAMS}
     params["aliquota_imposte_pct"] = 30.0
-    return {"mode": "empty", "rows": rows, "params": params, "custom_calcs": []}
+    return {"mode": "empty", "rows": rows, "params": params, "custom_calcs": [], "families": []}
 
 
 def get_demo_state():
     """Stato precompilato per '/demo' con i dati di FAR Polymers s.r.l. 2022."""
-    return {"mode": "demo", "rows": deepcopy(DEMO_ROWS), "params": deepcopy(DEMO_PARAMS), "custom_calcs": []}
+    return {
+        "mode": "demo",
+        "rows": deepcopy(DEMO_ROWS),
+        "params": deepcopy(DEMO_PARAMS),
+        "custom_calcs": [],
+        "families": get_demo_families(),
+    }
+
+
+def normalize_families(raw_families, mode="empty"):
+    """Normalizza i valori Budget (Q, P, C) per le 5 famiglie su /demo."""
+    if mode != "demo":
+        return []
+    defaults = get_demo_families()
+    if not raw_families:
+        return defaults
+    by_code = {str(f.get("code", "")).strip(): f for f in raw_families if isinstance(f, dict)}
+    out = []
+    for base in defaults:
+        src = by_code.get(base["code"], {})
+        out.append({
+            **base,
+            "q_bgt": max(0.0, parse_number(src.get("q_bgt"), base["q_bgt"])),
+            "p_bgt": max(0.0, parse_number(src.get("p_bgt"), base["p_bgt"])),
+            "c_bgt": max(0.0, parse_number(src.get("c_bgt"), base["c_bgt"])),
+        })
+    return out
 
 
 def normalize_params(raw_params, mode="demo"):
@@ -179,10 +222,10 @@ def normalize_rows(raw_rows):
     return rows
 
 
-def compute_energy(params):
+def compute_energy(params, smc=4_565_221.58, kwh=8_044_431.26):
     """Calcola dettaglio e totale costo energia a Budget (Metano + EE + CO2)."""
-    metano = (3_950_000.0 * 0.59 / 4_300_000.0) * (1 + params["var_metano_pct"] / 100) * 4_565_221.58
-    ee = (3_950_000.0 * 0.41 / 8_997_222.22) * (1 + params["var_ee_pct"] / 100) * 8_044_431.26
+    metano = (3_950_000.0 * 0.59 / 4_300_000.0) * (1 + params["var_metano_pct"] / 100) * smc
+    ee = (3_950_000.0 * 0.41 / 8_997_222.22) * (1 + params["var_ee_pct"] / 100) * kwh
     co2 = params["vapore_prodotto_t"] * (params["quote_pagamento_pct"] / 100) * params["costo_co2"]
     return {
         "metano": round(metano, 2),
@@ -190,6 +233,54 @@ def compute_energy(params):
         "co2": round(co2, 2),
         "totale": round(-(metano + ee + co2), 2),
     }
+
+
+def apply_families(rows, params, families):
+    """Propaga le 5 famiglie (Mini Foglio2) su volumi, ricavi, costi MP, energia e vendita."""
+    if not families:
+        return rows, params, compute_energy(params)
+
+    updated_rows = deepcopy(rows)
+    updated_params = deepcopy(params)
+    by_id = {r["id"]: r for r in updated_rows}
+    fam = {f["code"]: f for f in families}
+
+    q_pf_a, q_pcl = fam["PF_A"]["q_bgt"], fam["PCL"]["q_bgt"]
+    q_pf_v, q_pf_p, q_mp = fam["PF_V"]["q_bgt"], fam["PF_P"]["q_bgt"], fam["MP"]["q_bgt"]
+
+    # Volumi derivati come in Foglio2 e costi variabili
+    prod_venduti = q_pf_a + q_pcl + q_pf_v + q_pf_p + q_mp
+    emulsioni = q_pf_a + q_pcl + q_pf_v + 1.67 * q_pf_p
+    reparto_a = q_pf_a + q_pcl
+    reparto_v = q_pf_v + 1.67 * q_pf_p
+    vapore = reparto_a * (80.0 / 86.0) + reparto_v * (55.0 / 86.0)
+    smc = reparto_a * 80.0 + reparto_v * 55.0 + q_pf_p * 125.0
+    kwh = reparto_a * 65.0 + reparto_v * 60.0 + q_pf_p * 140.0 + 3_300_000.0
+
+    updated_params["prodotti_venduti_t"] = round(prod_venduti, 2)
+    updated_params["emulsioni_prodotte_t"] = round(emulsioni, 2)
+    updated_params["vapore_prodotto_t"] = round(vapore, 2)
+    energy = compute_energy(updated_params, smc=smc, kwh=kwh)
+
+    rev = {c: f["q_bgt"] * f["p_bgt"] for c, f in fam.items()}
+    cost = {c: f["q_bgt"] * f["c_bgt"] for c, f in fam.items()}
+    dazio = 48_029.625 * updated_params["cambio_usd_eur"] * (updated_params["dazio_mp_pct"] / 100)
+
+    ce_updates = {
+        "a_ricavi_pf": round(rev["PF_P"] + rev["PF_A"] + rev["PF_V"] + 25_000.0 - 227_771.85, 2),
+        "a_ricavi_mp": round(rev["MP"], 2),
+        "a_ricavi_pcl": round(rev["PCL"], 2),
+        "b_acquisto_mp": round(-(sum(cost.values()) + dazio), 2),
+        "c_energia": energy["totale"],
+        "c_smaltimento": round(-10.24 * emulsioni, 2),
+        "d_trasporti": round(-40.0 * 1.08 * prod_venduti, 2),
+        "d_provvigioni": round(-rev["PF_P"] * (updated_params["provvigioni_pct"] / 100), 2),
+    }
+    for row_id, val in ce_updates.items():
+        if row_id in by_id:
+            by_id[row_id]["budget"] = val
+
+    return updated_rows, updated_params, energy
 
 
 def apply_parameters(rows, params, custom_calcs=None):
@@ -258,30 +349,52 @@ def _variance(label, cons, bgt, is_cost=False, highlight=""):
     }
 
 
-def compute_families():
-    """Calcola dettaglio scostamenti per famiglia di prodotto (solo /demo)."""
+def compute_families(families):
+    """Calcola dettaglio scostamenti per famiglia con scomposizione Δ Volume e Δ Prezzo."""
+    if not families:
+        return None
     out = []
-    for f in DEMO_FAMILIES:
-        p_bgt = f["r_bgt"] / f["q_bgt"]
-        p_cons = f["r_cons"] / f["q_cons"]
-        c_bgt = f["c_bgt"] / f["q_bgt"]
-        c_cons = f["c_cons"] / f["q_cons"]
+    tot_r_bgt = 0.0
+    tot_c_bgt = 0.0
+    for f in families:
+        q_bgt, p_bgt, c_bgt_u = f["q_bgt"], f["p_bgt"], f["c_bgt"]
+        q_cons, r_cons, c_cons = f["q_cons"], f["r_cons"], f["c_cons"]
+        r_bgt = q_bgt * p_bgt
+        c_bgt = q_bgt * c_bgt_u
+        tot_r_bgt += r_bgt
+        tot_c_bgt += c_bgt
+        p_cons = r_cons / q_cons if q_cons else 0.0
+        c_cons_u = c_cons / q_cons if q_cons else 0.0
+        delta_vol = (q_cons - q_bgt) * p_bgt
+        delta_price = (p_cons - p_bgt) * q_cons
         out.append({
             "code": f["code"],
             "label": f["label"],
-            "q_bgt": round(f["q_bgt"], 0),
-            "q_cons": round(f["q_cons"], 0),
-            "delta_q": round(f["q_cons"] - f["q_bgt"], 0),
-            "p_bgt": round(p_bgt, 0),
+            "q_bgt": round(q_bgt, 2),
+            "p_bgt": round(p_bgt, 2),
+            "c_bgt": round(c_bgt_u, 2),
+            "r_bgt": round(r_bgt, 2),
+            "cost_bgt": round(c_bgt, 2),
+            "q_cons": round(q_cons, 0),
+            "delta_q": round(q_cons - q_bgt, 0),
             "p_cons": round(p_cons, 0),
-            "c_bgt": round(c_bgt, 0),
-            "c_cons": round(c_cons, 0),
-            "delta_r": round(f["r_cons"] - f["r_bgt"], 0),
+            "c_cons": round(c_cons_u, 0),
+            "delta_vol": round(delta_vol, 2),
+            "delta_price": round(delta_price, 2),
+            "delta_r": round(r_cons - r_bgt, 2),
         })
-    by_code = {f["code"]: f for f in DEMO_FAMILIES}
+    by_code = {f["code"]: f for f in families}
     em_bgt = by_code["PF_A"]["q_bgt"] + by_code["PCL"]["q_bgt"] + by_code["PF_V"]["q_bgt"] + 1.67 * by_code["PF_P"]["q_bgt"]
     em_cons = by_code["PF_A"]["q_cons"] + by_code["PCL"]["q_cons"] + by_code["PF_V"]["q_cons"] + 1.67 * by_code["PF_P"]["q_cons"]
-    return {"rows": out, "emulsioni_bgt": round(em_bgt, 0), "emulsioni_cons": round(em_cons, 0), "emulsioni_delta": round(em_cons - em_bgt, 0)}
+    return {
+        "rows": out,
+        "tot_q_bgt": round(sum(f["q_bgt"] for f in families), 2),
+        "tot_r_bgt": round(tot_r_bgt, 2),
+        "tot_c_bgt": round(tot_c_bgt, 2),
+        "emulsioni_bgt": round(em_bgt, 0),
+        "emulsioni_cons": round(em_cons, 0),
+        "emulsioni_delta": round(em_cons - em_bgt, 0),
+    }
 
 
 def _short_eur(value, euro=False):
@@ -306,7 +419,7 @@ def _nice_top(max_val):
     return float(10 * mag)
 
 
-def compute_charts(totals, energy, mode="empty"):
+def compute_charts(totals, energy, mode="empty", families=None):
     """Prepara coordinate e valori SVG dei 4 grafici dal motore Python."""
     # 1. Confronto Consuntivo vs Budget (barre verticali)
     fissi_c = abs(totals["F"]["consuntivo"] + totals["G"]["consuntivo"])
@@ -392,16 +505,17 @@ def compute_charts(totals, energy, mode="empty"):
 
     # 4. Ripartizione (Volumi per famiglia su /demo, Composizione costi a Budget su /)
     bar_classes = ("bar-pf-p", "bar-pf-a", "bar-pf-v", "bar-pcl", "bar-mp")
-    if mode == "demo":
-        tot_q = sum(f["q_bgt"] for f in DEMO_FAMILIES)
+    if mode == "demo" and families:
+        fam_rows = families["rows"]
+        tot_q = sum(f["q_bgt"] for f in fam_rows)
         bars4 = [
             {
                 "label": f["label"],
-                "val": f"{format_it(f['q_bgt'], 0)} t ({format_it(f['q_bgt'] / tot_q * 100, 1)}%)",
-                "width": round(max(1.5, f["q_bgt"] / tot_q * 100), 1) if tot_q else 0.0,
+                "val": f"{format_it(f['q_bgt'], 0)} t ({format_it(f['q_bgt'] / tot_q * 100, 1)}%)" if tot_q else "0 t (0,0%)",
+                "width": round(max(1.5, f["q_bgt"] / tot_q * 100), 1) if tot_q and f["q_bgt"] > 0 else 0.0,
                 "cls": bar_classes[i % len(bar_classes)],
             }
-            for i, f in enumerate(DEMO_FAMILIES)
+            for i, f in enumerate(fam_rows)
         ]
         chart4 = {"title": f"Volumi venduti a Budget per famiglia ({format_it(tot_q, 0)} t)", "bars": bars4}
     else:
@@ -432,12 +546,28 @@ def compute_charts(totals, energy, mode="empty"):
     }
 
 
-def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params=False, mode="empty"):
-    """Calcola subtotali, margini, imposte, risultato netto e scostamenti."""
+def compute_statement(
+    raw_rows,
+    raw_params=None,
+    custom_calcs=None,
+    apply_params=False,
+    mode="empty",
+    raw_families=None,
+    apply_fam=False,
+):
+    """Calcola subtotali, margini, imposte, risultato netto, famiglie e scostamenti."""
     params = normalize_params(raw_params, mode=mode)
     rows = normalize_rows(raw_rows)
+    families_in = normalize_families(raw_families, mode=mode)
+    energy = None
+
+    if apply_fam and families_in:
+        rows, params, energy = apply_families(rows, params, families_in)
     if apply_params:
         rows = apply_parameters(rows, params, custom_calcs)
+        energy = compute_energy(params)
+    if energy is None:
+        energy = compute_energy(params)
 
     sec = {code: [0.0, 0.0] for code in SECTION_CODES}
     for r in rows:
@@ -490,7 +620,7 @@ def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params
         _variance("Risultato Netto", net_c, net_b, highlight="riga-finale"),
     ]
 
-    energy = compute_energy(params)
+    families_data = compute_families(families_in) if mode == "demo" else None
     return {
         "mode": mode,
         "rows": rows,
@@ -504,6 +634,6 @@ def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params
             "netto": _variance("Δ Risultato Netto", net_c, net_b),
         },
         "energy": energy,
-        "charts": compute_charts(totals, energy, mode=mode),
-        "families": compute_families() if mode == "demo" else None,
+        "charts": compute_charts(totals, energy, mode=mode, families=families_data),
+        "families": families_data,
     }

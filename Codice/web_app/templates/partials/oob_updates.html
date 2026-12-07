@@ -2,6 +2,16 @@
 <span id="tot-{{ key }}-cons" hx-swap-oob="true">{{ fmt(pair.consuntivo) }}</span>
 <span id="tot-{{ key }}-bgt" hx-swap-oob="true">{{ fmt(pair.budget) }}</span>
 {% endfor %}
+{% if data.families %}
+{% for f in data.families.rows %}
+<span id="fam-{{ f.code }}-rev" hx-swap-oob="true">{{ fmt(f.r_bgt) }}</span>
+<span id="fam-{{ f.code }}-cost" hx-swap-oob="true">{{ fmt(f.cost_bgt) }}</span>
+{% endfor %}
+<span id="fam-tot-q" hx-swap-oob="true">{{ fmt(data.families.tot_q_bgt, 2) }}</span>
+<span id="fam-tot-em" hx-swap-oob="true">{{ fmt(data.families.emulsioni_bgt, 0) }}</span>
+<span id="fam-tot-rev" hx-swap-oob="true">{{ fmt(data.families.tot_r_bgt) }}</span>
+<span id="fam-tot-cost" hx-swap-oob="true">{{ fmt(data.families.tot_c_bgt) }}</span>
+{% endif %}
 <span id="tax-rate-label" hx-swap-oob="true">{{ fmt(data.params.aliquota_imposte_pct, 1) }}% su ante imposte</span>
 {% set oob = true %}
 {% include "partials/scostamenti.html" %}

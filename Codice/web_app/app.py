@@ -74,10 +74,24 @@ def _read_form_state():
             "target_row_id": c_targets[i] if i < len(c_targets) else "",
         })
 
-    return mode, auto_calc, rows, params, custom_calcs
+    f_codes = form.getlist("fam_code")
+    f_qs = form.getlist("fam_q_bgt")
+    f_ps = form.getlist("fam_p_bgt")
+    f_cs = form.getlist("fam_c_bgt")
+    families = [
+        {
+            "code": f_codes[i],
+            "q_bgt": f_qs[i] if i < len(f_qs) else "0",
+            "p_bgt": f_ps[i] if i < len(f_ps) else "0",
+            "c_bgt": f_cs[i] if i < len(f_cs) else "0",
+        }
+        for i in range(len(f_codes))
+    ]
+
+    return mode, auto_calc, rows, params, custom_calcs, families
 
 
-def _build_context(rows, params, custom_calcs, mode, auto_calc=True, apply_params=False):
+def _build_context(rows, params, custom_calcs, mode, auto_calc=True, apply_params=False, families=None, apply_fam=False):
     """Calcola il CE e raggruppa le righe per sezione per i template."""
     data = compute_statement(
         rows,
@@ -85,6 +99,8 @@ def _build_context(rows, params, custom_calcs, mode, auto_calc=True, apply_param
         custom_calcs=custom_calcs,
         apply_params=apply_params,
         mode=mode,
+        raw_families=families,
+        apply_fam=apply_fam,
     )
     rows_by_section = {code: [] for code, _, _ in SECTIONS}
     for row in data["rows"]:
@@ -110,15 +126,15 @@ def index():
 def demo():
     """Pagina precompilata con i dati di FAR Polymers s.r.l. 2022."""
     state = get_demo_state()
-    ctx = _build_context(state["rows"], state["params"], [], mode="demo")
+    ctx = _build_context(state["rows"], state["params"], [], mode="demo", families=state["families"])
     return render_template("index.html", **ctx)
 
 
 @app.route("/calcola", methods=["POST"])
 def calcola():
     """Ricalcola totali, margini e scostamenti senza sovrascrivere il Budget manuale."""
-    mode, auto_calc, rows, params, custom_calcs = _read_form_state()
-    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, apply_params=False)
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
     if request.args.get("full") == "1":
         return render_template("partials/workspace.html", **ctx)
     return render_template("partials/oob_updates.html", **ctx)
@@ -127,15 +143,23 @@ def calcola():
 @app.route("/applica", methods=["POST"])
 def applica():
     """Applica i parametri di '+ Calcolo' e i blocchi '+ Nuovo calcolo' al Budget."""
-    mode, auto_calc, rows, params, custom_calcs = _read_form_state()
-    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, apply_params=True)
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, apply_params=True, families=families)
+    return render_template("partials/workspace.html", **ctx)
+
+
+@app.route("/famiglie/applica", methods=["POST"])
+def applica_famiglie():
+    """Propaga il Budget per famiglia (Mini Foglio2) su volumi, ricavi e costi CE."""
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families, apply_fam=True)
     return render_template("partials/workspace.html", **ctx)
 
 
 @app.route("/row/add/<section>", methods=["POST"])
 def add_row(section):
     """Aggiunge una nuova riga editabile nella sezione richiesta (A-O)."""
-    mode, auto_calc, rows, params, custom_calcs = _read_form_state()
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
     sec = section.strip().upper()
     rows.append({
         "id": f"row_{sec.lower()}_{uuid4().hex[:6]}",
@@ -145,23 +169,23 @@ def add_row(section):
         "budget": "0",
         "note": "",
     })
-    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc)
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
     return render_template("partials/workspace.html", **ctx)
 
 
 @app.route("/row/delete/<row_id>", methods=["POST"])
 def delete_row(row_id):
     """Rimuove una riga dal Conto Economico e ricalcola."""
-    mode, auto_calc, rows, params, custom_calcs = _read_form_state()
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
     rows = [r for r in rows if r["id"] != row_id]
-    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc)
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
     return render_template("partials/workspace.html", **ctx)
 
 
 @app.route("/calc/add", methods=["POST"])
 def add_calc():
     """Aggiunge un blocco personalizzato in '+ Nuovo calcolo'."""
-    mode, auto_calc, rows, params, custom_calcs = _read_form_state()
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
     default_target = rows[0]["id"] if rows else ""
     custom_calcs.append({
         "id": f"calc_{uuid4().hex[:6]}",
@@ -175,16 +199,16 @@ def add_calc():
         "pct": "",
         "target_row_id": default_target,
     })
-    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc)
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
     return render_template("partials/workspace.html", **ctx)
 
 
 @app.route("/calc/delete/<calc_id>", methods=["POST"])
 def delete_calc(calc_id):
     """Rimuove un blocco personalizzato da '+ Nuovo calcolo'."""
-    mode, auto_calc, rows, params, custom_calcs = _read_form_state()
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
     custom_calcs = [c for c in custom_calcs if c["id"] != calc_id]
-    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc)
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
     return render_template("partials/workspace.html", **ctx)
 
 
@@ -193,7 +217,7 @@ def ripristina():
     """Ripristina lo stato iniziale della modalità attiva ('/' vuoto o '/demo')."""
     mode = "demo" if request.form.get("mode") == "demo" else "empty"
     state = get_demo_state() if mode == "demo" else get_empty_state()
-    ctx = _build_context(state["rows"], state["params"], [], mode=mode, auto_calc=True)
+    ctx = _build_context(state["rows"], state["params"], [], mode=mode, auto_calc=True, families=state["families"])
     return render_template("partials/workspace.html", **ctx)
 
 
