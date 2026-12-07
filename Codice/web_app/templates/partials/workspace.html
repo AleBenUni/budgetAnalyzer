@@ -1,9 +1,12 @@
 {% macro render_section(code, label, subtotal_label) %}
+  {% if code != "A" %}
+  <tr class="riga-spazio" aria-hidden="true"><td colspan="5"></td></tr>
+  {% endif %}
   <tr class="riga-sezione">
-    <td colspan="5">{{ code }}) {{ label.rsplit(' (', 1)[0] }}</td>
+    <td colspan="5"><span class="sec-badge">{{ code }}</span>{{ label.rsplit(' (', 1)[0] }}</td>
   </tr>
   {% for r in rows_by_section[code] %}
-  <tr>
+  <tr class="riga-voce">
     <td class="cel-voce-indent">
       <input type="hidden" name="row_id" value="{{ r.id }}" />
       <input type="hidden" name="row_section" value="{{ code }}" />

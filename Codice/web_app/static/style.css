@@ -281,33 +281,62 @@
   overflow: auto;
 }
 
+.riga-spazio td {
+  height: 10px;
+  padding: 0 !important;
+  background-color: var(--bg-page) !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+
 .riga-sezione td {
-  background-color: var(--surface-2);
+  background-color: var(--surface-3);
   color: var(--fg-main);
   font-weight: 700;
   font-size: 0.78rem;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  border-top: 2px solid var(--border-main);
+  border-top: 2px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-main);
+  border-left: 3px solid var(--surface-final);
+  padding: 0.36rem 0.5rem;
+}
+
+.sec-badge {
+  display: inline-block;
+  min-width: 1.35rem;
+  text-align: center;
+  padding: 0.04rem 0.3rem;
+  margin-right: 0.45rem;
+  border-radius: 2px;
+  background-color: var(--surface-final);
+  color: var(--fg-final);
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.riga-voce td:first-child,
+.riga-aggiungi td,
+.riga-subtotale td:first-child {
   border-left: 3px solid var(--border-strong);
-  padding: 0.3rem 0.5rem;
 }
 
 .cel-voce-indent {
-  padding-left: 1rem !important;
+  padding-left: 1.2rem !important;
 }
 
 .riga-subtotale td {
   background-color: var(--surface-2);
   font-weight: 600;
   border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-main);
 }
 
 .riga-margine td {
   background-color: var(--surface-3);
   font-weight: 700;
-  border-top: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
+  border-top: 2px solid var(--border-strong);
+  border-bottom: 2px solid var(--border-strong);
 }
 
 .riga-finale td {
