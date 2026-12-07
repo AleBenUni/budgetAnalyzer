@@ -82,7 +82,12 @@
         if (e.target.matches(NUM_SELECTOR)) cleanNumericInput(e.target, true);
       }, true);
       document.addEventListener("keydown", e => {
-        if (e.key === "Enter" && e.target.matches(NUM_SELECTOR)) cleanNumericInput(e.target, true);
+        if (!e.target.matches(NUM_SELECTOR)) return;
+        if (e.key === "Enter") {
+          cleanNumericInput(e.target, true);
+        } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !/[0-9+\-,.]/.test(e.key)) {
+          e.preventDefault();
+        }
       }, true);
     </script>
 
