@@ -1,0 +1,120 @@
+{% set ch = data.charts %}
+<section id="grafici-panel" class="box-sezione"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="box-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2 class="h6 mb-0 fw-bold">Grafica / Grafici</h2>
+    <div class="fs-sm muted-text">
+      <span class="me-3"><span class="legenda-cons">■</span> Consuntivo</span>
+      <span><span class="legenda-bgt">■</span> Budget</span>
+    </div>
+  </div>
+
+  <div class="p-3">
+    <div class="row g-3">
+
+      <!-- Grafico 1: Consuntivo vs Budget -->
+      <div class="col-12 lg:col-6">
+        <div class="chart-box">
+          <div class="fw-semibold mb-2">Confronto Consuntivo vs Budget ({{ ch.compare.unit }})</div>
+          <svg viewBox="0 0 520 230" class="w-100" role="img" aria-label="Consuntivo vs Budget">
+            <g class="svg-grid">
+              <line x1="45" y1="20" x2="505" y2="20" />
+              <line x1="45" y1="65" x2="505" y2="65" />
+              <line x1="45" y1="110" x2="505" y2="110" />
+              <line x1="45" y1="155" x2="505" y2="155" />
+            </g>
+            <line x1="45" y1="200" x2="505" y2="200" class="svg-axis" />
+            <g class="svg-axis-label" text-anchor="end">
+              {% for t in ch.compare.ticks %}
+              <text x="38" y="{{ t.y }}">{{ t.label }}</text>
+              {% endfor %}
+            </g>
+            {% for b in ch.compare.bars %}
+            <rect x="{{ b.x_cons }}" y="{{ b.y_cons }}" width="24" height="{{ b.h_cons }}" class="svg-bar-cons">
+              <title>{{ b.label }} Consuntivo: {{ fmt(b.cons) }} €</title>
+            </rect>
+            <rect x="{{ b.x_bgt }}" y="{{ b.y_bgt }}" width="24" height="{{ b.h_bgt }}" class="svg-bar-bgt">
+              <title>{{ b.label }} Budget: {{ fmt(b.bgt) }} €</title>
+            </rect>
+            <text x="{{ b.x_lbl }}" y="218" class="svg-label" text-anchor="middle">{{ b.label }}</text>
+            {% endfor %}
+          </svg>
+        </div>
+      </div>
+
+      <!-- Grafico 2: Scostamenti per macro-voce -->
+      <div class="col-12 lg:col-6">
+        <div class="chart-box">
+          <div class="fw-semibold mb-2">Scostamenti per macro-voce</div>
+          <svg viewBox="0 0 520 230" class="w-100" role="img" aria-label="Grafico scostamenti">
+            <line x1="280" y1="15" x2="280" y2="215" class="svg-axis" />
+            {% for v in ch.variances %}
+            <text x="8" y="{{ v.y_txt }}" class="{{ 'svg-label-bold' if v.bold else 'svg-label' }}">{{ v.label }}</text>
+            <rect x="{{ v.x }}" y="{{ v.y }}" width="{{ v.w }}" height="16" class="{{ v.bar_cls }}">
+              <title>{{ v.label }}: {{ '+' if v.delta > 0 else '' }}{{ fmt(v.delta) }} €</title>
+            </rect>
+            <text x="{{ v.txt_x }}" y="{{ v.y_txt }}" class="{{ v.val_cls }}" text-anchor="{{ v.anchor }}">{{ v.val_txt }}</text>
+            {% endfor %}
+          </svg>
+        </div>
+      </div>
+
+      <!-- Grafico 3: Ripartizione Costo Energia -->
+      <div class="col-12 md:col-6">
+        <div class="chart-box">
+          <div class="fw-semibold mb-2">Ripartizione Costo Energia a Budget ({{ ch.energy.total_label }})</div>
+          <div class="row align-items-center">
+            <div class="col-5">
+              <svg viewBox="0 0 160 160" class="w-100" role="img" aria-label="Ripartizione energia">
+                <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-track" stroke-width="22" />
+                {% if ch.energy.d_m > 0 %}
+                <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-cons" stroke-width="22"
+                  stroke-dasharray="{{ ch.energy.d_m }} {{ ch.energy.circ }}" transform="rotate(-90 80 80)" />
+                {% endif %}
+                {% if ch.energy.d_e > 0 %}
+                <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-bgt" stroke-width="22"
+                  stroke-dasharray="{{ ch.energy.d_e }} {{ ch.energy.circ }}" stroke-dashoffset="{{ ch.energy.off_e }}" transform="rotate(-90 80 80)" />
+                {% endif %}
+                {% if ch.energy.d_c > 0 %}
+                <circle cx="80" cy="80" r="56" fill="none" class="svg-donut-muted" stroke-width="22"
+                  stroke-dasharray="{{ ch.energy.d_c }} {{ ch.energy.circ }}" stroke-dashoffset="{{ ch.energy.off_c }}" transform="rotate(-90 80 80)" />
+                {% endif %}
+              </svg>
+            </div>
+            <div class="col-7">
+              <table class="table table-sm table-borderless mb-0 fs-sm table-scostamenti">
+                <tbody>
+                  {% for r in ch.energy.rows %}
+                  <tr>
+                    <td>{{ r.label }}</td>
+                    <td class="num fw-semibold">{{ r.val }}</td>
+                    <td class="num muted-text">{{ fmt(r.pct, 1) }}%</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafico 4: Volumi per famiglia (/demo) o Ripartizione costi (/) -->
+      <div class="col-12 md:col-6">
+        <div class="chart-box">
+          <div class="fw-semibold mb-3">{{ ch.breakdown.title }}</div>
+          {% for b in ch.breakdown.bars %}
+          <div class="{% if not loop.last %}mb-2 {% endif %}fs-sm">
+            <div class="d-flex justify-content-between">
+              <span>{{ b.label }}</span>
+              <span class="num">{{ b.val }}</span>
+            </div>
+            <div class="progress rounded-0 bar-track">
+              <div class="progress-bar {{ b.cls }}" style="width: {{ b.width }}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

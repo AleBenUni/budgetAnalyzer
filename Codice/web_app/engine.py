@@ -1,5 +1,6 @@
 """Motore budgetAnalyzer."""
 
+import math
 import re
 from copy import deepcopy
 
@@ -283,6 +284,154 @@ def compute_families():
     return {"rows": out, "emulsioni_bgt": round(em_bgt, 0), "emulsioni_cons": round(em_cons, 0), "emulsioni_delta": round(em_cons - em_bgt, 0)}
 
 
+def _short_eur(value, euro=False):
+    """Formatta importi brevi per etichette grafici (M, k o €)."""
+    v = float(value)
+    suffix = "€" if euro else ""
+    if abs(v) >= 1_000_000:
+        return f"{format_it(v / 1_000_000, 2)} M{suffix}"
+    if abs(v) >= 1_000:
+        return f"{format_it(v / 1_000, 1)} k{suffix}"
+    return f"{format_it(v, 0)} €"
+
+
+def _nice_top(max_val):
+    """Calcola il tetto arrotondato dell'asse Y (divisibile per 4)."""
+    if max_val <= 0:
+        return 100.0
+    mag = 10 ** math.floor(math.log10(max_val))
+    for mult in (1, 1.2, 1.6, 2, 2.4, 3.2, 4, 5, 6, 8, 10):
+        if mult * mag >= max_val:
+            return float(mult * mag)
+    return float(10 * mag)
+
+
+def compute_charts(totals, energy, mode="empty"):
+    """Prepara coordinate e valori SVG dei 4 grafici dal motore Python."""
+    # 1. Confronto Consuntivo vs Budget (barre verticali)
+    fissi_c = abs(totals["F"]["consuntivo"] + totals["G"]["consuntivo"])
+    fissi_b = abs(totals["F"]["budget"] + totals["G"]["budget"])
+    cmp_items = [
+        ("Ricavi", totals["A"]["consuntivo"], totals["A"]["budget"]),
+        ("Mat. Prime", abs(totals["B"]["consuntivo"]), abs(totals["B"]["budget"])),
+        ("MOL", totals["E"]["consuntivo"], totals["E"]["budget"]),
+        ("Costi Fissi", fissi_c, fissi_b),
+        ("EBITDA", totals["H"]["consuntivo"], totals["H"]["budget"]),
+    ]
+    max_cmp = max((max(0.0, c, b) for _, c, b in cmp_items), default=0.0)
+    top = _nice_top(max_cmp)
+    div, unit = (1_000_000.0, "M€") if top >= 1_000_000 else ((1_000.0, "k€") if top >= 1_000 else (1.0, "€"))
+    ticks = [
+        {"y": 24 + i * 45, "label": format_it((top * (4 - i) / 4) / div, 0)}
+        for i in range(5)
+    ]
+    cmp_bars = []
+    for idx, (label, c_val, b_val) in enumerate(cmp_items):
+        x0 = 70 + idx * 90
+        hc = round(max(0.0, c_val) / top * 180, 1) if top else 0.0
+        hb = round(max(0.0, b_val) / top * 180, 1) if top else 0.0
+        cmp_bars.append({
+            "label": label, "x_cons": x0, "y_cons": round(200 - hc, 1), "h_cons": hc,
+            "x_bgt": x0 + 28, "y_bgt": round(200 - hb, 1), "h_bgt": hb, "x_lbl": x0 + 26,
+            "cons": c_val, "bgt": b_val,
+        })
+
+    # 2. Scostamenti per macro-voce (barre orizzontali attorno allo 0)
+    var_items = [
+        ("A) Ricavi", totals["A"]["consuntivo"] - totals["A"]["budget"], False),
+        ("B) Mat. Prime", totals["B"]["consuntivo"] - totals["B"]["budget"], False),
+        ("C) Variabili", totals["C"]["consuntivo"] - totals["C"]["budget"], False),
+        ("D) Vendita", totals["D"]["consuntivo"] - totals["D"]["budget"], False),
+        ("F+G) Fissi", (totals["F"]["consuntivo"] + totals["G"]["consuntivo"]) - (totals["F"]["budget"] + totals["G"]["budget"]), False),
+        ("H) EBITDA", totals["H"]["consuntivo"] - totals["H"]["budget"], True),
+    ]
+    max_var = max((abs(d) for _, d, _ in var_items), default=0.0)
+    var_bars = []
+    for idx, (label, delta, bold) in enumerate(var_items):
+        y = 26 + idx * 34
+        w = round(abs(delta) / max_var * 145, 1) if max_var > 0 else 0.0
+        if abs(delta) > 0 and w < 2:
+            w = 2.0
+        is_zero = abs(delta) < 0.005
+        is_pos = delta >= 0
+        x = 280.0 if is_pos else round(280.0 - w, 1)
+        var_bars.append({
+            "label": label, "y": y, "y_txt": y + 12, "x": x, "w": w, "bold": bold,
+            "txt_x": round(280.0 + w + 6, 1) if is_pos else round(x - 6, 1),
+            "anchor": "start" if is_pos else "end",
+            "bar_cls": "svg-bar-cons" if bold else ("svg-bar-pos" if is_pos else "svg-bar-neg"),
+            "val_cls": "svg-val-neutral" if (bold or is_zero) else ("svg-val-pos" if is_pos else "svg-val-neg"),
+            "val_txt": ("+" if delta > 0 else "") + _short_eur(delta),
+            "delta": delta,
+        })
+
+    # 3. Ripartizione Costo Energia a Budget (donut SVG r=56, circ=351.86)
+    circ = 351.86
+    m, e, co2 = max(0.0, energy["metano"]), max(0.0, energy["ee"]), max(0.0, energy["co2"])
+    en_tot = m + e + co2
+    if en_tot > 0:
+        d_m = round(circ * m / en_tot, 1)
+        d_e = round(circ * e / en_tot, 1)
+        d_c = round(max(0.0, circ - d_m - d_e), 1)
+        pcts = (round(m / en_tot * 100, 1), round(e / en_tot * 100, 1), round(co2 / en_tot * 100, 1))
+    else:
+        d_m = d_e = d_c = 0.0
+        pcts = (0.0, 0.0, 0.0)
+
+    energy_chart = {
+        "total_label": _short_eur(en_tot, euro=True),
+        "circ": circ,
+        "d_m": d_m, "d_e": d_e, "d_c": d_c,
+        "off_e": round(-d_m, 1), "off_c": round(-(d_m + d_e), 1),
+        "rows": [
+            {"label": "Metano", "val": _short_eur(m, euro=True), "pct": pcts[0]},
+            {"label": "Energia elettrica", "val": _short_eur(e, euro=True), "pct": pcts[1]},
+            {"label": "Quote CO₂", "val": _short_eur(co2, euro=True), "pct": pcts[2]},
+        ],
+    }
+
+    # 4. Ripartizione (Volumi per famiglia su /demo, Composizione costi a Budget su /)
+    bar_classes = ("bar-pf-p", "bar-pf-a", "bar-pf-v", "bar-pcl", "bar-mp")
+    if mode == "demo":
+        tot_q = sum(f["q_bgt"] for f in DEMO_FAMILIES)
+        bars4 = [
+            {
+                "label": f["label"],
+                "val": f"{format_it(f['q_bgt'], 0)} t ({format_it(f['q_bgt'] / tot_q * 100, 1)}%)",
+                "width": round(max(1.5, f["q_bgt"] / tot_q * 100), 1) if tot_q else 0.0,
+                "cls": bar_classes[i % len(bar_classes)],
+            }
+            for i, f in enumerate(DEMO_FAMILIES)
+        ]
+        chart4 = {"title": f"Volumi venduti a Budget per famiglia ({format_it(tot_q, 0)} t)", "bars": bars4}
+    else:
+        cost_items = [
+            ("B) Materie Prime", abs(min(0.0, totals["B"]["budget"]))),
+            ("C) Costi Variabili", abs(min(0.0, totals["C"]["budget"]))),
+            ("D) Costi di Vendita", abs(min(0.0, totals["D"]["budget"]))),
+            ("F) Costi Fissi Prod.", abs(min(0.0, totals["F"]["budget"]))),
+            ("G+I) Struttura e Amm.", abs(min(0.0, totals["G"]["budget"])) + abs(min(0.0, totals["I"]["budget"]))),
+        ]
+        tot_cost = sum(v for _, v in cost_items)
+        bars4 = [
+            {
+                "label": lbl,
+                "val": f"{_short_eur(v, euro=True)} ({format_it(v / tot_cost * 100, 1)}%)" if tot_cost else "0 € (0,0%)",
+                "width": round(max(1.5, v / tot_cost * 100), 1) if tot_cost and v > 0 else 0.0,
+                "cls": bar_classes[i % len(bar_classes)],
+            }
+            for i, (lbl, v) in enumerate(cost_items)
+        ]
+        chart4 = {"title": f"Ripartizione Costi a Budget ({_short_eur(tot_cost, euro=True)})", "bars": bars4}
+
+    return {
+        "compare": {"unit": unit, "ticks": ticks, "bars": cmp_bars},
+        "variances": var_bars,
+        "energy": energy_chart,
+        "breakdown": chart4,
+    }
+
+
 def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params=False, mode="empty"):
     """Calcola subtotali, margini, imposte, risultato netto e scostamenti."""
     params = normalize_params(raw_params, mode=mode)
@@ -341,6 +490,7 @@ def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params
         _variance("Risultato Netto", net_c, net_b, highlight="riga-finale"),
     ]
 
+    energy = compute_energy(params)
     return {
         "mode": mode,
         "rows": rows,
@@ -353,6 +503,7 @@ def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params
             "ebitda": _variance("Δ EBITDA (H)", h_c, h_b),
             "netto": _variance("Δ Risultato Netto", net_c, net_b),
         },
-        "energy": compute_energy(params),
+        "energy": energy,
+        "charts": compute_charts(totals, energy, mode=mode),
         "families": compute_families() if mode == "demo" else None,
     }
