@@ -48,6 +48,25 @@
       document.querySelectorAll(".theme-radio").forEach(r =>
         r.addEventListener("change", () => localStorage.setItem("tema", r.id))
       );
+
+      let scrollState = null;
+      document.addEventListener("htmx:beforeSwap", () => {
+        scrollState = {
+          x: window.scrollX,
+          y: window.scrollY,
+          ce: document.querySelector(".ce-scroll")?.scrollTop || 0,
+          calc: document.querySelector(".calcolo-scroll")?.scrollTop || 0,
+        };
+      });
+      document.addEventListener("htmx:afterSwap", () => {
+        if (!scrollState) return;
+        window.scrollTo(scrollState.x, scrollState.y);
+        const ce = document.querySelector(".ce-scroll");
+        const calc = document.querySelector(".calcolo-scroll");
+        if (ce) ce.scrollTop = scrollState.ce;
+        if (calc) calc.scrollTop = scrollState.calc;
+        scrollState = null;
+      });
     </script>
 
     <main class="container-fluid px-3 lg:px-4 pb-4">
