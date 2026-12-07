@@ -67,6 +67,23 @@
         if (calc) calc.scrollTop = scrollState.calc;
         scrollState = null;
       });
+
+      const NUM_SELECTOR = "input[name='row_consuntivo'], input[name='row_budget'], .input-param";
+      function cleanNumericInput(el, isBlur) {
+        let v = el.value.replace(/[^0-9+\-,.]/g, "");
+        v = v.replace(/(?!^)[+-]/g, "");
+        if (isBlur && (!v || /^[+-.,]+$/.test(v))) v = "0";
+        if (el.value !== v) el.value = v;
+      }
+      document.addEventListener("input", e => {
+        if (e.target.matches(NUM_SELECTOR)) cleanNumericInput(e.target, false);
+      });
+      document.addEventListener("change", e => {
+        if (e.target.matches(NUM_SELECTOR)) cleanNumericInput(e.target, true);
+      }, true);
+      document.addEventListener("keydown", e => {
+        if (e.key === "Enter" && e.target.matches(NUM_SELECTOR)) cleanNumericInput(e.target, true);
+      }, true);
     </script>
 
     <main class="container-fluid px-3 lg:px-4 pb-4">

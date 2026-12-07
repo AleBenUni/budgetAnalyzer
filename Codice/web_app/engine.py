@@ -1,5 +1,6 @@
 """Motore budgetAnalyzer."""
 
+import re
 from copy import deepcopy
 
 SECTIONS = (
@@ -94,29 +95,36 @@ DEMO_FAMILIES = [
 
 
 def parse_number(value, default=0.0):
-    """Converte numeri italiani ('69.107.301', '+14,0', '0,91776') o standard in float."""
+    """Pulisce e converte numeri italiani ('69.107.301', '+14,0', '0,91776') o standard in float."""
     if value is None or isinstance(value, bool):
         return default
     if isinstance(value, (int, float)):
         return float(value)
 
-    text = str(value).strip().replace("\u00a0", "").replace(" ", "").replace("€", "").replace("%", "")
+    text = re.sub(r"[^0-9+\-,.]", "", str(value))
+    if not text:
+        return default
+
+    # Mantiene l'eventuale segno solo all'inizio
+    sign = "-" if text[0] == "-" else ""
+    text = text.lstrip("+-").replace("+", "").replace("-", "")
     if not text:
         return default
 
     if "," in text and "." in text:
         text = text.replace(".", "").replace(",", ".") if text.rfind(",") > text.rfind(".") else text.replace(",", "")
     elif "," in text:
-        text = text.replace(",", ".")
+        head, tail = text.rsplit(",", 1)
+        text = head.replace(",", "") + "." + tail
     elif text.count(".") > 1:
         text = text.replace(".", "")
     elif "." in text:
-        head, tail = text.lstrip("+-").split(".", 1)
+        head, tail = text.split(".", 1)
         if len(tail) == 3 and head.isdigit() and tail.isdigit() and head != "0":
-            text = text.replace(".", "")
+            text = head + tail
 
     try:
-        return float(text)
+        return float(sign + text)
     except ValueError:
         return default
 
