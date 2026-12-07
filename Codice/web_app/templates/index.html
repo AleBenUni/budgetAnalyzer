@@ -42,6 +42,13 @@
         </div>
       </div>
     </header>
+    <script>
+      const savedTheme = localStorage.getItem("tema");
+      if (savedTheme && document.getElementById(savedTheme)) document.getElementById(savedTheme).checked = true;
+      document.querySelectorAll(".theme-radio").forEach(r =>
+        r.addEventListener("change", () => localStorage.setItem("tema", r.id))
+      );
+    </script>
 
     <main class="container-fluid px-3 lg:px-4 pb-4">
 
@@ -55,10 +62,7 @@
       <!-- ========================================================= -->
       <section class="box-sezione">
         <div class="box-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div>
-            <h2 class="h6 mb-0 fw-bold">Grafica / Grafici</h2>
-            <span class="fs-sm muted-text">Placeholder grafici — saranno generati dal motore Python</span>
-          </div>
+          <h2 class="h6 mb-0 fw-bold">Grafica / Grafici</h2>
           <div class="fs-sm muted-text">
             <span class="me-3"><span class="legenda-cons">■</span> Consuntivo</span>
             <span><span class="legenda-bgt">■</span> Budget</span>
