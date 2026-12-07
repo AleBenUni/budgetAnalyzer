@@ -281,6 +281,22 @@
   overflow: auto;
 }
 
+.riga-sezione td {
+  background-color: var(--surface-2);
+  color: var(--fg-main);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-top: 2px solid var(--border-main);
+  border-left: 3px solid var(--border-strong);
+  padding: 0.3rem 0.5rem;
+}
+
+.cel-voce-indent {
+  padding-left: 1rem !important;
+}
+
 .riga-subtotale td {
   background-color: var(--surface-2);
   font-weight: 600;

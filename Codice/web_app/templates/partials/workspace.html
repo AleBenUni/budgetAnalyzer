@@ -1,7 +1,10 @@
 {% macro render_section(code, label, subtotal_label) %}
+  <tr class="riga-sezione">
+    <td colspan="5">{{ code }}) {{ label.rsplit(' (', 1)[0] }}</td>
+  </tr>
   {% for r in rows_by_section[code] %}
   <tr>
-    <td>
+    <td class="cel-voce-indent">
       <input type="hidden" name="row_id" value="{{ r.id }}" />
       <input type="hidden" name="row_section" value="{{ code }}" />
       <input type="text" class="input-cell" name="row_voce" value="{{ r.voce }}" placeholder="Nome voce..." aria-label="Nome voce" />
