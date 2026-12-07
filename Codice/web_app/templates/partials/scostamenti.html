@@ -1,0 +1,107 @@
+<section id="scostamenti-panel" class="box-sezione mb-3"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="box-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2 class="h6 mb-0 fw-bold">Scostamenti</h2>
+    <span class="fs-sm muted-text">Confronto Consuntivo − Budget</span>
+  </div>
+
+  <div class="p-3">
+    <!-- Sintesi numerica (4 KPI) -->
+    <div class="row g-2 mb-3 text-center sm:text-start">
+      {% for kpi in [data.kpis.ricavi, data.kpis.materie_prime, data.kpis.ebitda, data.kpis.netto] %}
+      <div class="col-6 md:col-3">
+        <div class="kpi-tile p-2">
+          <div class="fs-sm muted-text">{{ kpi.label }}</div>
+          <div class="fw-bold {{ kpi.css }} num sm:text-start">
+            {{ '+' if kpi.delta > 0 else '' }}{{ fmt(kpi.delta) }} €
+            ({% if kpi.delta_pct is none %}n.d.{% else %}{{ '+' if kpi.delta_pct > 0 else '' }}{{ fmt(kpi.delta_pct, 1) }}%{% endif %})
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Tabella scostamenti macro-voci CE -->
+    <div class="table-responsive{% if data.families %} mb-3{% endif %}">
+      <table class="table table-bordered table-sm mb-0 table-scostamenti">
+        <thead>
+          <tr class="riga-evidenziata">
+            <th>Macro-voce</th>
+            <th class="num">Consuntivo (€)</th>
+            <th class="num">Budget (€)</th>
+            <th class="num">Scostamento (€)</th>
+            <th class="num">Scostamento (%)</th>
+            <th class="text-center">Esito</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in data.variances %}
+          <tr{% if v.highlight %} class="{{ v.highlight }}"{% endif %}>
+            <td>{{ v.label }}</td>
+            <td class="num">{{ fmt(v.consuntivo) }}</td>
+            <td class="num">{{ fmt(v.budget) }}</td>
+            <td class="num {{ v.css }}{% if not v.highlight %} fw-semibold{% endif %}">
+              {{ '+' if v.delta > 0 else '' }}{{ fmt(v.delta) }}
+            </td>
+            <td class="num {{ v.css }}">
+              {% if v.delta_pct is none %}n.d.{% else %}{{ '+' if v.delta_pct > 0 else '' }}{{ fmt(v.delta_pct, 1) }}%{% endif %}
+            </td>
+            <td class="text-center {{ v.css }}">{{ v.esito }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if data.families %}
+    <!-- Dettaglio commerciale per famiglia di prodotto (solo /demo) -->
+    <div class="fw-semibold fs-sm muted-text mb-2">
+      Dettaglio commerciale per famiglia di prodotto (Volumi, Prezzi medi e Costi medi €/t)
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm mb-0 table-scostamenti">
+        <thead>
+          <tr class="riga-evidenziata">
+            <th>Famiglia</th>
+            <th class="num">Volumi Bgt (t)</th>
+            <th class="num">Volumi Cons (t)</th>
+            <th class="num">Δ Volumi (t)</th>
+            <th class="num">Prezzo Bgt / Cons (€/t)</th>
+            <th class="num">Costo Bgt / Cons (€/t)</th>
+            <th class="num">Δ Ricavi (€)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in data.families.rows %}
+          <tr>
+            <td>{{ f.label }}</td>
+            <td class="num">{{ fmt(f.q_bgt) }}</td>
+            <td class="num">{{ fmt(f.q_cons) }}</td>
+            <td class="num {{ 'pos' if f.delta_q >= 0 else 'neg' }} fw-semibold">
+              {{ '+' if f.delta_q > 0 else '' }}{{ fmt(f.delta_q) }}
+            </td>
+            <td class="num">
+              {{ fmt(f.p_bgt) }} → <span class="{{ 'pos' if f.p_cons >= f.p_bgt else 'neg' }}">{{ fmt(f.p_cons) }}</span>
+            </td>
+            <td class="num">
+              {{ fmt(f.c_bgt) }} → <span class="{{ 'pos' if f.c_cons <= f.c_bgt else 'neg' }}">{{ fmt(f.c_cons) }}</span>
+            </td>
+            <td class="num {{ 'pos' if f.delta_r >= 0 else 'neg' }} fw-semibold">
+              {{ '+' if f.delta_r > 0 else '' }}{{ fmt(f.delta_r) }}
+            </td>
+          </tr>
+          {% endfor %}
+          <tr class="riga-evidenziata">
+            <td>Totale Emulsioni prodotte (t)</td>
+            <td class="num">{{ fmt(data.families.emulsioni_bgt) }}</td>
+            <td class="num">{{ fmt(data.families.emulsioni_cons) }}</td>
+            <td class="num {{ 'pos' if data.families.emulsioni_delta >= 0 else 'neg' }}">
+              {{ '+' if data.families.emulsioni_delta > 0 else '' }}{{ fmt(data.families.emulsioni_delta) }}
+            </td>
+            <td class="num muted-text" colspan="3">PF_A + PCL + PF_V + (1,67 × PF_P)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</section>

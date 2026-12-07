@@ -1,0 +1,7 @@
+{% for key, pair in data.totals.items() %}
+<span id="tot-{{ key }}-cons" hx-swap-oob="true">{{ fmt(pair.consuntivo) }}</span>
+<span id="tot-{{ key }}-bgt" hx-swap-oob="true">{{ fmt(pair.budget) }}</span>
+{% endfor %}
+<span id="tax-rate-label" hx-swap-oob="true">{{ fmt(data.params.aliquota_imposte_pct, 1) }}% su ante imposte</span>
+{% set oob = true %}
+{% include "partials/scostamenti.html" %}

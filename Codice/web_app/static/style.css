@@ -557,3 +557,21 @@
 .legenda-bgt {
   color: var(--chart-bgt);
 }
+
+/* ==========================================================================
+   Blocchi + Nuovo calcolo e stato HTMX
+   ========================================================================== */
+.custom-calc-card {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+}
+
+.neutral {
+  color: var(--fg-muted) !important;
+}
+
+.htmx-request {
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}

@@ -1,0 +1,350 @@
+"""Motore budgetAnalyzer."""
+
+from copy import deepcopy
+
+SECTIONS = (
+    ("A", "Ricavi (A)", "A) TOTALE RICAVI PRODUZIONE"),
+    ("B", "Materie Prime (B)", "B) TOTALE COSTI MATERIE PRIME"),
+    ("C", "Costi Variabili (C)", "C) COSTI VARIABILI DI PRODUZIONE"),
+    ("D", "Costi di Vendita (D)", "D) TOTALE COSTI DI VENDITA"),
+    ("F", "Costi Fissi Prod. (F)", "F) TOTALE COSTI FISSI DI PRODUZIONE"),
+    ("G", "Struttura Comm./Amm.va (G)", "G) TOTALE COSTI STRUTTURA COMM./AMM.VA"),
+    ("I", "Ammortamenti (I)", "I) TOTALE AMMORTAMENTI"),
+    ("M", "Gestione Finanziaria (M)", "M) ONERI E PROVENTI FINANZIARI NETTI"),
+    ("O", "Gestione Straordinaria (O)", "O) ONERI E PROVENTI STRAORDINARI NETTI"),
+)
+SECTION_CODES = {code for code, _, _ in SECTIONS}
+COST_SECTIONS = {"B", "C", "D", "F", "G", "I", "M", "O"}
+
+# Basi 2021 delle voci indicizzate all'inflazione costi fissi
+INFLATION_2021 = {
+    "c_materiali": -150_000.0,
+    "f_altri_oneri_pers": -300_000.0,
+    "f_assicurazioni": -148_000.0,
+    "f_consulenze_tec": -302_000.0,
+    "f_godimento_terzi": -207_000.0,
+    "g_consulenze_amm": -550_000.0,
+    "g_spese_ufficio": -300_000.0,
+    "g_imposte_tasse": -100_000.0,
+}
+
+DEMO_PARAMS = {
+    "var_metano_pct": 14.0,
+    "var_ee_pct": 11.0,
+    "costo_co2": 71.0,
+    "quote_pagamento_pct": 25.0,
+    "cambio_usd_eur": 0.91776,
+    "dazio_mp_pct": 6.5,
+    "provvigioni_pct": 2.0,
+    "inflaz_costi_fissi_pct": 2.5,
+    "prodotti_venduti_t": 34_182.75,
+    "emulsioni_prodotte_t": 43_868.33,
+    "vapore_prodotto_t": 31_827.17,
+    "aliquota_imposte_pct": 30.0,
+}
+
+DEMO_ROWS = [
+    # A) Ricavi
+    {"id": "a_ricavi_pf", "section": "A", "voce": "Ricavi delle vendite di prodotti finiti", "consuntivo": 61294659.0, "budget": 69107301.0, "note": "PF + trasporto − premio"},
+    {"id": "a_ricavi_mp", "section": "A", "voce": "Ricavi vendite materie prime - Riaddebiti MP a Gamma", "consuntivo": 528227.0, "budget": 196584.0, "note": "Foglio2 (MP)"},
+    {"id": "a_ricavi_pcl", "section": "A", "voce": "Ricavi conto lavorazione - Gamma e Polikemia", "consuntivo": 1877590.0, "budget": 2489619.0, "note": "Foglio2 (PCL)"},
+    {"id": "a_altri_ricavi", "section": "A", "voce": "Altri ricavi e lavori in economia", "consuntivo": 120000.0, "budget": 0.0, "note": "Non ipotizzati"},
+    {"id": "a_var_pf", "section": "A", "voce": "Variazione prodotti finiti", "consuntivo": 500000.0, "budget": 0.0, "note": "Prodotto = venduto"},
+    # B) Materie prime
+    {"id": "b_acquisto_mp", "section": "B", "voce": "Acquisto materie prime", "consuntivo": -49370806.0, "budget": -52763786.0, "note": "CMP + cambio USD + dazio 6,5%"},
+    {"id": "b_var_scorte", "section": "B", "voce": "Variazione scorte", "consuntivo": 2500000.0, "budget": 0.0, "note": "Prodotto = venduto"},
+    # C) Costi variabili
+    {"id": "c_energia", "section": "C", "voce": "Costo energia totale", "consuntivo": -5167840.0, "budget": -4992848.0, "note": "Da + Calcolo Energia"},
+    {"id": "c_materiali", "section": "C", "voce": "Materiali di consumo", "consuntivo": -175000.0, "budget": -153750.0, "note": "+2,5% vs 2021"},
+    {"id": "c_smaltimento", "section": "C", "voce": "Pulizia e smaltimento rifiuti", "consuntivo": -519960.0, "budget": -449212.0, "note": "10,24 €/t emulsioni"},
+    # D) Costi di vendita
+    {"id": "d_trasporti", "section": "D", "voce": "Trasporti e oneri di vendita + acquisto", "consuntivo": -1000000.0, "budget": -1476695.0, "note": "40 € × 1,08 / t"},
+    {"id": "d_provvigioni", "section": "D", "voce": "Costo di vendita - Provvigioni - Enasarco", "consuntivo": -550000.0, "budget": -881789.0, "note": "2% su polveri"},
+    # F) Costi fissi di produzione
+    {"id": "f_personale", "section": "F", "voce": "Costo del personale", "consuntivo": -5650000.0, "budget": -5575786.0, "note": "2021 − 50×100×13"},
+    {"id": "f_manutenzioni", "section": "F", "voce": "Manutenzioni", "consuntivo": -1100000.0, "budget": -1050000.0, "note": "2021 + 150.000 (risparmio)"},
+    {"id": "f_altri_oneri_pers", "section": "F", "voce": "Altri oneri del personale", "consuntivo": -305000.0, "budget": -307500.0, "note": "+2,5% vs 2021"},
+    {"id": "f_assicurazioni", "section": "F", "voce": "Assicurazioni", "consuntivo": -145000.0, "budget": -151700.0, "note": "+2,5% vs 2021"},
+    {"id": "f_consulenze_tec", "section": "F", "voce": "Consulenze tecniche e canoni acque", "consuntivo": -307000.0, "budget": -309550.0, "note": "+2,5% vs 2021"},
+    {"id": "f_godimento_terzi", "section": "F", "voce": "Costo per godimento di beni di terzi", "consuntivo": -209500.0, "budget": -212175.0, "note": "+2,5% vs 2021"},
+    # G) Struttura comm./amm.va
+    {"id": "g_consulenze_amm", "section": "G", "voce": "Consulenze e amministratori", "consuntivo": -556000.0, "budget": -563750.0, "note": "+2,5% vs 2021"},
+    {"id": "g_spese_ufficio", "section": "G", "voce": "Spese ufficio varie e oneri diversi di gestione", "consuntivo": -297000.0, "budget": -307500.0, "note": "+2,5% vs 2021"},
+    {"id": "g_imposte_tasse", "section": "G", "voce": "Imposte e tasse varie non sul reddito", "consuntivo": -98000.0, "budget": -102500.0, "note": "+2,5% vs 2021"},
+    # I) Ammortamenti
+    {"id": "i_immateriali", "section": "I", "voce": "Ammortamenti immobilizzazioni immateriali", "consuntivo": -190000.0, "budget": -275000.0, "note": "2021 + 10% su 750k"},
+    {"id": "i_materiali", "section": "I", "voce": "Ammortamenti immobilizzazioni materiali", "consuntivo": -810000.0, "budget": -810000.0, "note": ""},
+    {"id": "i_svalutazione", "section": "I", "voce": "Svalutazione crediti", "consuntivo": -25000.0, "budget": 0.0, "note": ""},
+    # M) Gestione finanziaria
+    {"id": "m_oneri_fin", "section": "M", "voce": "Oneri finanziari", "consuntivo": -140133.0, "budget": -87500.0, "note": "3.000.000 × 5% × 7/12"},
+    {"id": "m_proventi_fin", "section": "M", "voce": "Proventi finanziari", "consuntivo": 3544.0, "budget": 0.0, "note": ""},
+    # O) Gestione straordinaria
+    {"id": "o_oneri_str", "section": "O", "voce": "Oneri straordinari", "consuntivo": -130504.0, "budget": 0.0, "note": "Non ipotizzati"},
+    {"id": "o_proventi_str", "section": "O", "voce": "Proventi straordinari", "consuntivo": 0.0, "budget": 0.0, "note": ""},
+    {"id": "o_svalutazioni", "section": "O", "voce": "Svalutazioni e accantonamenti", "consuntivo": 0.0, "budget": 0.0, "note": ""},
+]
+
+DEMO_FAMILIES = [
+    {"code": "PF_P", "label": "PF Polveri (PF_P)", "q_bgt": 14624.683, "q_cons": 18642.746, "r_bgt": 44089468.62, "r_cons": 39445016.51, "c_bgt": 31393678.94, "c_cons": 27745756.96},
+    {"code": "PF_A", "label": "PF Acriliche (PF_A)", "q_bgt": 9655.209, "q_cons": 9727.258, "r_bgt": 15741294.54, "r_cons": 13754406.15, "c_bgt": 11997868.35, "c_cons": 11141983.81},
+    {"code": "PF_V", "label": "PF Viniliche (PF_V)", "q_bgt": 6470.002, "q_cons": 6692.984, "r_bgt": 9479309.74, "r_cons": 8028278.85, "c_bgt": 7327637.14, "c_cons": 5708079.13},
+    {"code": "PCL", "label": "Conto Lavorazione (PCL)", "q_bgt": 3319.903, "q_cons": 3223.711, "r_bgt": 2489618.96, "r_cons": 1877590.35, "c_bgt": 1908077.85, "c_cons": 1905226.98},
+    {"code": "MP", "label": "Materie Prime (MP)", "q_bgt": 112.953, "q_cons": 240.575, "r_bgt": 196584.24, "r_cons": 528226.63, "c_bgt": 133659.01, "c_cons": 369758.64},
+]
+
+
+def parse_number(value, default=0.0):
+    """Converte numeri italiani ('69.107.301', '+14,0', '0,91776') o standard in float."""
+    if value is None or isinstance(value, bool):
+        return default
+    if isinstance(value, (int, float)):
+        return float(value)
+
+    text = str(value).strip().replace("\u00a0", "").replace(" ", "").replace("€", "").replace("%", "")
+    if not text:
+        return default
+
+    if "," in text and "." in text:
+        text = text.replace(".", "").replace(",", ".") if text.rfind(",") > text.rfind(".") else text.replace(",", "")
+    elif "," in text:
+        text = text.replace(",", ".")
+    elif text.count(".") > 1:
+        text = text.replace(".", "")
+    elif "." in text:
+        head, tail = text.lstrip("+-").split(".", 1)
+        if len(tail) == 3 and head.isdigit() and tail.isdigit() and head != "0":
+            text = text.replace(".", "")
+
+    try:
+        return float(text)
+    except ValueError:
+        return default
+
+
+def format_it(value, decimals=0):
+    """Formatta un numero in stile italiano (es. -52.763.786)."""
+    val = round(float(value), decimals)
+    if val == 0:
+        val = 0.0
+    if decimals == 0:
+        return f"{int(round(val)):,}".replace(",", ".")
+    return f"{val:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def get_empty_state():
+    """Stato iniziale vuoto per '/': 1 riga vuota per ogni sezione A-O."""
+    rows = [
+        {"id": f"row_{code.lower()}_1", "section": code, "voce": "", "consuntivo": 0.0, "budget": 0.0, "note": ""}
+        for code, _, _ in SECTIONS
+    ]
+    params = {k: 0.0 for k in DEMO_PARAMS}
+    params["aliquota_imposte_pct"] = 30.0
+    return {"mode": "empty", "rows": rows, "params": params, "custom_calcs": []}
+
+
+def get_demo_state():
+    """Stato precompilato per '/demo' con i dati di FAR Polymers s.r.l. 2022."""
+    return {"mode": "demo", "rows": deepcopy(DEMO_ROWS), "params": deepcopy(DEMO_PARAMS), "custom_calcs": []}
+
+
+def normalize_params(raw_params, mode="demo"):
+    base = DEMO_PARAMS if mode == "demo" else get_empty_state()["params"]
+    source = raw_params or {}
+    return {k: parse_number(source.get(k), default) for k, default in base.items()}
+
+
+def normalize_rows(raw_rows):
+    rows = []
+    for i, r in enumerate(raw_rows or []):
+        sec = str(r.get("section", "")).strip().upper()
+        if sec not in SECTION_CODES:
+            continue
+        rows.append({
+            "id": str(r.get("id") or f"row_{sec.lower()}_{i + 1}").strip(),
+            "section": sec,
+            "voce": str(r.get("voce", "")).strip(),
+            "consuntivo": parse_number(r.get("consuntivo"), 0.0),
+            "budget": parse_number(r.get("budget"), 0.0),
+            "note": str(r.get("note", "")).strip(),
+        })
+    return rows
+
+
+def compute_energy(params):
+    """Calcola dettaglio e totale costo energia a Budget (Metano + EE + CO2)."""
+    metano = (3_950_000.0 * 0.59 / 4_300_000.0) * (1 + params["var_metano_pct"] / 100) * 4_565_221.58
+    ee = (3_950_000.0 * 0.41 / 8_997_222.22) * (1 + params["var_ee_pct"] / 100) * 8_044_431.26
+    co2 = params["vapore_prodotto_t"] * (params["quote_pagamento_pct"] / 100) * params["costo_co2"]
+    return {
+        "metano": round(metano, 2),
+        "ee": round(ee, 2),
+        "co2": round(co2, 2),
+        "totale": round(-(metano + ee + co2), 0),
+    }
+
+
+def apply_parameters(rows, params, custom_calcs=None):
+    """Applica i parametri di '+ Calcolo' e i blocchi '+ Nuovo calcolo' sul Budget."""
+    updated = deepcopy(rows)
+    by_id = {r["id"]: r for r in updated}
+    energy = compute_energy(params)
+    fx = params["cambio_usd_eur"]
+
+    updates = {
+        "a_ricavi_pf": round(55_461_636.53 + 15_089_387.62 * fx + 25_000.0 - 227_771.85, 0),
+        "b_acquisto_mp": round(-(52_716_841.62 + 48_029.625 * fx * (1 + params["dazio_mp_pct"] / 100)), 0),
+        "c_energia": energy["totale"],
+        "c_smaltimento": round(-10.24 * params["emulsioni_prodotte_t"], 0),
+        "d_trasporti": round(-40.0 * 1.08 * params["prodotti_venduti_t"], 0),
+        "d_provvigioni": round(-(33_908_225.62 + 11_093_578.94 * fx) * (params["provvigioni_pct"] / 100), 0),
+    }
+    inflaz = 1 + params["inflaz_costi_fissi_pct"] / 100
+    for row_id, base_2021 in INFLATION_2021.items():
+        updates[row_id] = round(base_2021 * inflaz, 0)
+
+    for row_id, val in updates.items():
+        if row_id in by_id:
+            by_id[row_id]["budget"] = val
+
+    # Blocchi personalizzati (+ Nuovo calcolo): Quantita x Costo oppure Base +/- %
+    for calc in custom_calcs or []:
+        target = str(calc.get("target_row_id", "")).strip()
+        if target not in by_id:
+            continue
+        if calc.get("mode") == "pct":
+            val = parse_number(calc.get("base")) * (1 + parse_number(calc.get("pct")) / 100)
+        else:
+            sign = -1.0 if str(calc.get("sign", "-1")).strip() in {"-1", "-", "costo"} else 1.0
+            val = sign * parse_number(calc.get("qty")) * parse_number(calc.get("unit_cost"))
+        by_id[target]["budget"] = round(val, 0)
+
+    return updated
+
+
+def _variance(label, cons, bgt, is_cost=False, highlight=""):
+    delta = cons - bgt
+    if bgt == 0:
+        pct = None
+    elif is_cost and bgt < 0:
+        pct = (abs(cons) - abs(bgt)) / abs(bgt) * 100
+    else:
+        pct = delta / abs(bgt) * 100
+
+    if abs(delta) < 0.5:
+        esito, css = "Invariato", "neutral"
+    elif delta > 0:
+        esito, css = "Favorevole", "pos"
+    else:
+        esito, css = "Sfavorevole", "neg"
+
+    return {
+        "label": label,
+        "consuntivo": round(cons, 0),
+        "budget": round(bgt, 0),
+        "delta": round(delta, 0),
+        "delta_pct": None if pct is None else round(pct, 1),
+        "esito": esito,
+        "css": css,
+        "highlight": highlight,
+    }
+
+
+def compute_families():
+    """Calcola dettaglio scostamenti per famiglia di prodotto (solo /demo)."""
+    out = []
+    for f in DEMO_FAMILIES:
+        p_bgt = f["r_bgt"] / f["q_bgt"]
+        p_cons = f["r_cons"] / f["q_cons"]
+        c_bgt = f["c_bgt"] / f["q_bgt"]
+        c_cons = f["c_cons"] / f["q_cons"]
+        out.append({
+            "code": f["code"],
+            "label": f["label"],
+            "q_bgt": round(f["q_bgt"], 0),
+            "q_cons": round(f["q_cons"], 0),
+            "delta_q": round(f["q_cons"] - f["q_bgt"], 0),
+            "p_bgt": round(p_bgt, 0),
+            "p_cons": round(p_cons, 0),
+            "c_bgt": round(c_bgt, 0),
+            "c_cons": round(c_cons, 0),
+            "delta_r": round(f["r_cons"] - f["r_bgt"], 0),
+        })
+    by_code = {f["code"]: f for f in DEMO_FAMILIES}
+    em_bgt = by_code["PF_A"]["q_bgt"] + by_code["PCL"]["q_bgt"] + by_code["PF_V"]["q_bgt"] + 1.67 * by_code["PF_P"]["q_bgt"]
+    em_cons = by_code["PF_A"]["q_cons"] + by_code["PCL"]["q_cons"] + by_code["PF_V"]["q_cons"] + 1.67 * by_code["PF_P"]["q_cons"]
+    return {"rows": out, "emulsioni_bgt": round(em_bgt, 0), "emulsioni_cons": round(em_cons, 0), "emulsioni_delta": round(em_cons - em_bgt, 0)}
+
+
+def compute_statement(raw_rows, raw_params=None, custom_calcs=None, apply_params=False, mode="empty"):
+    """Calcola subtotali, margini, imposte, risultato netto e scostamenti."""
+    params = normalize_params(raw_params, mode=mode)
+    rows = normalize_rows(raw_rows)
+    if apply_params:
+        rows = apply_parameters(rows, params, custom_calcs)
+
+    sec = {code: [0.0, 0.0] for code in SECTION_CODES}
+    for r in rows:
+        sec[r["section"]][0] += r["consuntivo"]
+        sec[r["section"]][1] += r["budget"]
+
+    def pair(code):
+        return sec[code][0], sec[code][1]
+
+    a_c, a_b = pair("A")
+    b_c, b_b = pair("B")
+    c_c, c_b = pair("C")
+    d_c, d_b = pair("D")
+    f_c, f_b = pair("F")
+    g_c, g_b = pair("G")
+    i_c, i_b = pair("I")
+    m_c, m_b = pair("M")
+    o_c, o_b = pair("O")
+
+    e_c, e_b = a_c + b_c + c_c + d_c, a_b + b_b + c_b + d_b
+    h_c, h_b = e_c + f_c + g_c, e_b + f_b + g_b
+    l_c, l_b = h_c + i_c, h_b + i_b
+    n_c, n_b = l_c + m_c, l_b + m_b
+    p_c, p_b = n_c + o_c, n_b + o_b
+
+    tax = max(0.0, params["aliquota_imposte_pct"]) / 100
+    imp_c, imp_b = -max(0.0, p_c) * tax, -max(0.0, p_b) * tax
+    net_c, net_b = p_c + imp_c, p_b + imp_b
+
+    totals = {
+        k: {"consuntivo": round(vc, 0), "budget": round(vb, 0)}
+        for k, (vc, vb) in {
+            "A": (a_c, a_b), "B": (b_c, b_b), "C": (c_c, c_b), "D": (d_c, d_b),
+            "E": (e_c, e_b), "F": (f_c, f_b), "G": (g_c, g_b), "H": (h_c, h_b),
+            "I": (i_c, i_b), "L": (l_c, l_b), "M": (m_c, m_b), "N": (n_c, n_b),
+            "O": (o_c, o_b), "P": (p_c, p_b), "IMPOSTE": (imp_c, imp_b), "NETTO": (net_c, net_b),
+        }.items()
+    }
+
+    variances = [
+        _variance("A) Totale Ricavi Produzione", a_c, a_b),
+        _variance("B) Totale Costi Materie Prime", b_c, b_b, is_cost=True),
+        _variance("C) Costi Variabili di Produzione", c_c, c_b, is_cost=True),
+        _variance("D) Totale Costi di Vendita", d_c, d_b, is_cost=True),
+        _variance("E) Margine Operativo Lordo (MOL)", e_c, e_b, highlight="riga-evidenziata"),
+        _variance("F) Totale Costi Fissi di Produzione", f_c, f_b, is_cost=True),
+        _variance("G) Totale Costi Struttura Comm./Amm.va", g_c, g_b, is_cost=True),
+        _variance("H) Reddito Operativo (EBITDA)", h_c, h_b, highlight="riga-evidenziata"),
+        _variance("L) Margine Operativo Netto (EBIT)", l_c, l_b),
+        _variance("Risultato Netto", net_c, net_b, highlight="riga-finale"),
+    ]
+
+    return {
+        "mode": mode,
+        "rows": rows,
+        "params": params,
+        "totals": totals,
+        "variances": variances,
+        "kpis": {
+            "ricavi": _variance("Δ Ricavi (A)", a_c, a_b),
+            "materie_prime": _variance("Δ Materie Prime (B)", b_c, b_b, is_cost=True),
+            "ebitda": _variance("Δ EBITDA (H)", h_c, h_b),
+            "netto": _variance("Δ Risultato Netto", net_c, net_b),
+        },
+        "energy": compute_energy(params),
+        "families": compute_families() if mode == "demo" else None,
+    }
