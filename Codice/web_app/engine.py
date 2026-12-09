@@ -115,17 +115,15 @@ def _eff_fam(f, mode="empty", params=None):
         rb = raw["r_bgt"] if (qb_same and pb_same) else f["q_bgt"] * f["p_bgt"]
         cb = raw["c_bgt"] if (qb_same and cb_same) else f["q_bgt"] * f["c_bgt"]
         rc = raw["r_cons"] if (qc_same and pc_same) else f["q_cons"] * f["p_cons"]
-        return qb, qc, rb, cb, rc
+    else:
+        qb, qc = f["q_bgt"], f["q_cons"]
+        rb = f["q_bgt"] * f["p_bgt"]
+        cb = f["q_bgt"] * f["c_bgt"]
+        rc = f["q_cons"] * f["p_cons"]
     p = params or {}
     fx = max(0.0, p.get("cambio_usd_eur", 1.0)) if f.get("currency") == "USD" else 1.0
     duty = 1.0 + (max(0.0, p.get("dazio_mp_pct", 0.0)) / 100.0) if f.get("has_duty") else 1.0
-    return (
-        f["q_bgt"],
-        f["q_cons"],
-        f["q_bgt"] * f["p_bgt"] * fx,
-        f["q_bgt"] * f["c_bgt"] * fx * duty,
-        f["q_cons"] * f["p_cons"] * fx,
-    )
+    return qb, qc, rb * fx, cb * fx * duty, rc * fx
 
 
 def _eff_vol(params, key, mode="empty"):
@@ -492,7 +490,7 @@ def compute_families(families, mode="empty", params=None):
         eff_by_code[f["code"]] = (q_bgt_e, q_cons_e)
         tot_r_bgt += r_bgt
         tot_c_bgt += c_bgt
-        fx = max(0.0, p.get("cambio_usd_eur", 1.0)) if (mode != "demo" and f.get("currency") == "USD") else 1.0
+        fx = max(0.0, p.get("cambio_usd_eur", 1.0)) if f.get("currency") == "USD" else 1.0
         p_bgt_e = (r_bgt / q_bgt_e) if q_bgt_e else f["p_bgt"] * fx
         p_cons_e = (r_cons / q_cons_e) if q_cons_e else f["p_cons"] * fx
         delta_r = round(r_cons - r_bgt, 2)
