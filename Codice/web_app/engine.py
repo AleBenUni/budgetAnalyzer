@@ -101,7 +101,7 @@ DEMO_EXACT_VOLS = {
 }
 
 
-def _eff_fam(f, mode="empty"):
+def _eff_fam(f, mode="empty", params=None):
     """Restituisce volumi, ricavi e costi effettivi (preserva i decimali Excel su /demo se invariati)."""
     raw = DEMO_RAW_FAM.get(f["code"]) if mode == "demo" else None
     if raw:
@@ -116,7 +116,16 @@ def _eff_fam(f, mode="empty"):
         cb = raw["c_bgt"] if (qb_same and cb_same) else f["q_bgt"] * f["c_bgt"]
         rc = raw["r_cons"] if (qc_same and pc_same) else f["q_cons"] * f["p_cons"]
         return qb, qc, rb, cb, rc
-    return f["q_bgt"], f["q_cons"], f["q_bgt"] * f["p_bgt"], f["q_bgt"] * f["c_bgt"], f["q_cons"] * f["p_cons"]
+    p = params or {}
+    fx = max(0.0, p.get("cambio_usd_eur", 1.0)) if f.get("currency") == "USD" else 1.0
+    duty = 1.0 + (max(0.0, p.get("dazio_mp_pct", 0.0)) / 100.0) if f.get("has_duty") else 1.0
+    return (
+        f["q_bgt"],
+        f["q_cons"],
+        f["q_bgt"] * f["p_bgt"] * fx,
+        f["q_bgt"] * f["c_bgt"] * fx * duty,
+        f["q_cons"] * f["p_cons"] * fx,
+    )
 
 
 def _eff_vol(params, key, mode="empty"):
@@ -178,6 +187,8 @@ def get_demo_families():
         {
             "code": f["code"],
             "label": f["label"],
+            "currency": "EUR",
+            "has_duty": False,
             "q_cons": round(f["q_cons"], 2),
             "p_cons": round(f["r_cons"] / f["q_cons"], 2),
             "c_cons": round(f["c_cons"] / f["q_cons"], 2),
@@ -196,9 +207,21 @@ def get_empty_state():
         for code, _, _ in SECTIONS
     ]
     params = {k: 0.0 for k in DEMO_PARAMS}
+    params["cambio_usd_eur"] = 0.92
     params["aliquota_imposte_pct"] = 30.0
     families = [
-        {"code": "fam_1", "label": "", "q_cons": 0.0, "p_cons": 0.0, "c_cons": 0.0, "q_bgt": 0.0, "p_bgt": 0.0, "c_bgt": 0.0}
+        {
+            "code": "fam_1",
+            "label": "",
+            "currency": "EUR",
+            "has_duty": False,
+            "q_cons": 0.0,
+            "p_cons": 0.0,
+            "c_cons": 0.0,
+            "q_bgt": 0.0,
+            "p_bgt": 0.0,
+            "c_bgt": 0.0,
+        }
     ]
     return {"mode": "empty", "rows": rows, "params": params, "custom_calcs": [], "families": families}
 
@@ -225,9 +248,12 @@ def normalize_families(raw_families, mode="empty"):
             continue
         code = str(src.get("code") or f"fam_{i + 1}").strip()
         base = demo_by_code.get(code, {"c_cons": 0.0})
+        cur = str(src.get("currency", "EUR")).strip().upper()
         out.append({
             "code": code,
             "label": str(src.get("label", "")).strip(),
+            "currency": "USD" if cur == "USD" else "EUR",
+            "has_duty": bool(src.get("has_duty", False)),
             "q_cons": max(0.0, parse_number(src.get("q_cons"), 0.0)),
             "p_cons": max(0.0, parse_number(src.get("p_cons"), 0.0)),
             "c_cons": max(0.0, parse_number(src.get("c_cons"), base["c_cons"])),
@@ -288,7 +314,7 @@ def apply_families(rows, params, families, mode="empty"):
     updated_rows = deepcopy(rows)
     updated_params = deepcopy(params)
     by_id = {r["id"]: r for r in updated_rows}
-    eff = {f["code"]: _eff_fam(f, mode=mode) for f in families}
+    eff = {f["code"]: _eff_fam(f, mode=mode, params=updated_params) for f in families}
     q_b = {code: vals[0] for code, vals in eff.items()}
     rev = {code: vals[2] for code, vals in eff.items()}
     cost = {code: vals[3] for code, vals in eff.items()}
@@ -356,7 +382,7 @@ def apply_parameters(rows, params, custom_calcs=None, families=None, mode="demo"
     by_id = {r["id"]: r for r in updated}
     fx = params["cambio_usd_eur"]
     fx_delta = fx - DEMO_PARAMS["cambio_usd_eur"]
-    eff = {f["code"]: _eff_fam(f, mode=mode) for f in (families or [])}
+    eff = {f["code"]: _eff_fam(f, mode=mode, params=params) for f in (families or [])}
     std = {"PF_A", "PCL", "PF_V", "PF_P", "MP"}
 
     if mode == "demo" and std.issubset(eff):
@@ -399,6 +425,17 @@ def apply_parameters(rows, params, custom_calcs=None, families=None, mode="demo"
     for row_id, val in updates.items():
         if row_id in by_id:
             by_id[row_id]["budget"] = val
+
+    # Su pagina vuota (/): se ci sono famiglie con valuta USD o dazio, aggiorna A/B col nuovo cambio/dazio
+    if mode != "demo" and any((f.get("currency") == "USD" or f.get("has_duty")) and f["q_bgt"] > 0 for f in (families or [])):
+        tot_rev = round(sum(v[2] for v in eff.values()), 2)
+        tot_cost = round(-sum(v[3] for v in eff.values()), 2)
+        first_a = next((r for r in updated if r["section"] == "A"), None)
+        first_b = next((r for r in updated if r["section"] == "B"), None)
+        if first_a is not None:
+            first_a["budget"] = tot_rev
+        if first_b is not None:
+            first_b["budget"] = tot_cost
 
     # Blocchi personalizzati (+ Nuovo calcolo): Quantita x Costo oppure Base +/- %
     for calc in custom_calcs or []:
@@ -443,29 +480,36 @@ def _variance(label, cons, bgt, is_cost=False, highlight=""):
     }
 
 
-def compute_families(families, mode="empty"):
+def compute_families(families, mode="empty", params=None):
     """Calcola dettaglio scostamenti per famiglia con scomposizione Δ Volume e Δ Prezzo."""
     out = []
     tot_r_bgt = 0.0
     tot_c_bgt = 0.0
     eff_by_code = {}
+    p = params or {}
     for f in families:
-        q_bgt_e, q_cons_e, r_bgt, c_bgt, r_cons = _eff_fam(f, mode=mode)
+        q_bgt_e, q_cons_e, r_bgt, c_bgt, r_cons = _eff_fam(f, mode=mode, params=p)
         eff_by_code[f["code"]] = (q_bgt_e, q_cons_e)
         tot_r_bgt += r_bgt
         tot_c_bgt += c_bgt
-        p_bgt_e = (r_bgt / q_bgt_e) if q_bgt_e else f["p_bgt"]
+        fx = max(0.0, p.get("cambio_usd_eur", 1.0)) if (mode != "demo" and f.get("currency") == "USD") else 1.0
+        p_bgt_e = (r_bgt / q_bgt_e) if q_bgt_e else f["p_bgt"] * fx
+        p_cons_e = (r_cons / q_cons_e) if q_cons_e else f["p_cons"] * fx
         delta_r = round(r_cons - r_bgt, 2)
         delta_vol = round((q_cons_e - q_bgt_e) * p_bgt_e, 2)
         delta_price = round(delta_r - delta_vol, 2) if q_cons_e else round(r_cons - r_bgt - delta_vol, 2)
         out.append({
             "code": f["code"],
             "label": f["label"],
+            "currency": f.get("currency", "EUR"),
+            "has_duty": bool(f.get("has_duty", False)),
             "q_cons": round(f["q_cons"], 2),
             "p_cons": round(f["p_cons"], 2),
+            "p_cons_eur": round(p_cons_e, 2),
             "c_cons": round(f["c_cons"], 2),
             "q_bgt": round(f["q_bgt"], 2),
             "p_bgt": round(f["p_bgt"], 2),
+            "p_bgt_eur": round(p_bgt_e, 2),
             "c_bgt": round(f["c_bgt"], 2),
             "r_bgt": round(r_bgt, 2),
             "cost_bgt": round(c_bgt, 2),
@@ -734,7 +778,7 @@ def compute_statement(
         _variance("Risultato Netto", net_c, net_b, highlight="riga-finale"),
     ]
 
-    families_data = compute_families(families_in, mode=mode)
+    families_data = compute_families(families_in, mode=mode, params=params)
     return {
         "mode": mode,
         "rows": rows,

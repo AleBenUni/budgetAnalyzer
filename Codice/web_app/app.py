@@ -76,6 +76,8 @@ def _read_form_state():
 
     f_codes = form.getlist("fam_code")
     f_labels = form.getlist("fam_label")
+    f_curs = form.getlist("fam_currency")
+    f_duties = set(form.getlist("fam_duty"))
     f_qcs = form.getlist("fam_q_cons")
     f_pcs = form.getlist("fam_p_cons")
     f_qs = form.getlist("fam_q_bgt")
@@ -85,6 +87,8 @@ def _read_form_state():
         {
             "code": f_codes[i],
             "label": f_labels[i] if i < len(f_labels) else "",
+            "currency": f_curs[i] if i < len(f_curs) else "EUR",
+            "has_duty": f_codes[i] in f_duties,
             "q_cons": f_qcs[i] if i < len(f_qcs) else "0",
             "p_cons": f_pcs[i] if i < len(f_pcs) else "0",
             "q_bgt": f_qs[i] if i < len(f_qs) else "0",
@@ -169,6 +173,8 @@ def add_famiglia():
     families.append({
         "code": f"fam_{uuid4().hex[:6]}",
         "label": "",
+        "currency": "EUR",
+        "has_duty": False,
         "q_cons": "0",
         "p_cons": "0",
         "q_bgt": "0",

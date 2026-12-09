@@ -79,7 +79,7 @@
               {{ '+' if f.delta_q > 0 else '' }}{{ fmt(f.delta_q, 0) }}
             </td>
             <td class="num">
-              {{ fmt(f.p_bgt, 0) }} → <span class="{{ 'pos' if f.p_cons > f.p_bgt else ('neg' if f.p_cons < f.p_bgt else 'neutral') }}">{{ fmt(f.p_cons, 0) }}</span>
+              {{ fmt(f.p_bgt_eur, 0) }} → <span class="{{ 'pos' if f.p_cons_eur > f.p_bgt_eur else ('neg' if f.p_cons_eur < f.p_bgt_eur else 'neutral') }}">{{ fmt(f.p_cons_eur, 0) }}</span>
             </td>
             <td class="num {{ 'pos' if f.delta_vol > 0 else ('neg' if f.delta_vol < 0 else 'neutral') }}">
               {{ '+' if f.delta_vol > 0 else '' }}{{ fmt(f.delta_vol) }}

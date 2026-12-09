@@ -269,12 +269,16 @@
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-cambio">Tasso USD → EUR</label>
                 <input id="p-cambio" name="param_cambio_usd_eur" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
-                  value="{{ fmt(data.params.cambio_usd_eur, 5) if data.params.cambio_usd_eur else '0' }}" />
+                  value="{{ fmt(data.params.cambio_usd_eur, 5) if data.params.cambio_usd_eur else '0' }}"
+                  {% if data.mode != 'demo' %}hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]"{% endif %} />
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-dazio">Dazio MP (%)</label>
                 <input id="p-dazio" name="param_dazio_mp_pct" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
-                  value="{{ fmt(data.params.dazio_mp_pct, 1) }}" />
+                  value="{{ fmt(data.params.dazio_mp_pct, 1) }}"
+                  {% if data.mode != 'demo' %}hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]"{% endif %} />
               </div>
               <div class="col-6">
                 <label class="form-label fs-sm mb-1" for="p-provv">Provvigioni (%)</label>

@@ -658,18 +658,36 @@
 }
 
 .table-famiglie .col-fam-nome {
-  width: 22%;
-  min-width: 175px;
+  width: 20%;
+  min-width: 165px;
+}
+
+.table-famiglie .col-fam-valuta {
+  width: 66px;
+  min-width: 62px;
+  text-align: center;
+}
+
+.table-famiglie .col-fam-dazio {
+  width: 54px;
+  min-width: 50px;
+  text-align: center;
+}
+
+.fam-currency-select {
+  padding: 0.18rem 0.25rem;
+  text-align: center;
+  cursor: pointer;
 }
 
 .table-famiglie .col-fam-input {
   width: 10%;
-  min-width: 96px;
+  min-width: 92px;
 }
 
 .table-famiglie .col-fam-tot {
   width: 13%;
-  min-width: 122px;
+  min-width: 118px;
 }
 
 .custom-calc-card .form-select-sm {

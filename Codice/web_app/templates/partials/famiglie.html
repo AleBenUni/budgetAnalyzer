@@ -13,11 +13,15 @@
         <thead>
           <tr class="riga-evidenziata">
             <th class="col-fam-nome">Famiglia</th>
+            {% if data.mode != 'demo' %}
+            <th class="col-fam-valuta text-center">Valuta</th>
+            <th class="col-fam-dazio text-center" title="Applica Dazio MP (%) al costo">Dazio</th>
+            {% endif %}
             <th class="num col-fam-input">Q.tà Cons (t)</th>
-            <th class="num col-fam-input">P. Cons (€/t)</th>
+            <th class="num col-fam-input">{{ 'P. Cons (€/t)' if data.mode == 'demo' else 'P. Cons (/t)' }}</th>
             <th class="num col-fam-input">Q.tà Bgt (t)</th>
-            <th class="num col-fam-input">P. Bgt (€/t)</th>
-            <th class="num col-fam-input">C. Bgt (€/t)</th>
+            <th class="num col-fam-input">{{ 'P. Bgt (€/t)' if data.mode == 'demo' else 'P. Bgt (/t)' }}</th>
+            <th class="num col-fam-input">{{ 'C. Bgt (€/t)' if data.mode == 'demo' else 'C. Bgt (/t)' }}</th>
             <th class="num col-fam-tot">Ricavi Bgt (€)</th>
             <th class="num col-fam-tot">Costi MP Bgt (€)</th>
             <th class="col-azioni" title="Rimuovi famiglia"></th>
@@ -32,6 +36,21 @@
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
             </td>
+            {% if data.mode != 'demo' %}
+            <td class="col-fam-valuta">
+              <select class="input-cell fam-currency-select" name="fam_currency" aria-label="Valuta {{ f.code }}"
+                hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                hx-trigger="change[document.getElementById('auto-calcolo')?.checked]">
+                <option value="EUR"{% if f.currency != 'USD' %} selected{% endif %}>€</option>
+                <option value="USD"{% if f.currency == 'USD' %} selected{% endif %}>$</option>
+              </select>
+            </td>
+            <td class="col-fam-dazio">
+              <input type="checkbox" class="check" name="fam_duty" value="{{ f.code }}" aria-label="Applica dazio {{ f.code }}"{% if f.has_duty %} checked{% endif %}
+                hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                hx-trigger="change[document.getElementById('auto-calcolo')?.checked]" />
+            </td>
+            {% endif %}
             <td>
               <input type="text" class="input-cell num" data-unsigned="1" name="fam_q_cons" value="{{ fmt(f.q_cons, 2) }}" aria-label="Quantità Consuntivo {{ f.code }}"
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
@@ -66,14 +85,14 @@
           </tr>
           {% endfor %}
           <tr class="riga-aggiungi">
-            <td colspan="9">
+            <td colspan="{{ 9 if data.mode == 'demo' else 11 }}">
               <button type="button" class="btn-add-row"
                 hx-post="/famiglia/add" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">+ Aggiungi famiglia</button>
             </td>
           </tr>
           <tr class="riga-evidenziata">
             <td>Totale Famiglie</td>
-            <td colspan="2" class="num muted-text">
+            <td colspan="{{ 2 if data.mode == 'demo' else 4 }}" class="num muted-text">
               {% if data.families.emulsioni_bgt is not none %}
               Emulsioni Bgt: <span id="fam-tot-em">{{ fmt(data.families.emulsioni_bgt, 0) }}</span> t
               {% endif %}
