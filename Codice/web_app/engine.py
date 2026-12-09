@@ -87,13 +87,18 @@ DEMO_ROWS = [
 ]
 
 DEMO_FAMILIES = [
-    {"code": "PF_P", "label": "PF Polveri (PF_P)", "q_bgt": 14624.683, "q_cons": 18642.746, "r_bgt": 44089468.62, "r_cons": 39445016.51, "c_bgt": 31393678.94, "c_cons": 27745756.96},
-    {"code": "PF_A", "label": "PF Acriliche (PF_A)", "q_bgt": 9655.20899, "q_cons": 9727.258, "r_bgt": 15741294.54, "r_cons": 13754406.15, "c_bgt": 11997868.35, "c_cons": 11141983.81},
-    {"code": "PF_V", "label": "PF Viniliche (PF_V)", "q_bgt": 6470.002, "q_cons": 6692.984, "r_bgt": 9479309.74, "r_cons": 8028278.85, "c_bgt": 7327637.14, "c_cons": 5708079.13},
-    {"code": "PCL", "label": "Conto Lavorazione (PCL)", "q_bgt": 3319.903, "q_cons": 3223.711, "r_bgt": 2489618.96, "r_cons": 1877590.35, "c_bgt": 1908077.85, "c_cons": 1905226.98},
-    {"code": "MP", "label": "Materie Prime (MP)", "q_bgt": 112.95252, "q_cons": 240.575, "r_bgt": 196584.24, "r_cons": 528226.63, "c_bgt": 133659.01, "c_cons": 369758.64},
+    {"code": "PF_P_EUR", "label": "PF Polveri (EUR)", "currency": "EUR", "has_duty": False, "q_bgt": 11185.677, "q_cons": 8595.271, "r_bgt": 33908225.62, "r_cons": 17588798.76, "c_bgt": 23520413.76, "c_cons": 12630937.80},
+    {"code": "PF_P_USD", "label": "PF Polveri (USD)", "currency": "USD_REV", "has_duty": False, "q_bgt": 3439.006, "q_cons": 10047.475, "r_bgt": 11093578.94, "r_cons": 21856217.75, "c_bgt": 7873265.18, "c_cons": 15114819.16},
+    {"code": "PF_A_EUR", "label": "PF Acriliche (EUR)", "currency": "EUR", "has_duty": False, "q_bgt": 8134.84499, "q_cons": 7942.143, "r_bgt": 13420823.33, "r_cons": 11624714.34, "c_bgt": 10019254.46, "c_cons": 9039792.71},
+    {"code": "PF_A_USD", "label": "PF Acriliche (USD)", "currency": "USD_REV", "has_duty": False, "q_bgt": 1520.364, "q_cons": 1785.115, "r_bgt": 2528407.44, "r_cons": 2129691.81, "c_bgt": 1978613.89, "c_cons": 2102191.11},
+    {"code": "PF_V_EUR", "label": "PF Viniliche (EUR)", "currency": "EUR", "has_duty": False, "q_bgt": 5264.509, "q_cons": 5751.016, "r_bgt": 8132587.58, "r_cons": 7115299.96, "c_bgt": 6204011.03, "c_cons": 5017310.57},
+    {"code": "PF_V_USD", "label": "PF Viniliche (USD)", "currency": "USD_REV", "has_duty": False, "q_bgt": 1205.493, "q_cons": 941.968, "r_bgt": 1467401.24, "r_cons": 912978.89, "c_bgt": 1123626.11, "c_cons": 690768.56},
+    {"code": "PCL", "label": "Conto Lavorazione (PCL)", "currency": "EUR", "has_duty": False, "q_bgt": 3319.903, "q_cons": 3223.711, "r_bgt": 2489618.962, "r_cons": 1877590.352, "c_bgt": 1908077.849, "c_cons": 1905226.978},
+    {"code": "MP_EUR", "label": "Materie Prime (EUR)", "currency": "EUR", "has_duty": False, "q_bgt": 57.97752, "q_cons": 70.50704, "r_bgt": 127970.4919, "r_cons": 97484.11, "c_bgt": 89579.343, "c_cons": 68238.87},
+    {"code": "MP_USD", "label": "Materie Prime (USD + Dazio)", "currency": "USD_COST", "has_duty": True, "q_bgt": 54.975, "q_cons": 170.06751, "r_bgt": 68613.75, "r_cons": 430742.5155, "c_bgt": 48029.625, "c_cons": 301519.7678},
 ]
 DEMO_RAW_FAM = {f["code"]: f for f in DEMO_FAMILIES}
+VALID_CURRENCIES = {"EUR", "USD", "USD_REV", "USD_COST"}
 DEMO_EXACT_VOLS = {
     "prodotti_venduti_t": 34_182.74951,
     "emulsioni_prodotte_t": 43_868.3346,
@@ -101,8 +106,19 @@ DEMO_EXACT_VOLS = {
 }
 
 
+def _fx_factors(f, params):
+    """Restituisce (fx_ricavi, fx_costi, molt_dazio) dalla valuta e spunta dazio della famiglia."""
+    p = params or {}
+    rate = max(0.0, p.get("cambio_usd_eur", 1.0))
+    cur = f.get("currency", "EUR")
+    fx_rev = rate if cur in ("USD", "USD_REV") else 1.0
+    fx_cost = rate if cur in ("USD", "USD_COST") else 1.0
+    duty = 1.0 + (max(0.0, p.get("dazio_mp_pct", 0.0)) / 100.0) if f.get("has_duty") else 1.0
+    return fx_rev, fx_cost, duty
+
+
 def _eff_fam(f, mode="empty", params=None):
-    """Restituisce volumi, ricavi e costi effettivi (preserva i decimali Excel su /demo se invariati)."""
+    """Restituisce volumi, ricavi e costi in EUR (applicando cambio USD→EUR e dazio live)."""
     raw = DEMO_RAW_FAM.get(f["code"]) if mode == "demo" else None
     if raw:
         qb_same = round(f["q_bgt"], 2) == round(raw["q_bgt"], 2)
@@ -112,18 +128,35 @@ def _eff_fam(f, mode="empty", params=None):
         pc_same = round(f["p_cons"], 2) == round(raw["r_cons"] / raw["q_cons"], 2)
         qb = raw["q_bgt"] if qb_same else f["q_bgt"]
         qc = raw["q_cons"] if qc_same else f["q_cons"]
-        rb = raw["r_bgt"] if (qb_same and pb_same) else f["q_bgt"] * f["p_bgt"]
-        cb = raw["c_bgt"] if (qb_same and cb_same) else f["q_bgt"] * f["c_bgt"]
-        rc = raw["r_cons"] if (qc_same and pc_same) else f["q_cons"] * f["p_cons"]
+        rb_native = raw["r_bgt"] if (qb_same and pb_same) else f["q_bgt"] * f["p_bgt"]
+        cb_native = raw["c_bgt"] if (qb_same and cb_same) else f["q_bgt"] * f["c_bgt"]
+        rc_eur = raw["r_cons"] if (qc_same and pc_same) else f["q_cons"] * f["p_cons"]
     else:
         qb, qc = f["q_bgt"], f["q_cons"]
-        rb = f["q_bgt"] * f["p_bgt"]
-        cb = f["q_bgt"] * f["c_bgt"]
-        rc = f["q_cons"] * f["p_cons"]
-    p = params or {}
-    fx = max(0.0, p.get("cambio_usd_eur", 1.0)) if f.get("currency") == "USD" else 1.0
-    duty = 1.0 + (max(0.0, p.get("dazio_mp_pct", 0.0)) / 100.0) if f.get("has_duty") else 1.0
-    return qb, qc, rb * fx, cb * fx * duty, rc * fx
+        rb_native = f["q_bgt"] * f["p_bgt"]
+        cb_native = f["q_bgt"] * f["c_bgt"]
+        rc_eur = f["q_cons"] * f["p_cons"]
+    fx_rev, fx_cost, duty = _fx_factors(f, params)
+    return qb, qc, rb_native * fx_rev, cb_native * fx_cost * duty, rc_eur
+
+
+def _demo_group_sums(eff):
+    """Aggrega volumi (q_b, q_c) e ricavi Bgt per macro-famiglia FAR Polymers."""
+    groups = ("PF_P", "PF_A", "PF_V", "PCL", "MP")
+    q_b = {g: 0.0 for g in groups}
+    q_c = {g: 0.0 for g in groups}
+    rev = {g: 0.0 for g in groups}
+    extra_q, extra_rev = 0.0, 0.0
+    for code, vals in eff.items():
+        matched = next((g for g in groups if code == g or code.startswith(g + "_")), None)
+        if matched:
+            q_b[matched] += vals[0]
+            q_c[matched] += vals[1]
+            rev[matched] += vals[2]
+        else:
+            extra_q += vals[0]
+            extra_rev += vals[2]
+    return q_b, q_c, rev, extra_q, extra_rev
 
 
 def _eff_vol(params, key, mode="empty"):
@@ -180,13 +213,13 @@ def format_it(value, decimals=2):
 
 
 def get_demo_families():
-    """Restituisce le 5 famiglie iniziali di /demo con Q, Prezzo e Costo unitario."""
+    """Restituisce le famiglie di /demo separate per valuta (EUR/USD) e dazio, da Foglio2."""
     return [
         {
             "code": f["code"],
             "label": f["label"],
-            "currency": "EUR",
-            "has_duty": False,
+            "currency": f["currency"],
+            "has_duty": f["has_duty"],
             "q_cons": round(f["q_cons"], 2),
             "p_cons": round(f["r_cons"] / f["q_cons"], 2),
             "c_cons": round(f["c_cons"] / f["q_cons"], 2),
@@ -250,7 +283,7 @@ def normalize_families(raw_families, mode="empty"):
         out.append({
             "code": code,
             "label": str(src.get("label", "")).strip(),
-            "currency": "USD" if cur == "USD" else "EUR",
+            "currency": cur if cur in VALID_CURRENCIES else "EUR",
             "has_duty": bool(src.get("has_duty", False)),
             "q_cons": max(0.0, parse_number(src.get("q_cons"), 0.0)),
             "p_cons": max(0.0, parse_number(src.get("p_cons"), 0.0)),
@@ -305,7 +338,7 @@ def compute_energy(params, smc=None, kwh=None, vapore=None, mode="demo"):
 
 
 def apply_families(rows, params, families, mode="empty"):
-    """Propaga il Budget per famiglia su volumi, ricavi e costi del CE."""
+    """Propaga il Budget per famiglia (già convertito per valuta e dazio) su volumi, ricavi e costi CE."""
     if not families:
         return rows, params, compute_energy(params, mode=mode)
 
@@ -313,44 +346,33 @@ def apply_families(rows, params, families, mode="empty"):
     updated_params = deepcopy(params)
     by_id = {r["id"]: r for r in updated_rows}
     eff = {f["code"]: _eff_fam(f, mode=mode, params=updated_params) for f in families}
-    q_b = {code: vals[0] for code, vals in eff.items()}
-    rev = {code: vals[2] for code, vals in eff.items()}
-    cost = {code: vals[3] for code, vals in eff.items()}
+    tot_cost = sum(v[3] for v in eff.values())
 
-    # Modalità FAR Polymers (/demo) se le 5 famiglie standard sono presenti
-    if mode == "demo" and {"PF_A", "PCL", "PF_V", "PF_P", "MP"}.issubset(eff):
-        std = {"PF_A", "PCL", "PF_V", "PF_P", "MP"}
-        q_pf_a, q_pcl = q_b["PF_A"], q_b["PCL"]
-        q_pf_v, q_pf_p, q_mp = q_b["PF_V"], q_b["PF_P"], q_b["MP"]
-        extra_q = sum(v for c, v in q_b.items() if c not in std)
-        extra_rev = sum(v for c, v in rev.items() if c not in std)
-
-        prod_venduti = q_pf_a + q_pcl + q_pf_v + q_pf_p + q_mp + extra_q
-        emulsioni = q_pf_a + q_pcl + q_pf_v + 1.67 * q_pf_p
-        reparto_a = q_pf_a + q_pcl
-        reparto_v = q_pf_v + 1.67 * q_pf_p
+    # Modalità FAR Polymers (/demo): tutto calcolato live dalle famiglie (inclusi cambio USD e dazio)
+    if mode == "demo":
+        q_g, _, rev_g, extra_q, extra_rev = _demo_group_sums(eff)
+        prod_venduti = sum(q_g.values()) + extra_q
+        emulsioni = q_g["PF_A"] + q_g["PCL"] + q_g["PF_V"] + 1.67 * q_g["PF_P"]
+        reparto_a = q_g["PF_A"] + q_g["PCL"]
+        reparto_v = q_g["PF_V"] + 1.67 * q_g["PF_P"]
         vapore = reparto_a * (80.0 / 86.0) + reparto_v * (55.0 / 86.0)
-        smc = reparto_a * 80.0 + reparto_v * 55.0 + q_pf_p * 125.0
-        kwh = reparto_a * 65.0 + reparto_v * 60.0 + q_pf_p * 140.0 + 3_300_000.0
+        smc = reparto_a * 80.0 + reparto_v * 55.0 + q_g["PF_P"] * 125.0
+        kwh = reparto_a * 65.0 + reparto_v * 60.0 + q_g["PF_P"] * 140.0 + 3_300_000.0
 
         updated_params["prodotti_venduti_t"] = round(prod_venduti, 2)
         updated_params["emulsioni_prodotte_t"] = round(emulsioni, 2)
         updated_params["vapore_prodotto_t"] = round(vapore, 2)
         energy = compute_energy(updated_params, smc=smc, kwh=kwh, vapore=vapore, mode=mode)
 
-        fx = updated_params["cambio_usd_eur"]
-        fx_delta = fx - DEMO_PARAMS["cambio_usd_eur"]
-        dazio = 48_029.625 * fx * (updated_params["dazio_mp_pct"] / 100)
-        base_polveri = rev["PF_P"] + 11_093_578.94 * fx_delta
         ce_updates = {
-            "a_ricavi_pf": round(rev["PF_P"] + rev["PF_A"] + rev["PF_V"] + extra_rev + 15_089_387.62 * fx_delta + 25_000.0 - 227_771.85, 2),
-            "a_ricavi_mp": round(rev["MP"], 2),
-            "a_ricavi_pcl": round(rev["PCL"], 2),
-            "b_acquisto_mp": round(-(sum(cost.values()) + 48_029.625 * fx_delta + dazio), 2),
+            "a_ricavi_pf": round(rev_g["PF_P"] + rev_g["PF_A"] + rev_g["PF_V"] + extra_rev + 25_000.0 - 227_771.85, 2),
+            "a_ricavi_mp": round(rev_g["MP"], 2),
+            "a_ricavi_pcl": round(rev_g["PCL"], 2),
+            "b_acquisto_mp": round(-tot_cost, 2),
             "c_energia": energy["totale"],
             "c_smaltimento": round(-10.24 * emulsioni, 2),
             "d_trasporti": round(-40.0 * 1.08 * prod_venduti, 2),
-            "d_provvigioni": round(-base_polveri * (updated_params["provvigioni_pct"] / 100), 2),
+            "d_provvigioni": round(-rev_g["PF_P"] * (updated_params["provvigioni_pct"] / 100), 2),
         }
         for row_id, val in ce_updates.items():
             if row_id in by_id:
@@ -358,9 +380,9 @@ def apply_families(rows, params, families, mode="empty"):
         return updated_rows, updated_params, energy
 
     # Modalità generica (/): scrive totale Ricavi Bgt su prima riga A e -Costi MP Bgt su prima riga B
-    updated_params["prodotti_venduti_t"] = round(sum(q_b.values()), 2)
-    tot_rev = round(sum(rev.values()), 2)
-    tot_cost = round(-sum(cost.values()), 2)
+    updated_params["prodotti_venduti_t"] = round(sum(v[0] for v in eff.values()), 2)
+    tot_rev = round(sum(v[2] for v in eff.values()), 2)
+    tot_cost_neg = round(-tot_cost, 2)
     first_a = next((r for r in updated_rows if r["section"] == "A"), None)
     first_b = next((r for r in updated_rows if r["section"] == "B"), None)
     if first_a is not None:
@@ -368,72 +390,55 @@ def apply_families(rows, params, families, mode="empty"):
     elif tot_rev:
         updated_rows.insert(0, {"id": "row_a_auto", "section": "A", "voce": "Ricavi vendite", "consuntivo": 0.0, "budget": tot_rev, "note": "Da famiglie"})
     if first_b is not None:
-        first_b["budget"] = tot_cost
-    elif tot_cost:
-        updated_rows.append({"id": "row_b_auto", "section": "B", "voce": "Acquisto materie prime", "consuntivo": 0.0, "budget": tot_cost, "note": "Da famiglie"})
+        first_b["budget"] = tot_cost_neg
+    elif tot_cost_neg:
+        updated_rows.append({"id": "row_b_auto", "section": "B", "voce": "Acquisto materie prime", "consuntivo": 0.0, "budget": tot_cost_neg, "note": "Da famiglie"})
     return updated_rows, updated_params, compute_energy(updated_params, mode=mode)
 
 
 def apply_parameters(rows, params, custom_calcs=None, families=None, mode="demo"):
-    """Applica i parametri di '+ Calcolo' e i blocchi '+ Nuovo calcolo' sul Budget."""
+    """Applica i parametri di '+ Calcolo' (inclusi cambio USD e dazio live dalle famiglie) e '+ Nuovo calcolo'."""
     updated = deepcopy(rows)
     by_id = {r["id"]: r for r in updated}
-    fx = params["cambio_usd_eur"]
-    fx_delta = fx - DEMO_PARAMS["cambio_usd_eur"]
     eff = {f["code"]: _eff_fam(f, mode=mode, params=params) for f in (families or [])}
-    std = {"PF_A", "PCL", "PF_V", "PF_P", "MP"}
 
-    if mode == "demo" and std.issubset(eff):
-        q_b = {c: v[0] for c, v in eff.items()}
-        rev = {c: v[2] for c, v in eff.items()}
-        cost = {c: v[3] for c, v in eff.items()}
-        reparto_a = q_b["PF_A"] + q_b["PCL"]
-        reparto_v = q_b["PF_V"] + 1.67 * q_b["PF_P"]
-        smc = reparto_a * 80.0 + reparto_v * 55.0 + q_b["PF_P"] * 125.0
-        kwh = reparto_a * 65.0 + reparto_v * 60.0 + q_b["PF_P"] * 140.0 + 3_300_000.0
+    if mode == "demo":
+        q_g, _, rev_g, _, extra_rev = _demo_group_sums(eff)
+        reparto_a = q_g["PF_A"] + q_g["PCL"]
+        reparto_v = q_g["PF_V"] + 1.67 * q_g["PF_P"]
+        smc = reparto_a * 80.0 + reparto_v * 55.0 + q_g["PF_P"] * 125.0
+        kwh = reparto_a * 65.0 + reparto_v * 60.0 + q_g["PF_P"] * 140.0 + 3_300_000.0
         energy = compute_energy(params, smc=smc, kwh=kwh, mode=mode)
-        rev_pf = rev["PF_P"] + rev["PF_A"] + rev["PF_V"]
-        extra_rev = sum(v for c, v in rev.items() if c not in std)
-        ricavi_pf = rev_pf + extra_rev + 15_089_387.62 * fx_delta + 25_000.0 - 227_771.85
-        acquisto_mp = -(sum(cost.values()) + 48_029.625 * fx_delta + 48_029.625 * fx * (params["dazio_mp_pct"] / 100))
-        base_polveri = rev["PF_P"] + 11_093_578.94 * fx_delta
-        extra_updates = {"a_ricavi_mp": round(rev["MP"], 2), "a_ricavi_pcl": round(rev["PCL"], 2)}
+
+        emulsioni_eff = _eff_vol(params, "emulsioni_prodotte_t", mode=mode)
+        venduti_eff = _eff_vol(params, "prodotti_venduti_t", mode=mode)
+        updates = {
+            "a_ricavi_pf": round(rev_g["PF_P"] + rev_g["PF_A"] + rev_g["PF_V"] + extra_rev + 25_000.0 - 227_771.85, 2),
+            "a_ricavi_mp": round(rev_g["MP"], 2),
+            "a_ricavi_pcl": round(rev_g["PCL"], 2),
+            "b_acquisto_mp": round(-sum(v[3] for v in eff.values()), 2),
+            "c_energia": energy["totale"],
+            "c_smaltimento": round(-10.24 * emulsioni_eff, 2),
+            "d_trasporti": round(-40.0 * 1.08 * venduti_eff, 2),
+            "d_provvigioni": round(-rev_g["PF_P"] * (params["provvigioni_pct"] / 100), 2),
+        }
+        inflaz = 1 + params["inflaz_costi_fissi_pct"] / 100
+        for row_id, base_2021 in INFLATION_2021.items():
+            updates[row_id] = round(base_2021 * inflaz, 2)
+        for row_id, val in updates.items():
+            if row_id in by_id:
+                by_id[row_id]["budget"] = val
     else:
         energy = compute_energy(params, mode=mode)
-        ricavi_pf = 55_461_636.53 + 15_089_387.62 * fx + 25_000.0 - 227_771.85
-        acquisto_mp = -(52_716_841.62 + 48_029.625 * fx * (1 + params["dazio_mp_pct"] / 100))
-        base_polveri = 33_908_225.62 + 11_093_578.94 * fx
-        extra_updates = {}
-
-    emulsioni_eff = _eff_vol(params, "emulsioni_prodotte_t", mode=mode)
-    venduti_eff = _eff_vol(params, "prodotti_venduti_t", mode=mode)
-    updates = {
-        "a_ricavi_pf": round(ricavi_pf, 2),
-        "b_acquisto_mp": round(acquisto_mp, 2),
-        "c_energia": energy["totale"],
-        "c_smaltimento": round(-10.24 * emulsioni_eff, 2),
-        "d_trasporti": round(-40.0 * 1.08 * venduti_eff, 2),
-        "d_provvigioni": round(-base_polveri * (params["provvigioni_pct"] / 100), 2),
-        **extra_updates,
-    }
-    inflaz = 1 + params["inflaz_costi_fissi_pct"] / 100
-    for row_id, base_2021 in INFLATION_2021.items():
-        updates[row_id] = round(base_2021 * inflaz, 2)
-
-    for row_id, val in updates.items():
-        if row_id in by_id:
-            by_id[row_id]["budget"] = val
-
-    # Su pagina vuota (/): se ci sono famiglie con valuta USD o dazio, aggiorna A/B col nuovo cambio/dazio
-    if mode != "demo" and any((f.get("currency") == "USD" or f.get("has_duty")) and f["q_bgt"] > 0 for f in (families or [])):
-        tot_rev = round(sum(v[2] for v in eff.values()), 2)
-        tot_cost = round(-sum(v[3] for v in eff.values()), 2)
-        first_a = next((r for r in updated if r["section"] == "A"), None)
-        first_b = next((r for r in updated if r["section"] == "B"), None)
-        if first_a is not None:
-            first_a["budget"] = tot_rev
-        if first_b is not None:
-            first_b["budget"] = tot_cost
+        if any((f.get("currency") != "EUR" or f.get("has_duty")) and f["q_bgt"] > 0 for f in (families or [])):
+            tot_rev = round(sum(v[2] for v in eff.values()), 2)
+            tot_cost = round(-sum(v[3] for v in eff.values()), 2)
+            first_a = next((r for r in updated if r["section"] == "A"), None)
+            first_b = next((r for r in updated if r["section"] == "B"), None)
+            if first_a is not None:
+                first_a["budget"] = tot_rev
+            if first_b is not None:
+                first_b["budget"] = tot_cost
 
     # Blocchi personalizzati (+ Nuovo calcolo): Quantita x Costo oppure Base +/- %
     for calc in custom_calcs or []:
@@ -483,16 +488,16 @@ def compute_families(families, mode="empty", params=None):
     out = []
     tot_r_bgt = 0.0
     tot_c_bgt = 0.0
-    eff_by_code = {}
+    eff = {}
     p = params or {}
     for f in families:
         q_bgt_e, q_cons_e, r_bgt, c_bgt, r_cons = _eff_fam(f, mode=mode, params=p)
-        eff_by_code[f["code"]] = (q_bgt_e, q_cons_e)
+        eff[f["code"]] = (q_bgt_e, q_cons_e, r_bgt, c_bgt, r_cons)
         tot_r_bgt += r_bgt
         tot_c_bgt += c_bgt
-        fx = max(0.0, p.get("cambio_usd_eur", 1.0)) if f.get("currency") == "USD" else 1.0
-        p_bgt_e = (r_bgt / q_bgt_e) if q_bgt_e else f["p_bgt"] * fx
-        p_cons_e = (r_cons / q_cons_e) if q_cons_e else f["p_cons"] * fx
+        fx_rev, _, _ = _fx_factors(f, p)
+        p_bgt_e = (r_bgt / q_bgt_e) if q_bgt_e else f["p_bgt"] * fx_rev
+        p_cons_e = (r_cons / q_cons_e) if q_cons_e else f["p_cons"]
         delta_r = round(r_cons - r_bgt, 2)
         delta_vol = round((q_cons_e - q_bgt_e) * p_bgt_e, 2)
         delta_price = round(delta_r - delta_vol, 2) if q_cons_e else round(r_cons - r_bgt - delta_vol, 2)
@@ -516,12 +521,13 @@ def compute_families(families, mode="empty", params=None):
             "delta_price": delta_price,
             "delta_r": delta_r,
         })
-    has_em = mode == "demo" and {"PF_A", "PCL", "PF_V", "PF_P"}.issubset(eff_by_code)
-    em_bgt = eff_by_code["PF_A"][0] + eff_by_code["PCL"][0] + eff_by_code["PF_V"][0] + 1.67 * eff_by_code["PF_P"][0] if has_em else None
-    em_cons = eff_by_code["PF_A"][1] + eff_by_code["PCL"][1] + eff_by_code["PF_V"][1] + 1.67 * eff_by_code["PF_P"][1] if has_em else None
+    q_b_g, q_c_g, _, _, _ = _demo_group_sums(eff)
+    has_em = mode == "demo" and any(q_b_g[g] > 0 for g in ("PF_A", "PCL", "PF_V", "PF_P"))
+    em_bgt = q_b_g["PF_A"] + q_b_g["PCL"] + q_b_g["PF_V"] + 1.67 * q_b_g["PF_P"] if has_em else None
+    em_cons = q_c_g["PF_A"] + q_c_g["PCL"] + q_c_g["PF_V"] + 1.67 * q_c_g["PF_P"] if has_em else None
     return {
         "rows": out,
-        "tot_q_bgt": round(sum(v[0] for v in eff_by_code.values()), 2),
+        "tot_q_bgt": round(sum(v[0] for v in eff.values()), 2),
         "tot_r_bgt": round(tot_r_bgt, 2),
         "tot_c_bgt": round(tot_c_bgt, 2),
         "emulsioni_bgt": None if em_bgt is None else round(em_bgt, 0),
@@ -657,14 +663,36 @@ def compute_charts(totals, energy, mode="empty", families=None):
     fam_rows = families["rows"] if families else []
     tot_q = sum(f["q_bgt"] for f in fam_rows)
     if mode == "demo" or tot_q > 0:
+        if mode == "demo":
+            macro_labels = {
+                "PF_P": "PF Polveri (PF_P)",
+                "PF_A": "PF Acriliche (PF_A)",
+                "PF_V": "PF Viniliche (PF_V)",
+                "PCL": "Conto Lavorazione (PCL)",
+                "MP": "Materie Prime (MP)",
+            }
+            grouped = []
+            idx_map = {}
+            for f in fam_rows:
+                mkey = next((k for k in macro_labels if f["code"] == k or f["code"].startswith(k + "_")), None)
+                lbl = macro_labels[mkey] if mkey else (f["label"] or "(famiglia senza nome)")
+                key = mkey or f["code"]
+                if key in idx_map:
+                    grouped[idx_map[key]][1] += f["q_bgt"]
+                else:
+                    idx_map[key] = len(grouped)
+                    grouped.append([lbl, f["q_bgt"]])
+            chart_items = [(lbl, q) for lbl, q in grouped]
+        else:
+            chart_items = [(f["label"] if f["label"] else "(famiglia senza nome)", f["q_bgt"]) for f in fam_rows]
         bars4 = [
             {
-                "label": f["label"] if f["label"] else "(famiglia senza nome)",
-                "val": f"{format_it(f['q_bgt'], 0)} t ({format_it(f['q_bgt'] / tot_q * 100, 1)}%)" if tot_q else "0 t (0,0%)",
-                "width": round(max(1.5, f["q_bgt"] / tot_q * 100), 1) if tot_q and f["q_bgt"] > 0 else 0.0,
+                "label": lbl,
+                "val": f"{format_it(q, 0)} t ({format_it(q / tot_q * 100, 1)}%)" if tot_q else "0 t (0,0%)",
+                "width": round(max(1.5, q / tot_q * 100), 1) if tot_q and q > 0 else 0.0,
                 "cls": bar_classes[i % len(bar_classes)],
             }
-            for i, f in enumerate(fam_rows)
+            for i, (lbl, q) in enumerate(chart_items)
         ]
         chart4 = {"title": f"Volumi venduti a Budget per famiglia ({format_it(tot_q, 0)} t)", "bars": bars4}
     else:
@@ -715,12 +743,13 @@ def compute_statement(
     if apply_params:
         rows, energy = apply_parameters(rows, params, custom_calcs, families=families_in, mode=mode)
     if energy is None:
-        eff_q = {f["code"]: _eff_fam(f, mode=mode)[0] for f in families_in}
-        if mode == "demo" and {"PF_A", "PCL", "PF_V", "PF_P"}.issubset(eff_q):
-            rep_a = eff_q["PF_A"] + eff_q["PCL"]
-            rep_v = eff_q["PF_V"] + 1.67 * eff_q["PF_P"]
-            smc = rep_a * 80.0 + rep_v * 55.0 + eff_q["PF_P"] * 125.0
-            kwh = rep_a * 65.0 + rep_v * 60.0 + eff_q["PF_P"] * 140.0 + 3_300_000.0
+        if mode == "demo":
+            eff_all = {f["code"]: _eff_fam(f, mode=mode, params=params) for f in families_in}
+            q_g, _, _, _, _ = _demo_group_sums(eff_all)
+            rep_a = q_g["PF_A"] + q_g["PCL"]
+            rep_v = q_g["PF_V"] + 1.67 * q_g["PF_P"]
+            smc = rep_a * 80.0 + rep_v * 55.0 + q_g["PF_P"] * 125.0
+            kwh = rep_a * 65.0 + rep_v * 60.0 + q_g["PF_P"] * 140.0 + 3_300_000.0
             energy = compute_energy(params, smc=smc, kwh=kwh, mode=mode)
         else:
             energy = compute_energy(params, mode=mode)
