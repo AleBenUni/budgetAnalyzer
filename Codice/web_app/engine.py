@@ -47,10 +47,10 @@ DEMO_PARAMS = {
 
 DEMO_ROWS = [
     # A) Ricavi
-    {"id": "a_ricavi_pf", "section": "A", "voce": "Ricavi delle vendite di prodotti finiti", "consuntivo": 61294659.02, "budget": 69107301.05, "note": "PF + trasporto − premio"},
+    {"id": "a_ricavi_pf", "section": "A", "voce": "Ricavi delle vendite di prodotti finiti", "consuntivo": 61294659.02, "budget": 69082301.05, "note": "PF − premio"},
     {"id": "a_ricavi_mp", "section": "A", "voce": "Ricavi vendite materie prime - Riaddebiti MP a Gamma", "consuntivo": 528226.63, "budget": 196584.24, "note": "Foglio2 (MP)"},
     {"id": "a_ricavi_pcl", "section": "A", "voce": "Ricavi conto lavorazione - Gamma e Polikemia", "consuntivo": 1877590.35, "budget": 2489618.96, "note": "Foglio2 (PCL)"},
-    {"id": "a_altri_ricavi", "section": "A", "voce": "Altri ricavi e lavori in economia", "consuntivo": 120000.0, "budget": 0.0, "note": "Non ipotizzati"},
+    {"id": "a_altri_ricavi", "section": "A", "voce": "Altri ricavi e lavori in economia", "consuntivo": 120000.0, "budget": 25000.0, "note": "Spese trasporto (Foglio2)"},
     {"id": "a_var_pf", "section": "A", "voce": "Variazione prodotti finiti", "consuntivo": 500000.0, "budget": 0.0, "note": "Prodotto = venduto"},
     # B) Materie prime
     {"id": "b_acquisto_mp", "section": "B", "voce": "Acquisto materie prime", "consuntivo": -49370805.52, "budget": -52763786.47, "note": "CMP + cambio USD + dazio 6,5%"},
@@ -74,8 +74,8 @@ DEMO_ROWS = [
     {"id": "g_spese_ufficio", "section": "G", "voce": "Spese ufficio varie e oneri diversi di gestione", "consuntivo": -297000.0, "budget": -307500.0, "note": "+2,5% vs 2021"},
     {"id": "g_imposte_tasse", "section": "G", "voce": "Imposte e tasse varie non sul reddito", "consuntivo": -98000.0, "budget": -102500.0, "note": "+2,5% vs 2021"},
     # I) Ammortamenti
-    {"id": "i_immateriali", "section": "I", "voce": "Ammortamenti immobilizzazioni immateriali", "consuntivo": -190000.0, "budget": -275000.0, "note": "2021 + 10% su 750k"},
-    {"id": "i_materiali", "section": "I", "voce": "Ammortamenti immobilizzazioni materiali", "consuntivo": -810000.0, "budget": -750000.0, "note": "Valore 2021"},
+    {"id": "i_immateriali", "section": "I", "voce": "Ammortamenti immobilizzazioni immateriali", "consuntivo": -190000.0, "budget": -200000.0, "note": "Valore 2021"},
+    {"id": "i_materiali", "section": "I", "voce": "Ammortamenti immobilizzazioni materiali", "consuntivo": -810000.0, "budget": -796875.0, "note": "2021 + 6,25% su 750k (1° anno)"},
     {"id": "i_svalutazione", "section": "I", "voce": "Svalutazione crediti", "consuntivo": -25000.0, "budget": 0.0, "note": ""},
     # M) Gestione finanziaria
     {"id": "m_oneri_fin", "section": "M", "voce": "Oneri finanziari", "consuntivo": -140133.04, "budget": -87500.0, "note": "3.000.000 × 5% × 7/12"},
@@ -367,7 +367,7 @@ def apply_families(rows, params, families, mode="empty"):
         energy = compute_energy(updated_params, smc=smc, kwh=kwh, vapore=vapore, mode=mode)
 
         ce_updates = {
-            "a_ricavi_pf": round(rev_g["PF_P"] + rev_g["PF_A"] + rev_g["PF_V"] + extra_rev + 25_000.0 - 227_771.85, 2),
+            "a_ricavi_pf": round(rev_g["PF_P"] + rev_g["PF_A"] + rev_g["PF_V"] + extra_rev - 227_771.85, 2),
             "a_ricavi_mp": round(rev_g["MP"], 2),
             "a_ricavi_pcl": round(rev_g["PCL"], 2),
             "b_acquisto_mp": round(-tot_cost, 2),
@@ -415,7 +415,7 @@ def apply_parameters(rows, params, custom_calcs=None, families=None, mode="demo"
         emulsioni_eff = _eff_vol(params, "emulsioni_prodotte_t", mode=mode)
         venduti_eff = _eff_vol(params, "prodotti_venduti_t", mode=mode)
         updates = {
-            "a_ricavi_pf": round(rev_g["PF_P"] + rev_g["PF_A"] + rev_g["PF_V"] + extra_rev + 25_000.0 - 227_771.85, 2),
+            "a_ricavi_pf": round(rev_g["PF_P"] + rev_g["PF_A"] + rev_g["PF_V"] + extra_rev - 227_771.85, 2),
             "a_ricavi_mp": round(rev_g["MP"], 2),
             "a_ricavi_pcl": round(rev_g["PCL"], 2),
             "b_acquisto_mp": round(-sum(v[3] for v in eff.values()), 2),
