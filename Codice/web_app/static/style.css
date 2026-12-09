@@ -1133,6 +1133,13 @@
 }
 
 @media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #ffffff !important;
+  }
+
   .page-shell.pres-shell,
   .page-shell.pres-shell:has(#theme-dark:checked),
   .page-shell.pres-shell:has(#theme-auto:checked) {
@@ -1177,13 +1184,18 @@
   .pres-stage {
     display: block !important;
     padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
   }
 
   .pres-slide {
     display: flex !important;
-    height: 186mm;
-    padding: 2mm 0;
+    height: 178mm;
+    max-height: 178mm;
+    gap: 0.45rem !important;
+    padding: 1mm 0;
     box-sizing: border-box;
+    overflow: hidden;
     page-break-after: always;
     break-after: page;
     break-inside: avoid;
@@ -1194,7 +1206,69 @@
     break-after: auto;
   }
 
-  .pres-svg {
-    max-height: 300px;
+  /* Forza griglia desktop 12 colonne con CSS Grid anche in stampa */
+  .pres-slide .row {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
   }
+
+  .pres-slide .row > * {
+    width: auto !important;
+    max-width: none !important;
+    flex: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .pres-slide .col-6.lg\:col-3,
+  .pres-slide .col-6.md\:col-3,
+  .pres-slide .col-12.lg\:col-3 {
+    grid-column: span 3 !important;
+  }
+
+  .pres-slide .col-12.lg\:col-9 {
+    grid-column: span 9 !important;
+  }
+
+  .pres-slide .col-12.md\:col-6 {
+    grid-column: span 6 !important;
+  }
+
+  .pres-slide .col-12.md\:col-4,
+  .pres-slide .col-6.md\:col-4,
+  .pres-slide .col-4 {
+    grid-column: span 4 !important;
+  }
+
+  .pres-slide .col-5 {
+    grid-column: span 5 !important;
+  }
+
+  .pres-slide .col-7 {
+    grid-column: span 7 !important;
+  }
+
+  .pres-title { font-size: 1.25rem; }
+  .pres-subtitle { font-size: 0.8rem; }
+  .pres-kpi-card { padding: 0.55rem 0.75rem; }
+  .pres-kpi-value { font-size: 1.35rem; margin-bottom: 0.2rem; }
+  .pres-kpi-meta { font-size: 0.74rem; }
+  .pres-mini-stat { padding: 0.45rem 0.75rem; }
+  .pres-mini-val { font-size: 0.98rem; }
+  .pres-card { padding: 0.65rem 0.85rem; }
+  .pres-card-title { font-size: 0.88rem; margin-bottom: 0.35rem; }
+  .pres-margin-item { padding: 0.35rem 0.55rem; }
+  .pres-margin-big { font-size: 1.05rem; }
+  .pres-svg { max-height: 255px; }
+  .pres-donut-svg { max-width: 150px; }
+  .pres-reconcile { margin-top: 0.3rem; padding-top: 0.3rem; font-size: 0.72rem; }
+  .pres-en-compare { padding: 0.4rem 0.6rem; }
+  .pres-en-row { font-size: 0.74rem; }
+  .pres-action-metric { font-size: 0.78rem; padding: 0.3rem 0.5rem; }
+  .pres-action-body { font-size: 0.84rem; line-height: 1.38; }
+  .pres-insight { padding: 0.45rem 0.75rem; font-size: 0.82rem; }
 }
