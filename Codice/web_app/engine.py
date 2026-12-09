@@ -87,18 +87,17 @@ DEMO_ROWS = [
 ]
 
 DEMO_FAMILIES = [
-    {"code": "PF_P_EUR", "label": "PF Polveri (EUR)", "currency": "EUR", "has_duty": False, "q_bgt": 11185.677, "q_cons": 8595.271, "r_bgt": 33908225.62, "r_cons": 17588798.76, "c_bgt": 23520413.76, "c_cons": 12630937.80},
-    {"code": "PF_P_USD", "label": "PF Polveri (USD)", "currency": "USD_REV", "has_duty": False, "q_bgt": 3439.006, "q_cons": 10047.475, "r_bgt": 11093578.94, "r_cons": 21856217.75, "c_bgt": 7873265.18, "c_cons": 15114819.16},
-    {"code": "PF_A_EUR", "label": "PF Acriliche (EUR)", "currency": "EUR", "has_duty": False, "q_bgt": 8134.84499, "q_cons": 7942.143, "r_bgt": 13420823.33, "r_cons": 11624714.34, "c_bgt": 10019254.46, "c_cons": 9039792.71},
-    {"code": "PF_A_USD", "label": "PF Acriliche (USD)", "currency": "USD_REV", "has_duty": False, "q_bgt": 1520.364, "q_cons": 1785.115, "r_bgt": 2528407.44, "r_cons": 2129691.81, "c_bgt": 1978613.89, "c_cons": 2102191.11},
-    {"code": "PF_V_EUR", "label": "PF Viniliche (EUR)", "currency": "EUR", "has_duty": False, "q_bgt": 5264.509, "q_cons": 5751.016, "r_bgt": 8132587.58, "r_cons": 7115299.96, "c_bgt": 6204011.03, "c_cons": 5017310.57},
-    {"code": "PF_V_USD", "label": "PF Viniliche (USD)", "currency": "USD_REV", "has_duty": False, "q_bgt": 1205.493, "q_cons": 941.968, "r_bgt": 1467401.24, "r_cons": 912978.89, "c_bgt": 1123626.11, "c_cons": 690768.56},
-    {"code": "PCL", "label": "Conto Lavorazione (PCL)", "currency": "EUR", "has_duty": False, "q_bgt": 3319.903, "q_cons": 3223.711, "r_bgt": 2489618.962, "r_cons": 1877590.352, "c_bgt": 1908077.849, "c_cons": 1905226.978},
-    {"code": "MP_EUR", "label": "Materie Prime (EUR)", "currency": "EUR", "has_duty": False, "q_bgt": 57.97752, "q_cons": 70.50704, "r_bgt": 127970.4919, "r_cons": 97484.11, "c_bgt": 89579.343, "c_cons": 68238.87},
-    {"code": "MP_USD", "label": "Materie Prime (USD + Dazio)", "currency": "USD_COST", "has_duty": True, "q_bgt": 54.975, "q_cons": 170.06751, "r_bgt": 68613.75, "r_cons": 430742.5155, "c_bgt": 48029.625, "c_cons": 301519.7678},
+    {"code": "PF_P_EUR", "label": "PF Polveri (EUR)", "p_cur": "EUR", "c_cur": "EUR", "has_duty": False, "q_bgt": 11185.677, "q_cons": 8595.271, "r_bgt": 33908225.62, "r_cons": 17588798.76, "c_bgt": 23520413.76, "c_cons": 12630937.80},
+    {"code": "PF_P_USD", "label": "PF Polveri (USD)", "p_cur": "USD", "c_cur": "EUR", "has_duty": False, "q_bgt": 3439.006, "q_cons": 10047.475, "r_bgt": 11093578.94, "r_cons": 21856217.75, "c_bgt": 7873265.18, "c_cons": 15114819.16},
+    {"code": "PF_A_EUR", "label": "PF Acriliche (EUR)", "p_cur": "EUR", "c_cur": "EUR", "has_duty": False, "q_bgt": 8134.84499, "q_cons": 7942.143, "r_bgt": 13420823.33, "r_cons": 11624714.34, "c_bgt": 10019254.46, "c_cons": 9039792.71},
+    {"code": "PF_A_USD", "label": "PF Acriliche (USD)", "p_cur": "USD", "c_cur": "EUR", "has_duty": False, "q_bgt": 1520.364, "q_cons": 1785.115, "r_bgt": 2528407.44, "r_cons": 2129691.81, "c_bgt": 1978613.89, "c_cons": 2102191.11},
+    {"code": "PF_V_EUR", "label": "PF Viniliche (EUR)", "p_cur": "EUR", "c_cur": "EUR", "has_duty": False, "q_bgt": 5264.509, "q_cons": 5751.016, "r_bgt": 8132587.58, "r_cons": 7115299.96, "c_bgt": 6204011.03, "c_cons": 5017310.57},
+    {"code": "PF_V_USD", "label": "PF Viniliche (USD)", "p_cur": "USD", "c_cur": "EUR", "has_duty": False, "q_bgt": 1205.493, "q_cons": 941.968, "r_bgt": 1467401.24, "r_cons": 912978.89, "c_bgt": 1123626.11, "c_cons": 690768.56},
+    {"code": "PCL", "label": "Conto Lavorazione (PCL)", "p_cur": "EUR", "c_cur": "EUR", "has_duty": False, "q_bgt": 3319.903, "q_cons": 3223.711, "r_bgt": 2489618.962, "r_cons": 1877590.352, "c_bgt": 1908077.849, "c_cons": 1905226.978},
+    {"code": "MP_EUR", "label": "Materie Prime (EUR)", "p_cur": "EUR", "c_cur": "EUR", "has_duty": False, "q_bgt": 57.97752, "q_cons": 70.50704, "r_bgt": 127970.4919, "r_cons": 97484.11, "c_bgt": 89579.343, "c_cons": 68238.87},
+    {"code": "MP_USD", "label": "Materie Prime (USD + Dazio)", "p_cur": "EUR", "c_cur": "USD", "has_duty": True, "q_bgt": 54.975, "q_cons": 170.06751, "r_bgt": 68613.75, "r_cons": 430742.5155, "c_bgt": 48029.625, "c_cons": 301519.7678},
 ]
 DEMO_RAW_FAM = {f["code"]: f for f in DEMO_FAMILIES}
-VALID_CURRENCIES = {"EUR", "USD", "USD_REV", "USD_COST"}
 DEMO_EXACT_VOLS = {
     "prodotti_venduti_t": 34_182.74951,
     "emulsioni_prodotte_t": 43_868.3346,
@@ -107,12 +106,11 @@ DEMO_EXACT_VOLS = {
 
 
 def _fx_factors(f, params):
-    """Restituisce (fx_ricavi, fx_costi, molt_dazio) dalla valuta e spunta dazio della famiglia."""
+    """Restituisce (fx_ricavi, fx_costi, molt_dazio) dalle valute P/C e dalla spunta dazio."""
     p = params or {}
     rate = max(0.0, p.get("cambio_usd_eur", 1.0))
-    cur = f.get("currency", "EUR")
-    fx_rev = rate if cur in ("USD", "USD_REV") else 1.0
-    fx_cost = rate if cur in ("USD", "USD_COST") else 1.0
+    fx_rev = rate if f.get("p_cur") == "USD" else 1.0
+    fx_cost = rate if f.get("c_cur") == "USD" else 1.0
     duty = 1.0 + (max(0.0, p.get("dazio_mp_pct", 0.0)) / 100.0) if f.get("has_duty") else 1.0
     return fx_rev, fx_cost, duty
 
@@ -218,7 +216,8 @@ def get_demo_families():
         {
             "code": f["code"],
             "label": f["label"],
-            "currency": f["currency"],
+            "p_cur": f["p_cur"],
+            "c_cur": f["c_cur"],
             "has_duty": f["has_duty"],
             "q_cons": round(f["q_cons"], 2),
             "p_cons": round(f["r_cons"] / f["q_cons"], 2),
@@ -244,7 +243,8 @@ def get_empty_state():
         {
             "code": "fam_1",
             "label": "",
-            "currency": "EUR",
+            "p_cur": "EUR",
+            "c_cur": "EUR",
             "has_duty": False,
             "q_cons": 0.0,
             "p_cons": 0.0,
@@ -279,11 +279,13 @@ def normalize_families(raw_families, mode="empty"):
             continue
         code = str(src.get("code") or f"fam_{i + 1}").strip()
         base = demo_by_code.get(code, {"c_cons": 0.0})
-        cur = str(src.get("currency", "EUR")).strip().upper()
+        p_cur = str(src.get("p_cur", "EUR")).strip().upper()
+        c_cur = str(src.get("c_cur", "EUR")).strip().upper()
         out.append({
             "code": code,
             "label": str(src.get("label", "")).strip(),
-            "currency": cur if cur in VALID_CURRENCIES else "EUR",
+            "p_cur": "USD" if p_cur == "USD" else "EUR",
+            "c_cur": "USD" if c_cur == "USD" else "EUR",
             "has_duty": bool(src.get("has_duty", False)),
             "q_cons": max(0.0, parse_number(src.get("q_cons"), 0.0)),
             "p_cons": max(0.0, parse_number(src.get("p_cons"), 0.0)),
@@ -430,7 +432,7 @@ def apply_parameters(rows, params, custom_calcs=None, families=None, mode="demo"
                 by_id[row_id]["budget"] = val
     else:
         energy = compute_energy(params, mode=mode)
-        if any((f.get("currency") != "EUR" or f.get("has_duty")) and f["q_bgt"] > 0 for f in (families or [])):
+        if any(f["q_bgt"] > 0 for f in (families or [])):
             tot_rev = round(sum(v[2] for v in eff.values()), 2)
             tot_cost = round(-sum(v[3] for v in eff.values()), 2)
             first_a = next((r for r in updated if r["section"] == "A"), None)
@@ -440,13 +442,25 @@ def apply_parameters(rows, params, custom_calcs=None, families=None, mode="demo"
             if first_b is not None:
                 first_b["budget"] = tot_cost
 
-    # Blocchi personalizzati (+ Nuovo calcolo): Quantita x Costo oppure Base +/- %
+    # Blocchi personalizzati (+ Nuovo calcolo): Quantita x Costo, Base +/- %, % su sezione/voce CE
     for calc in custom_calcs or []:
         target = str(calc.get("target_row_id", "")).strip()
         if target not in by_id:
             continue
-        if calc.get("mode") == "pct":
+        c_mode = calc.get("mode")
+        if c_mode == "pct":
             val = parse_number(calc.get("base")) * (1 + parse_number(calc.get("pct")) / 100)
+        elif c_mode == "ref_pct":
+            sign = -1.0 if str(calc.get("sign", "-1")).strip() in {"-1", "-", "costo"} else 1.0
+            ref = str(calc.get("ref", "")).strip()
+            if ref.startswith("sec:"):
+                sec_code = ref[4:].upper()
+                base_val = sum(r["budget"] for r in updated if r["section"] == sec_code and r["id"] != target)
+            elif ref in by_id:
+                base_val = by_id[ref]["budget"]
+            else:
+                base_val = 0.0
+            val = sign * abs(base_val) * (abs(parse_number(calc.get("pct"))) / 100)
         else:
             sign = -1.0 if str(calc.get("sign", "-1")).strip() in {"-1", "-", "costo"} else 1.0
             val = sign * abs(parse_number(calc.get("qty"))) * abs(parse_number(calc.get("unit_cost")))
@@ -504,7 +518,8 @@ def compute_families(families, mode="empty", params=None):
         out.append({
             "code": f["code"],
             "label": f["label"],
-            "currency": f.get("currency", "EUR"),
+            "p_cur": f.get("p_cur", "EUR"),
+            "c_cur": f.get("c_cur", "EUR"),
             "has_duty": bool(f.get("has_duty", False)),
             "q_cons": round(f["q_cons"], 2),
             "p_cons": round(f["p_cons"], 2),
@@ -629,32 +644,43 @@ def compute_charts(totals, energy, mode="empty", families=None):
             "delta": delta,
         })
 
-    # 3. Ripartizione Costo Energia a Budget (donut SVG r=56, circ=351.86)
+    # 3. Grafico ciambella: Costo Energia (/demo) oppure Composizione Costi a Budget (/)
     circ = 351.86
-    m, e, co2 = max(0.0, energy["metano"]), max(0.0, energy["ee"]), max(0.0, energy["co2"])
-    en_tot = m + e + co2
-    if en_tot > 0:
-        d_m = round(circ * m / en_tot, 1) if m > 0 else 0.0
-        if co2 > 0:
-            d_e = round(circ * e / en_tot, 1) if e > 0 else 0.0
+    if mode == "demo":
+        v1, v2, v3 = max(0.0, energy["metano"]), max(0.0, energy["ee"]), max(0.0, energy["co2"])
+        labels3 = ("Metano", "Energia elettrica", "Quote CO₂")
+        title3_prefix = "Ripartizione Costo Energia a Budget"
+    else:
+        v1 = abs(min(0.0, totals["B"]["budget"]))
+        v2 = abs(min(0.0, totals["C"]["budget"])) + abs(min(0.0, totals["D"]["budget"]))
+        v3 = abs(min(0.0, totals["F"]["budget"])) + abs(min(0.0, totals["G"]["budget"])) + abs(min(0.0, totals["I"]["budget"]))
+        labels3 = ("Materie Prime (B)", "Variabili e Vendita (C+D)", "Fissi e Amm. (F+G+I)")
+        title3_prefix = "Composizione Costi a Budget"
+
+    tot3 = v1 + v2 + v3
+    if tot3 > 0:
+        d_m = round(circ * v1 / tot3, 1) if v1 > 0 else 0.0
+        if v3 > 0:
+            d_e = round(circ * v2 / tot3, 1) if v2 > 0 else 0.0
             d_c = round(max(0.0, circ - d_m - d_e), 1)
         else:
-            d_e = round(max(0.0, circ - d_m), 1) if e > 0 else 0.0
+            d_e = round(max(0.0, circ - d_m), 1) if v2 > 0 else 0.0
             d_c = 0.0
-        pcts = (round(m / en_tot * 100, 1), round(e / en_tot * 100, 1), round(co2 / en_tot * 100, 1))
+        pcts = (round(v1 / tot3 * 100, 1), round(v2 / tot3 * 100, 1), round(v3 / tot3 * 100, 1))
     else:
         d_m = d_e = d_c = 0.0
         pcts = (0.0, 0.0, 0.0)
 
     energy_chart = {
-        "total_label": _short_eur(en_tot, euro=True),
+        "title": f"{title3_prefix} ({_short_eur(tot3, euro=True)})",
+        "total_label": _short_eur(tot3, euro=True),
         "circ": circ,
         "d_m": d_m, "d_e": d_e, "d_c": d_c,
         "off_e": round(-d_m, 1), "off_c": round(-(d_m + d_e), 1),
         "rows": [
-            {"label": "Metano", "val": _short_eur(m, euro=True), "pct": pcts[0]},
-            {"label": "Energia elettrica", "val": _short_eur(e, euro=True), "pct": pcts[1]},
-            {"label": "Quote CO₂", "val": _short_eur(co2, euro=True), "pct": pcts[2]},
+            {"label": labels3[0], "val": _short_eur(v1, euro=True), "pct": pcts[0]},
+            {"label": labels3[1], "val": _short_eur(v2, euro=True), "pct": pcts[1]},
+            {"label": labels3[2], "val": _short_eur(v3, euro=True), "pct": pcts[2]},
         ],
     }
 

@@ -54,6 +54,7 @@ def _read_form_state():
     c_signs = form.getlist("calc_sign")
     c_as = form.getlist("calc_a")
     c_bs = form.getlist("calc_b")
+    c_refs = form.getlist("calc_ref")
     c_targets = form.getlist("calc_target")
 
     custom_calcs = []
@@ -67,6 +68,7 @@ def _read_form_state():
             "sign": c_signs[i] if i < len(c_signs) else "-1",
             "a": a_val,
             "b": b_val,
+            "ref": c_refs[i] if i < len(c_refs) else "sec:A",
             "qty": a_val,
             "unit_cost": b_val,
             "base": a_val,
@@ -76,7 +78,8 @@ def _read_form_state():
 
     f_codes = form.getlist("fam_code")
     f_labels = form.getlist("fam_label")
-    f_curs = form.getlist("fam_currency")
+    f_pcurs = form.getlist("fam_p_cur")
+    f_ccurs = form.getlist("fam_c_cur")
     f_duties = set(form.getlist("fam_duty"))
     f_qcs = form.getlist("fam_q_cons")
     f_pcs = form.getlist("fam_p_cons")
@@ -87,7 +90,8 @@ def _read_form_state():
         {
             "code": f_codes[i],
             "label": f_labels[i] if i < len(f_labels) else "",
-            "currency": f_curs[i] if i < len(f_curs) else "EUR",
+            "p_cur": f_pcurs[i] if i < len(f_pcurs) else "EUR",
+            "c_cur": f_ccurs[i] if i < len(f_ccurs) else "EUR",
             "has_duty": f_codes[i] in f_duties,
             "q_cons": f_qcs[i] if i < len(f_qcs) else "0",
             "p_cons": f_pcs[i] if i < len(f_pcs) else "0",
@@ -173,7 +177,8 @@ def add_famiglia():
     families.append({
         "code": f"fam_{uuid4().hex[:6]}",
         "label": "",
-        "currency": "EUR",
+        "p_cur": "EUR",
+        "c_cur": "EUR",
         "has_duty": False,
         "q_cons": "0",
         "p_cons": "0",
@@ -231,6 +236,7 @@ def add_calc():
         "sign": "-1",
         "a": "",
         "b": "",
+        "ref": "sec:A",
         "qty": "",
         "unit_cost": "",
         "base": "",
