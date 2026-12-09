@@ -28,7 +28,10 @@
           {% endif %}
         </div>
 
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-calcola btn-sm" onclick="openPresentation()">
+            Apri Presentazione ▶
+          </button>
           <div class="theme-switch" role="group" aria-label="Selettore tema">
             <input type="radio" name="tema" id="theme-auto" class="theme-radio" checked />
             <label for="theme-auto" class="theme-label">Auto</label>
@@ -48,6 +51,15 @@
       document.querySelectorAll(".theme-radio").forEach(r =>
         r.addEventListener("change", () => localStorage.setItem("tema", r.id))
       );
+
+      function openPresentation() {
+        const form = document.getElementById("ce-form");
+        if (!form) return;
+        form.onsubmit = null;
+        form.action = "/presentazione";
+        form.method = "post";
+        form.submit();
+      }
 
       let scrollState = null;
       document.addEventListener("htmx:beforeSwap", () => {
