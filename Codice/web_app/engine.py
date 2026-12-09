@@ -857,8 +857,8 @@ def compute_presentation(data):
     mode = data["mode"]
     fams = data["families"]
 
-    def _signed_short(val):
-        return ("+" if val > 0 else "") + _short_eur(val)
+    def _signed_short(val, euro=False):
+        return ("+" if val > 0 else "") + _short_eur(val, euro=euro)
 
     def _margin_pct(num, den):
         return None if abs(den) < 0.005 else round(num / den * 100, 1)
@@ -940,14 +940,14 @@ def compute_presentation(data):
         s1_insight = "Inserisci i valori nel Modello Dati per visualizzare la sintesi dei margini e gli scostamenti principali."
     elif dh < 0:
         s1_insight = (
-            f"EBITDA a {_short_eur(totals['H']['consuntivo'], True)} ({_signed_short(dh)} vs Budget) e Risultato Netto a "
+            f"EBITDA a {_short_eur(totals['H']['consuntivo'], True)} ({_signed_short(dh, True)} vs Budget) e Risultato Netto a "
             f"{_short_eur(totals['NETTO']['consuntivo'], True)}: "
-            f"{'i risparmi sulle Materie Prime (' + _signed_short(db) + ') attenuano solo in parte il calo dei ricavi (' + _signed_short(da) + ').' if (da < 0 and db > 0) else 'gli scostamenti sui costi e sui ricavi riducono la marginalità operativa rispetto al target.'}"
+            f"{'i risparmi sulle Materie Prime (' + _signed_short(db, True) + ') attenuano solo in parte il calo dei ricavi (' + _signed_short(da, True) + ').' if (da < 0 and db > 0) else 'gli scostamenti sui costi e sui ricavi riducono la marginalità operativa rispetto al target.'}"
         )
     else:
         s1_insight = (
             f"Risultato operativo sopra il Budget: EBITDA a {_short_eur(totals['H']['consuntivo'], True)} "
-            f"({_signed_short(dh)}) e Risultato Netto a {_short_eur(totals['NETTO']['consuntivo'], True)}."
+            f"({_signed_short(dh, True)}) e Risultato Netto a {_short_eur(totals['NETTO']['consuntivo'], True)}."
         )
 
     # --- SLIDE 2: Ponte EBITDA (Waterfall) ---
@@ -1015,9 +1015,9 @@ def compute_presentation(data):
         s2_insight = "Nessuno scostamento registrato sull'EBITDA: compila Consuntivo e Budget per attivare il ponte."
     else:
         s2_insight = (
-            f"L'EBITDA passa da {_short_eur(eb_bgt, True)} (Budget) a {_short_eur(eb_cons, True)} (Consuntivo, {_signed_short(dh)}). "
-            f"Impatto negativo principale: {worst_neg[0]} ({_signed_short(worst_neg[1])}); "
-            f"principale compensazione: {best_pos[0]} ({_signed_short(best_pos[1])})."
+            f"L'EBITDA passa da {_short_eur(eb_bgt, True)} (Budget) a {_short_eur(eb_cons, True)} (Consuntivo, {_signed_short(dh, True)}). "
+            f"Impatto negativo principale: {worst_neg[0]} ({_signed_short(worst_neg[1], True)}); "
+            f"principale compensazione: {best_pos[0]} ({_signed_short(best_pos[1], True)})."
         )
 
     # --- SLIDE 3: Famiglie (Δ Volume vs Δ Prezzo) ---
@@ -1112,8 +1112,8 @@ def compute_presentation(data):
     else:
         top_vol = max(fam_items, key=lambda x: abs(x["dvol"]))
         s3_insight = (
-            f"Effetto Volume complessivo {_signed_short(tot_dvol)} (trainato da {top_vol['label']}: {_signed_short(top_vol['dvol'])}) "
-            f"contro un Effetto Prezzo di {_signed_short(tot_dprice)}, per uno scostamento ricavi netto di {_signed_short(tot_dr)}."
+            f"Effetto Volume complessivo {_signed_short(tot_dvol, True)} (trainato da {top_vol['label']}: {_signed_short(top_vol['dvol'], True)}) "
+            f"contro un Effetto Prezzo di {_signed_short(tot_dprice, True)}, per uno scostamento ricavi netto di {_signed_short(tot_dr, True)}."
         )
 
     # --- SLIDE 4: Energia & Struttura Costi ---
