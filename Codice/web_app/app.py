@@ -139,7 +139,7 @@ def index():
 
 @app.route("/demo")
 def demo():
-    """Apre direttamente la Presentazione a 4 Slide di FAR Polymers s.r.l. 2022."""
+    """Apre direttamente la Presentazione a 5 Slide di FAR Polymers s.r.l. 2022."""
     state = get_demo_state()
     ctx = _build_context(state["rows"], state["params"], [], mode="demo", families=state["families"])
     ctx["pres"] = compute_presentation(ctx["data"])
@@ -168,7 +168,7 @@ def dati():
 
 @app.route("/presentazione", methods=["GET", "POST"])
 def presentazione():
-    """Apre la Presentazione a 4 Slide con i dati correnti inviati dall'editor."""
+    """Apre la Presentazione a 5 Slide con i dati correnti inviati dall'editor."""
     if request.method == "GET":
         return redirect(url_for("demo"))
     mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
