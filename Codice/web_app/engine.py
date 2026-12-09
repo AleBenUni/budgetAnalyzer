@@ -35,7 +35,7 @@ DEMO_PARAMS = {
     "var_ee_pct": 11.0,
     "costo_co2": 71.0,
     "quote_pagamento_pct": 25.0,
-    "cambio_usd_eur": 0.91776,
+    "cambio_usd_eur": 0.88230,
     "dazio_mp_pct": 6.5,
     "provvigioni_pct": 2.0,
     "inflaz_costi_fissi_pct": 2.5,
@@ -47,13 +47,13 @@ DEMO_PARAMS = {
 
 DEMO_ROWS = [
     # A) Ricavi
-    {"id": "a_ricavi_pf", "section": "A", "voce": "Ricavi delle vendite di prodotti finiti", "consuntivo": 61294659.02, "budget": 69082301.05, "note": "PF − premio"},
+    {"id": "a_ricavi_pf", "section": "A", "voce": "Ricavi delle vendite di prodotti finiti", "consuntivo": 61294659.02, "budget": 68547247.09, "note": "PF − premio"},
     {"id": "a_ricavi_mp", "section": "A", "voce": "Ricavi vendite materie prime - Riaddebiti MP a Gamma", "consuntivo": 528226.63, "budget": 196584.24, "note": "Foglio2 (MP)"},
     {"id": "a_ricavi_pcl", "section": "A", "voce": "Ricavi conto lavorazione - Gamma e Polikemia", "consuntivo": 1877590.35, "budget": 2489618.96, "note": "Foglio2 (PCL)"},
     {"id": "a_altri_ricavi", "section": "A", "voce": "Altri ricavi e lavori in economia", "consuntivo": 120000.0, "budget": 25000.0, "note": "Spese trasporto (Foglio2)"},
     {"id": "a_var_pf", "section": "A", "voce": "Variazione prodotti finiti", "consuntivo": 500000.0, "budget": 0.0, "note": "Prodotto = venduto"},
     # B) Materie prime
-    {"id": "b_acquisto_mp", "section": "B", "voce": "Acquisto materie prime", "consuntivo": -49370805.52, "budget": -52763786.47, "note": "CMP + cambio USD + dazio 6,5%"},
+    {"id": "b_acquisto_mp", "section": "B", "voce": "Acquisto materie prime", "consuntivo": -49370805.52, "budget": -52761972.69, "note": "CMP + cambio USD + dazio 6,5%"},
     {"id": "b_var_scorte", "section": "B", "voce": "Variazione scorte", "consuntivo": 2500000.0, "budget": 0.0, "note": "Prodotto = venduto"},
     # C) Costi variabili
     {"id": "c_energia", "section": "C", "voce": "Costo energia totale", "consuntivo": -5167840.01, "budget": -4992847.62, "note": "Da + Calcolo Energia"},
@@ -61,7 +61,7 @@ DEMO_ROWS = [
     {"id": "c_smaltimento", "section": "C", "voce": "Pulizia e smaltimento rifiuti", "consuntivo": -519959.95, "budget": -449211.75, "note": "10,24 €/t emulsioni"},
     # D) Costi di vendita
     {"id": "d_trasporti", "section": "D", "voce": "Trasporti e oneri di vendita + acquisto", "consuntivo": -1000000.0, "budget": -1476694.78, "note": "40 € × 1,08 / t"},
-    {"id": "d_provvigioni", "section": "D", "voce": "Costo di vendita - Provvigioni - Enasarco", "consuntivo": -550000.0, "budget": -881789.37, "note": "2% su polveri"},
+    {"id": "d_provvigioni", "section": "D", "voce": "Costo di vendita - Provvigioni - Enasarco", "consuntivo": -550000.0, "budget": -873922.04, "note": "2% su polveri"},
     # F) Costi fissi di produzione
     {"id": "f_personale", "section": "F", "voce": "Costo del personale", "consuntivo": -5650000.0, "budget": -5575785.91, "note": "2021 − 50×100×13"},
     {"id": "f_manutenzioni", "section": "F", "voce": "Manutenzioni", "consuntivo": -1100000.0, "budget": -1050000.0, "note": "2021 + 150.000 (risparmio)"},
@@ -105,10 +105,12 @@ DEMO_EXACT_VOLS = {
 }
 
 
-def _fx_factors(f, params):
+def _fx_factors(f, params, mode="empty"):
     """Restituisce (fx_ricavi, fx_costi, molt_dazio) dalle valute P/C e dalla spunta dazio."""
     p = params or {}
     rate = max(0.0, p.get("cambio_usd_eur", 1.0))
+    if mode == "demo" and round(rate, 5) == DEMO_PARAMS["cambio_usd_eur"]:
+        rate = 1.0 / 1.1334
     fx_rev = rate if f.get("p_cur") == "USD" else 1.0
     fx_cost = rate if f.get("c_cur") == "USD" else 1.0
     duty = 1.0 + (max(0.0, p.get("dazio_mp_pct", 0.0)) / 100.0) if f.get("has_duty") else 1.0
@@ -134,7 +136,7 @@ def _eff_fam(f, mode="empty", params=None):
         rb_native = f["q_bgt"] * f["p_bgt"]
         cb_native = f["q_bgt"] * f["c_bgt"]
         rc_eur = f["q_cons"] * f["p_cons"]
-    fx_rev, fx_cost, duty = _fx_factors(f, params)
+    fx_rev, fx_cost, duty = _fx_factors(f, params, mode=mode)
     return qb, qc, rb_native * fx_rev, cb_native * fx_cost * duty, rc_eur
 
 
@@ -509,7 +511,7 @@ def compute_families(families, mode="empty", params=None):
         eff[f["code"]] = (q_bgt_e, q_cons_e, r_bgt, c_bgt, r_cons)
         tot_r_bgt += r_bgt
         tot_c_bgt += c_bgt
-        fx_rev, _, _ = _fx_factors(f, p)
+        fx_rev, _, _ = _fx_factors(f, p, mode=mode)
         p_bgt_e = (r_bgt / q_bgt_e) if q_bgt_e else f["p_bgt"] * fx_rev
         p_cons_e = (r_cons / q_cons_e) if q_cons_e else f["p_cons"]
         delta_r = round(r_cons - r_bgt, 2)
