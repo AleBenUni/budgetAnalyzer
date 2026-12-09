@@ -1087,17 +1087,19 @@
 
 .pres-drill-bar {
   margin-top: 0.4rem;
-  padding: 0.42rem 0.7rem;
+  padding: 0.4rem 0.75rem;
   background-color: var(--surface-2);
   border: 1px solid var(--border-soft);
   border-radius: 4px;
   font-size: 0.8rem;
-  min-height: 2.1rem;
+  height: 3.85rem;
+  flex-shrink: 0;
+  overflow-y: auto;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.45rem 0.9rem;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.2rem;
 }
 
 .pres-drill-hint {
