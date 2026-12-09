@@ -941,6 +941,33 @@ def compute_presentation(data):
             "cons": cv, "bgt": bv,
         })
 
+    a_c_safe = totals["A"]["consuntivo"]
+    a_b_safe = totals["A"]["budget"]
+    pct_ticks = [
+        {"y": round(y_top1 + i * (h1 / 4), 1), "label": str(100 - i * 25)}
+        for i in range(5)
+    ]
+    pct_bars = []
+    for idx, (lbl, cv, bv) in enumerate(cmp_items):
+        cx = 128.0 + idx * 140.0
+        pc = round(cv / a_c_safe * 100, 1) if abs(a_c_safe) > 0.005 else 0.0
+        pb = round(bv / a_b_safe * 100, 1) if abs(a_b_safe) > 0.005 else 0.0
+        hc = round(min(100.0, max(0.0, pc)) / 100.0 * h1, 1)
+        hb = round(min(100.0, max(0.0, pb)) / 100.0 * h1, 1)
+        yc = y_base1 if pc < 0 else round(y_base1 - hc, 1)
+        yb = y_base1 if pb < 0 else round(y_base1 - hb, 1)
+        pct_bars.append({
+            "label": lbl, "cx": cx,
+            "x_cons": cx - 45.0, "y_cons": yc, "h_cons": 6.0 if pc < 0 else hc,
+            "cls_cons": "pres-bar-neg" if pc < 0 else "pres-bar-cons",
+            "txt_cons_y": round(y_base1 + 17.0, 1) if pc < 0 else max(16.0, round(yc - 7.0, 1)),
+            "lbl_cons": f"{format_it(pc, 1)}%",
+            "x_bgt": cx + 3.0, "y_bgt": yb, "h_bgt": 6.0 if pb < 0 else hb,
+            "cls_bgt": "pres-bar-neg" if pb < 0 else "pres-bar-bgt",
+            "txt_bgt_y": round(y_base1 + 17.0, 1) if pb < 0 else max(16.0, round(yb - 7.0, 1)),
+            "lbl_bgt": f"{format_it(pb, 1)}%",
+            "cons": pc, "bgt": pb,
+        })
     # Insight Slide 1
     rows_by_id = {r["id"]: r for r in data["rows"]}
     scorte_delta = (
@@ -996,6 +1023,42 @@ def compute_presentation(data):
     def _wf_y(val):
         return round(wy_top + (wf_max - val) / (wf_max - wf_min) * wh, 1)
 
+    def _wf_drill(lbl, val, kind):
+        sec_map = {
+            "Δ Ricavi (A)": ("A",),
+            "Δ Mat. Prime (B)": ("B",),
+            "Δ Variabili (C)": ("C",),
+            "Δ Vendita (D)": ("D",),
+            "Δ Fissi (F+G)": ("F", "G"),
+        }
+        if kind in ("anchor_bgt", "anchor_cons"):
+            col = "budget" if kind == "anchor_bgt" else "consuntivo"
+            items = [
+                {"label": "A) Ricavi", "val": _short_eur(totals["A"][col], True), "css": "neutral"},
+                {"label": "E) MOL", "val": _short_eur(totals["E"][col], True), "css": "neutral"},
+                {"label": "F+G) Costi Fissi", "val": _short_eur(-(abs(totals["F"][col] + totals["G"][col])), True), "css": "neutral"},
+                {"label": "H) EBITDA", "val": _short_eur(totals["H"][col], True), "css": "pos" if totals["H"][col] >= 0 else "neg"},
+            ]
+            return {"title": f"{lbl}: {_short_eur(val, True)}", "sub": f"Netto: {_short_eur(totals['NETTO'][col], True)}", "items": items}
+        secs = sec_map.get(lbl, ())
+        sec_rows = [r for r in data["rows"] if r["section"] in secs and (abs(r["consuntivo"]) > 0.005 or abs(r["budget"]) > 0.005)]
+        sec_rows.sort(key=lambda r: abs(r["consuntivo"] - r["budget"]), reverse=True)
+        items = []
+        for r in sec_rows[:4]:
+            d = round(r["consuntivo"] - r["budget"], 2)
+            items.append({
+                "label": r["voce"] or r["id"],
+                "val": _signed_short(d, True),
+                "css": "pos" if d > 0 else ("neg" if d < 0 else "neutral"),
+            })
+        c_sum = sum(totals[s]["consuntivo"] for s in secs)
+        b_sum = sum(totals[s]["budget"] for s in secs)
+        return {
+            "title": f"{lbl}: {_signed_short(val, True)}",
+            "sub": f"Cons {_short_eur(c_sum, True)} vs Bgt {_short_eur(b_sum, True)}",
+            "items": items,
+        }
+
     wf_zero_y = _wf_y(0.0)
     wf_bars = []
     for idx, (lbl, st, en, val, kind) in enumerate(raw_steps):
@@ -1022,6 +1085,7 @@ def compute_presentation(data):
             "val_y": round(ry - 9.0, 1) if is_up else round(ry + rh + 15.0, 1),
             "val_cls": "pres-val-strong" if kind != "delta" else ("pres-val-pos" if val >= 0 else "pres-val-neg"),
             "end_y": y2, "val": val,
+            "drill": _wf_drill(lbl, val, kind),
         })
     wf_connectors = [
         {"x1": wf_bars[i]["x"] + 64.0, "x2": wf_bars[i + 1]["x"], "y": wf_bars[i]["end_y"]}
@@ -1059,7 +1123,7 @@ def compute_presentation(data):
                 agg.append({
                     "label": lbl, "q_bgt": 0.0, "q_cons": 0.0,
                     "r_bgt": 0.0, "r_cons": 0.0, "c_bgt": 0.0, "c_cons": 0.0,
-                    "dvol": 0.0, "dprice": 0.0, "dr": 0.0,
+                    "dvol": 0.0, "dprice": 0.0, "dr": 0.0, "curs": set(),
                 })
             slot = agg[idx_map[key]]
             slot["q_bgt"] += r["q_bgt"]
@@ -1071,6 +1135,8 @@ def compute_presentation(data):
             slot["dvol"] += r["delta_vol"]
             slot["dprice"] += r["delta_price"]
             slot["dr"] += r["delta_r"]
+            slot["curs"].add(r["p_cur"])
+            slot["curs"].add(r["c_cur"])
         fam_items = agg
     else:
         fam_items = [
@@ -1080,6 +1146,7 @@ def compute_presentation(data):
                 "r_bgt": r["r_bgt"], "r_cons": r.get("r_cons", r["q_cons"] * r["p_cons_eur"]),
                 "c_bgt": r["cost_bgt"], "c_cons": r.get("cost_cons", 0.0),
                 "dvol": r["delta_vol"], "dprice": r["delta_price"], "dr": r["delta_r"],
+                "curs": {r["p_cur"], r["c_cur"]},
             }
             for i, r in enumerate(fam_rows)
             if (r["q_bgt"] > 0 or r["q_cons"] > 0)
@@ -1119,7 +1186,30 @@ def compute_presentation(data):
     def _f_y(val):
         return round(fy_top + (f_max - val) / (f_max - f_min) * fh, 1)
 
+    def _fam_drill(item):
+        dq = round(item["q_cons"] - item["q_bgt"], 0)
+        dq_str = f"{'+' if dq > 0 else ''}{format_it(dq, 0)} t"
+        pb_u = item["r_bgt"] / item["q_bgt"] if item["q_bgt"] > 0 else 0.0
+        pc_u = item["r_cons"] / item["q_cons"] if item["q_cons"] > 0 else 0.0
+        items = [
+            {"label": "Volumi", "val": f"{format_it(item['q_bgt'], 0)} → {format_it(item['q_cons'], 0)} t ({dq_str})", "css": "pos" if dq > 0 else ("neg" if dq < 0 else "neutral")},
+            {"label": "Ricavi", "val": f"{_short_eur(item['r_bgt'], True)} → {_short_eur(item['r_cons'], True)} ({_signed_short(item['dr'], True)})", "css": "pos" if item["dr"] > 0 else ("neg" if item["dr"] < 0 else "neutral")},
+            {"label": "Prezzo medio", "val": f"{format_it(pb_u, 0)} → {format_it(pc_u, 0)} €/t", "css": "pos" if pc_u >= pb_u else "neg"},
+        ]
+        if has_cost_eff and item["q_bgt"] > 0 and item["q_cons"] > 0:
+            cb_u = item["c_bgt"] / item["q_bgt"]
+            cc_u = item["c_cons"] / item["q_cons"]
+            mb = item["r_bgt"] - item["c_bgt"]
+            mc = item["r_cons"] - item["c_cons"]
+            items.append({"label": "Costo u. MP", "val": f"{format_it(cb_u, 0)} → {format_it(cc_u, 0)} €/t ({_signed_short(item['dcost'], True)})", "css": "pos" if item["dcost"] >= 0 else "neg"})
+            items.append({"label": "Margine MP", "val": f"{_short_eur(mb, True)} → {_short_eur(mc, True)} ({_signed_short(item['dmarg'], True)})", "css": "pos" if item["dmarg"] >= 0 else "neg"})
+        cur_txt = " · Valuta: " + "/".join(sorted(item.get("curs") or {"EUR"}))
+        return {"title": item["label"], "sub": f"Δ Vol {_signed_short(item['dvol'], True)} · Δ Prz {_signed_short(item['dprice'], True)}{cur_txt}", "items": items}
+
     fam_zero_y = _f_y(0.0)
+    marg_bars = []
+    marg_ticks = []
+    marg_mode_label = "Margine MP (€)" if has_cost_eff else "Ricavi (€)"
     if has_fams:
         n_f = len(fam_items)
         step = 730.0 / n_f
@@ -1131,6 +1221,7 @@ def compute_presentation(data):
             hv = max(3.0, round(abs(yv_end - fam_zero_y), 1)) if abs(item["dvol"]) > 0.005 else 0.0
             yp = min(fam_zero_y, yp_end)
             hp = max(3.0, round(abs(yp_end - fam_zero_y), 1)) if abs(item["dprice"]) > 0.005 else 0.0
+            drill = _fam_drill(item)
 
             if has_cost_eff:
                 yc_end = _f_y(item["dcost"])
@@ -1173,6 +1264,7 @@ def compute_presentation(data):
                     "dmarg": item["dmarg"], "dmarg_lbl": _signed_short(item["dmarg"]),
                     "dmarg_cls": "pres-val-pos" if item["dmarg"] > 0 else ("pres-val-neg" if item["dmarg"] < 0 else "pres-axis-tick"),
                     "dr": item["dr"], "q_bgt": round(item["q_bgt"], 0), "q_cons": round(item["q_cons"], 0),
+                    "drill": drill,
                 })
             else:
                 tv_y = round(yv - 8.0, 1) if item["dvol"] >= 0 else round(yv + hv + 14.0, 1)
@@ -1193,7 +1285,45 @@ def compute_presentation(data):
                     "dvol": item["dvol"], "dprice": item["dprice"], "dcost": 0.0,
                     "dmarg": item["dr"], "dmarg_lbl": "", "dmarg_cls": "pres-axis-tick",
                     "dr": item["dr"], "q_bgt": round(item["q_bgt"], 0), "q_cons": round(item["q_cons"], 0),
+                    "drill": drill,
                 })
+
+        # Vista alternativa Slide 3: Margine MP (o Ricavi) Consuntivo vs Budget
+        m_pairs = [
+            (
+                item,
+                (item["r_cons"] - item["c_cons"]) if has_cost_eff else item["r_cons"],
+                (item["r_bgt"] - item["c_bgt"]) if has_cost_eff else item["r_bgt"],
+            )
+            for item in fam_items
+        ]
+        m_top = _nice_top(max((max(0.0, mc, mb) for _, mc, mb in m_pairs), default=0.0))
+        m_div, _ = (1_000_000.0, "M") if m_top >= 1_000_000 else ((1_000.0, "k") if m_top >= 1_000 else (1.0, ""))
+        m_scaled = m_top / m_div
+        m_dec = 0 if (m_scaled >= 4 and m_scaled % 4 == 0) else 1
+        my_top, my_base, mh = 34.0, 240.0, 206.0
+        marg_ticks = [
+            {"y": round(my_top + i * (mh / 4), 1), "label": format_it(m_scaled * (4 - i) / 4, m_dec) + (" M" if m_div == 1_000_000 else (" k" if m_div == 1_000 else ""))}
+            for i in range(5)
+        ]
+        mbw = round(min(44.0, max(18.0, step * 0.28)), 1)
+        for idx, (item, mc, mb) in enumerate(m_pairs):
+            cx = round(58.0 + (idx + 0.5) * step, 1)
+            hc = round(max(0.0, mc) / m_top * mh, 1) if m_top else 0.0
+            hb = round(max(0.0, mb) / m_top * mh, 1) if m_top else 0.0
+            yc = my_base if mc < 0 else round(my_base - hc, 1)
+            yb = my_base if mb < 0 else round(my_base - hb, 1)
+            dm_val = round(mc - mb, 2)
+            marg_bars.append({
+                "label": item["label"], "cx": cx, "bw": mbw,
+                "x_cons": round(cx - mbw - 3.0, 1), "y_cons": yc, "h_cons": 6.0 if mc < 0 else hc,
+                "lbl_cons": _short_eur(mc), "txt_cons_y": max(16.0, round(yc - 7.0, 1)),
+                "x_bgt": round(cx + 3.0, 1), "y_bgt": yb, "h_bgt": 6.0 if mb < 0 else hb,
+                "lbl_bgt": _short_eur(mb), "txt_bgt_y": max(16.0, round(yb - 7.0, 1)),
+                "dmarg_lbl": _signed_short(dm_val),
+                "dmarg_cls": "pres-val-pos" if dm_val > 0 else ("pres-val-neg" if dm_val < 0 else "pres-axis-tick"),
+                "drill": fam_bars[idx]["drill"],
+            })
 
     # Riconciliazione Δ Ricavi CE vs Δ Ricavi Famiglie
     reconcile_diff = round(da - tot_dr, 2)
@@ -1407,7 +1537,7 @@ def compute_presentation(data):
         )
 
     return {
-        "slide1": {"kpis": slide1_kpis, "margins": margins, "unit": unit, "ticks": cmp_ticks, "bars": cmp_bars, "insight": s1_insight},
+        "slide1": {"kpis": slide1_kpis, "margins": margins, "unit": unit, "ticks": cmp_ticks, "bars": cmp_bars, "pct_ticks": pct_ticks, "pct_bars": pct_bars, "insight": s1_insight},
         "slide2": {
             "zero_y": wf_zero_y, "bars": wf_bars, "connectors": wf_connectors,
             "best_pos": {"label": best_pos[0], "val": _signed_short(best_pos[1], True)},
@@ -1418,6 +1548,7 @@ def compute_presentation(data):
         },
         "slide3": {
             "has_fams": has_fams, "has_cost_eff": has_cost_eff, "zero_y": fam_zero_y, "bars": fam_bars,
+            "marg_ticks": marg_ticks, "marg_bars": marg_bars, "marg_mode_label": marg_mode_label,
             "tot_dvol": _signed_short(tot_dvol, True), "tot_dvol_css": "pos" if tot_dvol > 0 else ("neg" if tot_dvol < 0 else "neutral"),
             "tot_dprice": _signed_short(tot_dprice, True), "tot_dprice_css": "pos" if tot_dprice > 0 else ("neg" if tot_dprice < 0 else "neutral"),
             "tot_dcost": _signed_short(tot_dcost, True), "tot_dcost_css": "pos" if tot_dcost > 0 else ("neg" if tot_dcost < 0 else "neutral"),

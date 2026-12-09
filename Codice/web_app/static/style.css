@@ -879,6 +879,10 @@
   color: var(--fg-muted);
 }
 
+.pres-legend.d-none {
+  display: none !important;
+}
+
 .pres-dot {
   display: inline-block;
   width: 11px;
@@ -1043,6 +1047,82 @@
 .pres-zero-line { stroke: var(--chart-axis); stroke-width: 1.5; }
 .pres-connector { stroke: var(--chart-axis); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.7; }
 
+.pres-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-main);
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pres-toggle-btn {
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+}
+
+.pres-toggle-btn + .pres-toggle-btn {
+  border-left: 1px solid var(--border-main);
+}
+
+.pres-toggle-btn.active {
+  background-color: var(--pres-cons);
+  color: #ffffff;
+}
+
+.pres-click-group {
+  cursor: pointer;
+}
+
+.pres-click-group:hover rect:not([fill="transparent"]),
+.pres-click-group.is-selected rect:not([fill="transparent"]) {
+  opacity: 0.85;
+  stroke: var(--fg-main);
+  stroke-width: 1.4;
+}
+
+.pres-drill-bar {
+  margin-top: 0.4rem;
+  padding: 0.42rem 0.7rem;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  min-height: 2.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.9rem;
+}
+
+.pres-drill-hint {
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
+.pres-drill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.pres-drill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pres-drill-chip {
+  white-space: nowrap;
+}
+
 .pres-reconcile {
   margin-top: 0.45rem;
   padding-top: 0.45rem;
@@ -1177,6 +1257,8 @@
 
   .pres-topbar,
   .pres-footer,
+  .pres-toggle,
+  .pres-drill-bar,
   #pres-state-form {
     display: none !important;
   }

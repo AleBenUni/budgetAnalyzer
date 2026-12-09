@@ -133,9 +133,15 @@
         <div class="row g-3 pres-grow-row">
           <div class="col-12 lg:col-9">
             <div class="pres-card h-100 d-flex flex-column">
-              <div class="pres-card-title">Confronto Consuntivo vs Budget ({{ pres.slide1.unit }})</div>
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <div id="s1-chart-title" class="pres-card-title mb-0" data-title-val="Confronto Consuntivo vs Budget ({{ pres.slide1.unit }})" data-title-pct="Incidenza % sui Ricavi (Consuntivo vs Budget)">Confronto Consuntivo vs Budget ({{ pres.slide1.unit }})</div>
+                <div class="pres-toggle" role="group" aria-label="Modalità grafico Slide 1">
+                  <button type="button" class="pres-toggle-btn active" data-s1-mode="val">Valori (€)</button>
+                  <button type="button" class="pres-toggle-btn" data-s1-mode="pct">% su Ricavi</button>
+                </div>
+              </div>
               <div class="pres-svg-wrap">
-                <svg viewBox="0 0 760 280" class="pres-svg" role="img" aria-label="Confronto Consuntivo vs Budget">
+                <svg id="s1-svg-val" viewBox="0 0 760 280" class="pres-svg" role="img" aria-label="Confronto Consuntivo vs Budget">
                   <g class="svg-grid">
                     {% for t in pres.slide1.ticks %}
                     <line x1="62" y1="{{ t.y }}" x2="748" y2="{{ t.y }}" />
@@ -155,6 +161,33 @@
 
                   <rect x="{{ b.x_bgt }}" y="{{ b.y_bgt }}" width="42" height="{{ b.h_bgt }}" rx="3" class="{{ b.cls_bgt }}">
                     <title>{{ b.label }} Budget: {{ fmt(b.bgt) }} €</title>
+                  </rect>
+                  <text x="{{ b.x_bgt + 21 }}" y="{{ b.txt_bgt_y }}" text-anchor="middle" class="pres-bar-val-muted">{{ b.lbl_bgt }}</text>
+
+                  <text x="{{ b.cx }}" y="262" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+                  {% endfor %}
+                </svg>
+
+                <svg id="s1-svg-pct" viewBox="0 0 760 280" class="pres-svg d-none" role="img" aria-label="Incidenza percentuale sui Ricavi">
+                  <g class="svg-grid">
+                    {% for t in pres.slide1.pct_ticks %}
+                    <line x1="62" y1="{{ t.y }}" x2="748" y2="{{ t.y }}" />
+                    {% endfor %}
+                  </g>
+                  <line x1="62" y1="236" x2="748" y2="236" class="svg-axis" />
+                  <g class="pres-axis-tick" text-anchor="end">
+                    {% for t in pres.slide1.pct_ticks %}
+                    <text x="54" y="{{ t.y + 4 }}">{{ t.label }}%</text>
+                    {% endfor %}
+                  </g>
+                  {% for b in pres.slide1.pct_bars %}
+                  <rect x="{{ b.x_cons }}" y="{{ b.y_cons }}" width="42" height="{{ b.h_cons }}" rx="3" class="{{ b.cls_cons }}">
+                    <title>{{ b.label }} Consuntivo: {{ b.lbl_cons }} su Ricavi</title>
+                  </rect>
+                  <text x="{{ b.x_cons + 21 }}" y="{{ b.txt_cons_y }}" text-anchor="middle" class="pres-bar-val">{{ b.lbl_cons }}</text>
+
+                  <rect x="{{ b.x_bgt }}" y="{{ b.y_bgt }}" width="42" height="{{ b.h_bgt }}" rx="3" class="{{ b.cls_bgt }}">
+                    <title>{{ b.label }} Budget: {{ b.lbl_bgt }} su Ricavi</title>
                   </rect>
                   <text x="{{ b.x_bgt + 21 }}" y="{{ b.txt_bgt_y }}" text-anchor="middle" class="pres-bar-val-muted">{{ b.lbl_bgt }}</text>
 
@@ -240,13 +273,19 @@
 
               <!-- Barre Waterfall -->
               {% for b in pres.slide2.bars %}
-              <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="3" class="{{ b.cls }}">
-                <title>{{ b.label }}: {{ fmt(b.val) }} €</title>
-              </rect>
-              <text x="{{ b.cx }}" y="{{ b.val_y }}" text-anchor="middle" class="{{ b.val_cls }}">{{ b.val_txt }}</text>
-              <text x="{{ b.cx }}" y="288" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+              <g class="pres-click-group" tabindex="0" role="button" aria-label="Dettaglio {{ b.label }}" data-drill-target="s2-drill" data-drill='{{ b.drill|tojson }}'>
+                <rect x="{{ b.x - 10 }}" y="24" width="{{ b.w + 20 }}" height="270" fill="transparent" />
+                <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="3" class="{{ b.cls }}">
+                  <title>{{ b.label }}: {{ fmt(b.val) }} € (clicca per dettaglio)</title>
+                </rect>
+                <text x="{{ b.cx }}" y="{{ b.val_y }}" text-anchor="middle" class="{{ b.val_cls }}">{{ b.val_txt }}</text>
+                <text x="{{ b.cx }}" y="288" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+              </g>
               {% endfor %}
             </svg>
+          </div>
+          <div id="s2-drill" class="pres-drill-bar">
+            <span class="pres-drill-hint">Clicca su una barra del ponte EBITDA per aprire il dettaglio delle voci principali.</span>
           </div>
         </div>
 
@@ -268,12 +307,16 @@
               {% endif %}
             </p>
           </div>
-          <div class="pres-legend">
+          <div id="s3-legend-decomp" class="pres-legend">
             <span><span class="pres-dot pres-dot-vol"></span> Δ Volume (€)</span>
             <span><span class="pres-dot pres-dot-price"></span> Δ Prezzo (€)</span>
             {% if pres.slide3.has_cost_eff %}
             <span><span class="pres-dot pres-dot-teal"></span> Δ Costo u. MP (€)</span>
             {% endif %}
+          </div>
+          <div id="s3-legend-marg" class="pres-legend d-none">
+            <span><span class="pres-dot pres-dot-cons"></span> Consuntivo</span>
+            <span><span class="pres-dot pres-dot-bgt"></span> Budget</span>
           </div>
         </div>
 
@@ -333,43 +376,85 @@
         </div>
         {% endif %}
 
-        <!-- Grafico Divergente Δ Volume, Δ Prezzo e Δ Costo u. MP -->
+        <!-- Grafico Divergente Δ Volume, Δ Prezzo e Δ Costo u. MP (+ Vista Margine MP) -->
         <div class="pres-card pres-grow-card d-flex flex-column">
           {% if pres.slide3.has_fams %}
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+            <div id="s3-chart-title" class="pres-card-title mb-0" data-title-decomp="Scomposizione Scostamenti per Famiglia" data-title-marg="{{ pres.slide3.marg_mode_label }} — Consuntivo vs Budget per Famiglia">Scomposizione Scostamenti per Famiglia</div>
+            <div class="pres-toggle" role="group" aria-label="Modalità grafico Slide 3">
+              <button type="button" class="pres-toggle-btn active" data-s3-mode="decomp">Scomposizione</button>
+              <button type="button" class="pres-toggle-btn" data-s3-mode="marg">{{ pres.slide3.marg_mode_label }}</button>
+            </div>
+          </div>
           <div class="pres-svg-wrap">
-            <svg viewBox="0 0 820 {{ 306 if pres.slide3.has_cost_eff else 300 }}" class="pres-svg" role="img" aria-label="Scomposizione Volume, Prezzo e Costo MP per famiglia">
+            <svg id="s3-svg-decomp" viewBox="0 0 820 {{ 306 if pres.slide3.has_cost_eff else 300 }}" class="pres-svg" role="img" aria-label="Scomposizione Volume, Prezzo e Costo MP per famiglia">
               <line x1="48" y1="{{ pres.slide3.zero_y }}" x2="795" y2="{{ pres.slide3.zero_y }}" class="pres-zero-line" />
               <text x="40" y="{{ pres.slide3.zero_y + 4 }}" text-anchor="end" class="pres-axis-tick">0</text>
 
               {% for b in pres.slide3.bars %}
-              {% if b.h_vol > 0 %}
-              <rect x="{{ b.x_vol }}" y="{{ b.y_vol }}" width="{{ b.bw }}" height="{{ b.h_vol }}" rx="3" class="pres-bar-vol">
-                <title>{{ b.label }} Δ Volume: {{ fmt(b.dvol) }} €</title>
-              </rect>
-              {% endif %}
-              <text x="{{ b.txt_vol_x }}" y="{{ b.txt_vol_y }}" text-anchor="{{ b.anc_vol }}" class="pres-bar-val">{{ b.lbl_vol }}</text>
+              <g class="pres-click-group" tabindex="0" role="button" aria-label="Dettaglio {{ b.label }}" data-drill-target="s3-drill" data-drill='{{ b.drill|tojson }}'>
+                <rect x="{{ b.cx - 62 }}" y="16" width="124" height="284" fill="transparent" />
+                {% if b.h_vol > 0 %}
+                <rect x="{{ b.x_vol }}" y="{{ b.y_vol }}" width="{{ b.bw }}" height="{{ b.h_vol }}" rx="3" class="pres-bar-vol">
+                  <title>{{ b.label }} Δ Volume: {{ fmt(b.dvol) }} € (clicca per dettaglio)</title>
+                </rect>
+                {% endif %}
+                <text x="{{ b.txt_vol_x }}" y="{{ b.txt_vol_y }}" text-anchor="{{ b.anc_vol }}" class="pres-bar-val">{{ b.lbl_vol }}</text>
 
-              {% if b.h_price > 0 %}
-              <rect x="{{ b.x_price }}" y="{{ b.y_price }}" width="{{ b.bw }}" height="{{ b.h_price }}" rx="3" class="pres-bar-price">
-                <title>{{ b.label }} Δ Prezzo: {{ fmt(b.dprice) }} €</title>
-              </rect>
-              {% endif %}
-              <text x="{{ b.txt_price_x }}" y="{{ b.txt_price_y }}" text-anchor="{{ b.anc_price }}" class="pres-bar-val-amber">{{ b.lbl_price }}</text>
+                {% if b.h_price > 0 %}
+                <rect x="{{ b.x_price }}" y="{{ b.y_price }}" width="{{ b.bw }}" height="{{ b.h_price }}" rx="3" class="pres-bar-price">
+                  <title>{{ b.label }} Δ Prezzo: {{ fmt(b.dprice) }} € (clicca per dettaglio)</title>
+                </rect>
+                {% endif %}
+                <text x="{{ b.txt_price_x }}" y="{{ b.txt_price_y }}" text-anchor="{{ b.anc_price }}" class="pres-bar-val-amber">{{ b.lbl_price }}</text>
 
-              {% if pres.slide3.has_cost_eff %}
-              {% if b.h_cost > 0 %}
-              <rect x="{{ b.x_cost }}" y="{{ b.y_cost }}" width="{{ b.bw }}" height="{{ b.h_cost }}" rx="3" class="pres-bar-teal">
-                <title>{{ b.label }} Δ Costo u. MP: {{ fmt(b.dcost) }} €</title>
-              </rect>
-              {% endif %}
-              <text x="{{ b.txt_cost_x }}" y="{{ b.txt_cost_y }}" text-anchor="{{ b.anc_cost }}" class="pres-bar-val-teal">{{ b.lbl_cost }}</text>
-              <text x="{{ b.cx }}" y="276" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
-              <text x="{{ b.cx }}" y="294" text-anchor="middle" class="pres-cat-sub {{ b.dmarg_cls }}">Δ Marg: {{ b.dmarg_lbl }}</text>
-              {% else %}
-              <text x="{{ b.cx }}" y="282" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
-              {% endif %}
+                {% if pres.slide3.has_cost_eff %}
+                {% if b.h_cost > 0 %}
+                <rect x="{{ b.x_cost }}" y="{{ b.y_cost }}" width="{{ b.bw }}" height="{{ b.h_cost }}" rx="3" class="pres-bar-teal">
+                  <title>{{ b.label }} Δ Costo u. MP: {{ fmt(b.dcost) }} € (clicca per dettaglio)</title>
+                </rect>
+                {% endif %}
+                <text x="{{ b.txt_cost_x }}" y="{{ b.txt_cost_y }}" text-anchor="{{ b.anc_cost }}" class="pres-bar-val-teal">{{ b.lbl_cost }}</text>
+                <text x="{{ b.cx }}" y="276" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+                <text x="{{ b.cx }}" y="294" text-anchor="middle" class="pres-cat-sub {{ b.dmarg_cls }}">Δ Marg: {{ b.dmarg_lbl }}</text>
+                {% else %}
+                <text x="{{ b.cx }}" y="282" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+                {% endif %}
+              </g>
               {% endfor %}
             </svg>
+
+            <svg id="s3-svg-marg" viewBox="0 0 820 306" class="pres-svg d-none" role="img" aria-label="{{ pres.slide3.marg_mode_label }} per famiglia">
+              <g class="svg-grid">
+                {% for t in pres.slide3.marg_ticks %}
+                <line x1="62" y1="{{ t.y }}" x2="795" y2="{{ t.y }}" />
+                {% endfor %}
+              </g>
+              <line x1="62" y1="240" x2="795" y2="240" class="svg-axis" />
+              <g class="pres-axis-tick" text-anchor="end">
+                {% for t in pres.slide3.marg_ticks %}
+                <text x="54" y="{{ t.y + 4 }}">{{ t.label }}</text>
+                {% endfor %}
+              </g>
+              {% for b in pres.slide3.marg_bars %}
+              <g class="pres-click-group" tabindex="0" role="button" aria-label="Dettaglio {{ b.label }}" data-drill-target="s3-drill" data-drill='{{ b.drill|tojson }}'>
+                <rect x="{{ b.cx - 62 }}" y="16" width="124" height="284" fill="transparent" />
+                <rect x="{{ b.x_cons }}" y="{{ b.y_cons }}" width="{{ b.bw }}" height="{{ b.h_cons }}" rx="3" class="pres-bar-cons">
+                  <title>{{ b.label }} Consuntivo: {{ b.lbl_cons }}</title>
+                </rect>
+                <text x="{{ b.x_cons + b.bw / 2 }}" y="{{ b.txt_cons_y }}" text-anchor="middle" class="pres-bar-val">{{ b.lbl_cons }}</text>
+                <rect x="{{ b.x_bgt }}" y="{{ b.y_bgt }}" width="{{ b.bw }}" height="{{ b.h_bgt }}" rx="3" class="pres-bar-bgt">
+                  <title>{{ b.label }} Budget: {{ b.lbl_bgt }}</title>
+                </rect>
+                <text x="{{ b.x_bgt + b.bw / 2 }}" y="{{ b.txt_bgt_y }}" text-anchor="middle" class="pres-bar-val-muted">{{ b.lbl_bgt }}</text>
+                <text x="{{ b.cx }}" y="272" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+                <text x="{{ b.cx }}" y="290" text-anchor="middle" class="pres-cat-sub {{ b.dmarg_cls }}">Δ: {{ b.dmarg_lbl }}</text>
+              </g>
+              {% endfor %}
+            </svg>
+          </div>
+          <div id="s3-drill" class="pres-drill-bar">
+            <span class="pres-drill-hint">Clicca su una famiglia nel grafico per vedere volumi, prezzi medi, costi unitari MP e margine.</span>
           </div>
           {% if pres.slide3.reconcile_note %}
           <div class="pres-reconcile">{{ pres.slide3.reconcile_note }}</div>
@@ -597,6 +682,81 @@
       if (e.key === "ArrowRight" || e.key === "PageDown") showSlide(current + 1);
       else if (e.key === "ArrowLeft" || e.key === "PageUp") showSlide(current - 1);
       else if (e.key >= "1" && e.key <= String(panels.length)) showSlide(Number(e.key) - 1);
+    });
+
+    // Toggle grafici Slide 1 (Valori vs % su Ricavi)
+    document.querySelectorAll("[data-s1-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.s1Mode;
+        document.querySelectorAll("[data-s1-mode]").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("s1-svg-val").classList.toggle("d-none", mode !== "val");
+        document.getElementById("s1-svg-pct").classList.toggle("d-none", mode !== "pct");
+        const title = document.getElementById("s1-chart-title");
+        title.textContent = mode === "pct" ? title.dataset.titlePct : title.dataset.titleVal;
+      });
+    });
+
+    // Toggle grafici Slide 3 (Scomposizione vs Margine MP / Ricavi)
+    document.querySelectorAll("[data-s3-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.s3Mode;
+        document.querySelectorAll("[data-s3-mode]").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("s3-svg-decomp").classList.toggle("d-none", mode !== "decomp");
+        document.getElementById("s3-svg-marg").classList.toggle("d-none", mode !== "marg");
+        document.getElementById("s3-legend-decomp").classList.toggle("d-none", mode !== "decomp");
+        document.getElementById("s3-legend-marg").classList.toggle("d-none", mode !== "marg");
+        const title = document.getElementById("s3-chart-title");
+        if (title) title.textContent = mode === "marg" ? title.dataset.titleMarg : title.dataset.titleDecomp;
+      });
+    });
+
+    // Click-to-Drilldown sulle barre di Slide 2 e Slide 3
+    function renderDrill(group) {
+      const target = document.getElementById(group.dataset.drillTarget);
+      if (!target) return;
+      const data = JSON.parse(group.dataset.drill);
+      const slide = group.closest(".pres-slide");
+      slide.querySelectorAll(".pres-click-group").forEach(g => g.classList.toggle("is-selected", g === group));
+
+      target.replaceChildren();
+      const head = document.createElement("div");
+      head.className = "pres-drill-head";
+      const strong = document.createElement("strong");
+      strong.textContent = data.title;
+      head.appendChild(strong);
+      if (data.sub) {
+        const sub = document.createElement("span");
+        sub.className = "muted-text";
+        sub.textContent = data.sub;
+        head.appendChild(sub);
+      }
+
+      const chips = document.createElement("div");
+      chips.className = "pres-drill-chips";
+      (data.items || []).forEach(it => {
+        const chip = document.createElement("div");
+        chip.className = "pres-drill-chip";
+        const lbl = document.createElement("span");
+        lbl.className = "muted-text";
+        lbl.textContent = it.label + ": ";
+        const val = document.createElement("strong");
+        val.className = it.css || "";
+        val.textContent = it.val;
+        chip.append(lbl, val);
+        chips.appendChild(chip);
+      });
+
+      target.append(head, chips);
+    }
+
+    document.querySelectorAll(".pres-click-group").forEach(g => {
+      g.addEventListener("click", () => renderDrill(g));
+      g.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          renderDrill(g);
+        }
+      });
     });
   </script>
 </body>
