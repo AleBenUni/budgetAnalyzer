@@ -848,3 +848,333 @@ def compute_statement(
         "charts": compute_charts(totals, energy, mode=mode, families=families_data),
         "families": families_data,
     }
+
+
+def compute_presentation(data):
+    """Prepara i dati ad alto impatto visivo per le 4 slide della vista Presentazione."""
+    totals = data["totals"]
+    params = data["params"]
+    mode = data["mode"]
+    fams = data["families"]
+
+    def _signed_short(val):
+        return ("+" if val > 0 else "") + _short_eur(val)
+
+    def _margin_pct(num, den):
+        return None if abs(den) < 0.005 else round(num / den * 100, 1)
+
+    # --- SLIDE 1: 4 KPI principali (Ricavi, MOL, EBITDA, Risultato Netto) + Confronto grande ---
+    slide1_kpis = [
+        _variance("Ricavi Produzione (A)", totals["A"]["consuntivo"], totals["A"]["budget"]),
+        _variance("Margine Op. Lordo (MOL)", totals["E"]["consuntivo"], totals["E"]["budget"]),
+        _variance("Reddito Operativo (EBITDA)", totals["H"]["consuntivo"], totals["H"]["budget"]),
+        _variance("Risultato Netto", totals["NETTO"]["consuntivo"], totals["NETTO"]["budget"]),
+    ]
+    for k in slide1_kpis:
+        k["cons_short"] = _short_eur(k["consuntivo"], euro=True)
+        k["bgt_short"] = _short_eur(k["budget"], euro=True)
+        k["delta_short"] = _signed_short(k["delta"])
+
+    margins = [
+        {
+            "label": "MOL % su Ricavi",
+            "cons": _margin_pct(totals["E"]["consuntivo"], totals["A"]["consuntivo"]),
+            "bgt": _margin_pct(totals["E"]["budget"], totals["A"]["budget"]),
+        },
+        {
+            "label": "EBITDA % su Ricavi",
+            "cons": _margin_pct(totals["H"]["consuntivo"], totals["A"]["consuntivo"]),
+            "bgt": _margin_pct(totals["H"]["budget"], totals["A"]["budget"]),
+        },
+        {
+            "label": "Netto % su Ricavi",
+            "cons": _margin_pct(totals["NETTO"]["consuntivo"], totals["A"]["consuntivo"]),
+            "bgt": _margin_pct(totals["NETTO"]["budget"], totals["A"]["budget"]),
+        },
+    ]
+
+    fissi_c = abs(totals["F"]["consuntivo"] + totals["G"]["consuntivo"])
+    fissi_b = abs(totals["F"]["budget"] + totals["G"]["budget"])
+    cmp_items = [
+        ("Ricavi (A)", totals["A"]["consuntivo"], totals["A"]["budget"]),
+        ("Mat. Prime (B)", abs(totals["B"]["consuntivo"]), abs(totals["B"]["budget"])),
+        ("MOL (E)", totals["E"]["consuntivo"], totals["E"]["budget"]),
+        ("Costi Fissi (F+G)", fissi_c, fissi_b),
+        ("EBITDA (H)", totals["H"]["consuntivo"], totals["H"]["budget"]),
+    ]
+    max_cmp = max((max(0.0, c, b) for _, c, b in cmp_items), default=0.0)
+    top_cmp = _nice_top(max_cmp)
+    div, unit = (1_000_000.0, "M€") if top_cmp >= 1_000_000 else ((1_000.0, "k€") if top_cmp >= 1_000 else (1.0, "€"))
+    top_scaled = top_cmp / div
+    tick_dec = 0 if (top_scaled >= 4 and top_scaled % 4 == 0) else 1
+    y_top1, y_base1, h1 = 34.0, 236.0, 202.0
+    cmp_ticks = [
+        {"y": round(y_top1 + i * (h1 / 4), 1), "label": format_it(top_scaled * (4 - i) / 4, tick_dec)}
+        for i in range(5)
+    ]
+    cmp_bars = []
+    for idx, (lbl, cv, bv) in enumerate(cmp_items):
+        cx = 128.0 + idx * 140.0
+        hc = round(max(0.0, cv) / top_cmp * h1, 1) if top_cmp else 0.0
+        hb = round(max(0.0, bv) / top_cmp * h1, 1) if top_cmp else 0.0
+        yc = y_base1 if cv < 0 else round(y_base1 - hc, 1)
+        yb = y_base1 if bv < 0 else round(y_base1 - hb, 1)
+        cmp_bars.append({
+            "label": lbl, "cx": cx,
+            "x_cons": cx - 45.0, "y_cons": yc, "h_cons": 6.0 if cv < 0 else hc,
+            "cls_cons": "pres-bar-neg" if cv < 0 else "pres-bar-cons",
+            "txt_cons_y": round(y_base1 + 17.0, 1) if cv < 0 else max(16.0, round(yc - 7.0, 1)),
+            "lbl_cons": _short_eur(cv),
+            "x_bgt": cx + 3.0, "y_bgt": yb, "h_bgt": 6.0 if bv < 0 else hb,
+            "cls_bgt": "pres-bar-neg" if bv < 0 else "pres-bar-bgt",
+            "txt_bgt_y": round(y_base1 + 17.0, 1) if bv < 0 else max(16.0, round(yb - 7.0, 1)),
+            "lbl_bgt": _short_eur(bv),
+            "cons": cv, "bgt": bv,
+        })
+
+    # Insight Slide 1
+    da = totals["A"]["consuntivo"] - totals["A"]["budget"]
+    db = totals["B"]["consuntivo"] - totals["B"]["budget"]
+    dh = totals["H"]["consuntivo"] - totals["H"]["budget"]
+    if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
+        s1_insight = "Inserisci i valori nel Modello Dati per visualizzare la sintesi dei margini e gli scostamenti principali."
+    elif dh < 0:
+        s1_insight = (
+            f"EBITDA a {_short_eur(totals['H']['consuntivo'], True)} ({_signed_short(dh)} vs Budget) e Risultato Netto a "
+            f"{_short_eur(totals['NETTO']['consuntivo'], True)}: "
+            f"{'i risparmi sulle Materie Prime (' + _signed_short(db) + ') attenuano solo in parte il calo dei ricavi (' + _signed_short(da) + ').' if (da < 0 and db > 0) else 'gli scostamenti sui costi e sui ricavi riducono la marginalità operativa rispetto al target.'}"
+        )
+    else:
+        s1_insight = (
+            f"Risultato operativo sopra il Budget: EBITDA a {_short_eur(totals['H']['consuntivo'], True)} "
+            f"({_signed_short(dh)}) e Risultato Netto a {_short_eur(totals['NETTO']['consuntivo'], True)}."
+        )
+
+    # --- SLIDE 2: Ponte EBITDA (Waterfall) ---
+    eb_bgt = totals["H"]["budget"]
+    eb_cons = totals["H"]["consuntivo"]
+    deltas_wf = [
+        ("Δ Ricavi (A)", totals["A"]["consuntivo"] - totals["A"]["budget"]),
+        ("Δ Mat. Prime (B)", totals["B"]["consuntivo"] - totals["B"]["budget"]),
+        ("Δ Variabili (C)", totals["C"]["consuntivo"] - totals["C"]["budget"]),
+        ("Δ Vendita (D)", totals["D"]["consuntivo"] - totals["D"]["budget"]),
+        ("Δ Fissi (F+G)", (totals["F"]["consuntivo"] + totals["G"]["consuntivo"]) - (totals["F"]["budget"] + totals["G"]["budget"])),
+    ]
+    raw_steps = [("EBITDA Budget", 0.0, eb_bgt, eb_bgt, "anchor_bgt")]
+    running = eb_bgt
+    for lbl, dval in deltas_wf:
+        nxt = running + dval
+        raw_steps.append((lbl, running, nxt, dval, "delta"))
+        running = nxt
+    raw_steps.append(("EBITDA Cons.", 0.0, eb_cons, eb_cons, "anchor_cons"))
+
+    all_pts = [0.0] + [p for _, s, e, _, _ in raw_steps for p in (s, e)]
+    wf_min, wf_max = min(all_pts), max(all_pts)
+    if abs(wf_max - wf_min) < 1e-6:
+        wf_min, wf_max = -100.0, 100.0
+    wy_top, wy_bot = 42.0, 248.0
+    wh = wy_bot - wy_top
+
+    def _wf_y(val):
+        return round(wy_top + (wf_max - val) / (wf_max - wf_min) * wh, 1)
+
+    wf_zero_y = _wf_y(0.0)
+    wf_bars = []
+    for idx, (lbl, st, en, val, kind) in enumerate(raw_steps):
+        cx = 102.0 + idx * 108.0
+        y1, y2 = _wf_y(st), _wf_y(en)
+        ry = min(y1, y2)
+        rh = max(3.0, round(abs(y2 - y1), 1))
+        if kind == "anchor_bgt":
+            cls = "pres-bar-bgt"
+            v_txt = _short_eur(val)
+            is_up = val >= 0
+        elif kind == "anchor_cons":
+            cls = "pres-bar-cons"
+            v_txt = _short_eur(val)
+            is_up = val >= 0
+        else:
+            cls = "pres-bar-pos" if val >= 0 else "pres-bar-neg"
+            v_txt = _signed_short(val)
+            is_up = val >= 0
+        wf_bars.append({
+            "label": lbl, "cx": cx, "x": cx - 32.0, "w": 64.0,
+            "y": ry, "h": rh, "cls": cls,
+            "val_txt": v_txt,
+            "val_y": round(ry - 9.0, 1) if is_up else round(ry + rh + 15.0, 1),
+            "val_cls": "pres-val-strong" if kind != "delta" else ("pres-val-pos" if val >= 0 else "pres-val-neg"),
+            "end_y": y2, "val": val,
+        })
+    wf_connectors = [
+        {"x1": wf_bars[i]["x"] + 64.0, "x2": wf_bars[i + 1]["x"], "y": wf_bars[i]["end_y"]}
+        for i in range(len(wf_bars) - 1)
+    ]
+    best_pos = max(deltas_wf, key=lambda x: x[1])
+    worst_neg = min(deltas_wf, key=lambda x: x[1])
+    if wf_max == 100.0 and wf_min == -100.0 and eb_bgt == 0 and eb_cons == 0:
+        s2_insight = "Nessuno scostamento registrato sull'EBITDA: compila Consuntivo e Budget per attivare il ponte."
+    else:
+        s2_insight = (
+            f"L'EBITDA passa da {_short_eur(eb_bgt, True)} (Budget) a {_short_eur(eb_cons, True)} (Consuntivo, {_signed_short(dh)}). "
+            f"Impatto negativo principale: {worst_neg[0]} ({_signed_short(worst_neg[1])}); "
+            f"principale compensazione: {best_pos[0]} ({_signed_short(best_pos[1])})."
+        )
+
+    # --- SLIDE 3: Famiglie (Δ Volume vs Δ Prezzo) ---
+    fam_rows = fams["rows"] if fams else []
+    if mode == "demo":
+        macro_labels = {
+            "PF_P": "PF Polveri",
+            "PF_A": "PF Acriliche",
+            "PF_V": "PF Viniliche",
+            "PCL": "Conto Lav.",
+            "MP": "Mat. Prime",
+        }
+        agg = []
+        idx_map = {}
+        for r in fam_rows:
+            mkey = next((k for k in macro_labels if r["code"] == k or r["code"].startswith(k + "_")), None)
+            key = mkey or r["code"]
+            lbl = macro_labels[mkey] if mkey else (r["label"] or "Altro")
+            if key not in idx_map:
+                idx_map[key] = len(agg)
+                agg.append({"label": lbl, "q_bgt": 0.0, "q_cons": 0.0, "dvol": 0.0, "dprice": 0.0, "dr": 0.0})
+            slot = agg[idx_map[key]]
+            slot["q_bgt"] += r["q_bgt"]
+            slot["q_cons"] += r["q_cons"]
+            slot["dvol"] += r["delta_vol"]
+            slot["dprice"] += r["delta_price"]
+            slot["dr"] += r["delta_r"]
+        fam_items = agg
+    else:
+        fam_items = [
+            {
+                "label": (r["label"][:16] + "…" if len(r["label"]) > 17 else r["label"]) if r["label"] else f"Famiglia {i + 1}",
+                "q_bgt": r["q_bgt"], "q_cons": r["q_cons"],
+                "dvol": r["delta_vol"], "dprice": r["delta_price"], "dr": r["delta_r"],
+            }
+            for i, r in enumerate(fam_rows)
+            if (r["q_bgt"] > 0 or r["q_cons"] > 0)
+        ]
+
+    has_fams = len(fam_items) > 0
+    tot_dvol = round(sum(x["dvol"] for x in fam_items), 2)
+    tot_dprice = round(sum(x["dprice"] for x in fam_items), 2)
+    tot_dr = round(sum(x["dr"] for x in fam_items), 2)
+    tot_q_bgt = round(sum(x["q_bgt"] for x in fam_items), 0)
+    tot_q_cons = round(sum(x["q_cons"] for x in fam_items), 0)
+
+    fam_bars = []
+    fy_top, fy_bot = 40.0, 244.0
+    fh = fy_bot - fy_top
+    all_fv = [0.0] + [v for x in fam_items for v in (x["dvol"], x["dprice"])]
+    f_min, f_max = min(all_fv), max(all_fv)
+    if abs(f_max - f_min) < 1e-6:
+        f_min, f_max = -100.0, 100.0
+
+    def _f_y(val):
+        return round(fy_top + (f_max - val) / (f_max - f_min) * fh, 1)
+
+    fam_zero_y = _f_y(0.0)
+    if has_fams:
+        n_f = len(fam_items)
+        step = 720.0 / n_f
+        bw = round(min(44.0, max(16.0, step * 0.28)), 1)
+        for idx, item in enumerate(fam_items):
+            cx = round(60.0 + (idx + 0.5) * step, 1)
+            yv_end = _f_y(item["dvol"])
+            yp_end = _f_y(item["dprice"])
+            yv = min(fam_zero_y, yv_end)
+            hv = max(3.0, round(abs(yv_end - fam_zero_y), 1)) if abs(item["dvol"]) > 0.005 else 0.0
+            yp = min(fam_zero_y, yp_end)
+            hp = max(3.0, round(abs(yp_end - fam_zero_y), 1)) if abs(item["dprice"]) > 0.005 else 0.0
+            txt_vol_y = round(yv - 8.0, 1) if item["dvol"] >= 0 else round(yv + hv + 14.0, 1)
+            txt_price_y = round(yp - 8.0, 1) if item["dprice"] >= 0 else round(yp + hp + 14.0, 1)
+            close_pair = abs(txt_vol_y - txt_price_y) < 16.0
+            fam_bars.append({
+                "label": item["label"], "cx": cx, "bw": bw,
+                "x_vol": round(cx - bw - 3.0, 1), "y_vol": yv, "h_vol": hv,
+                "lbl_vol": _signed_short(item["dvol"]),
+                "txt_vol_x": round(cx - 5.0, 1) if close_pair else round(cx - bw / 2 - 3.0, 1),
+                "anc_vol": "end" if close_pair else "middle",
+                "txt_vol_y": txt_vol_y,
+                "x_price": round(cx + 3.0, 1), "y_price": yp, "h_price": hp,
+                "lbl_price": _signed_short(item["dprice"]),
+                "txt_price_x": round(cx + 5.0, 1) if close_pair else round(cx + bw / 2 + 3.0, 1),
+                "anc_price": "start" if close_pair else "middle",
+                "txt_price_y": txt_price_y,
+                "dvol": item["dvol"], "dprice": item["dprice"], "dr": item["dr"],
+                "q_bgt": round(item["q_bgt"], 0), "q_cons": round(item["q_cons"], 0),
+            })
+
+    if not has_fams:
+        s3_insight = "Nessuna famiglia compilata: inserisci quantità e prezzi in Budget Vendite per Famiglia per scomporre Δ Volume e Δ Prezzo."
+    else:
+        top_vol = max(fam_items, key=lambda x: abs(x["dvol"]))
+        s3_insight = (
+            f"Effetto Volume complessivo {_signed_short(tot_dvol)} (trainato da {top_vol['label']}: {_signed_short(top_vol['dvol'])}) "
+            f"contro un Effetto Prezzo di {_signed_short(tot_dprice)}, per uno scostamento ricavi netto di {_signed_short(tot_dr)}."
+        )
+
+    # --- SLIDE 4: Energia & Struttura Costi ---
+    ch_en = data["charts"]["energy"]
+    ch_bd = data["charts"]["breakdown"]
+    if mode == "demo":
+        c_tot_b = abs(totals["C"]["budget"])
+        en_tot_abs = abs(data["energy"]["totale"])
+        en_share = round(en_tot_abs / c_tot_b * 100, 1) if c_tot_b > 0 else 0.0
+        s4_pills = [
+            {"label": "Var. Metano", "val": f"{'+' if params['var_metano_pct'] > 0 else ''}{format_it(params['var_metano_pct'], 1)}%"},
+            {"label": "Var. Energia El.", "val": f"{'+' if params['var_ee_pct'] > 0 else ''}{format_it(params['var_ee_pct'], 1)}%"},
+            {"label": "Quote CO₂", "val": f"{format_it(params['costo_co2'], 0)} €/t · {format_it(params['quote_pagamento_pct'], 0)}%"},
+        ]
+        s4_insight = (
+            f"L'energia a Budget ({_short_eur(en_tot_abs, True)}) rappresenta il {format_it(en_share, 1)}% dei Costi Variabili (C): "
+            f"il Metano è la voce principale ({format_it(ch_en['rows'][0]['pct'], 1)}%), seguito da Energia Elettrica ({format_it(ch_en['rows'][1]['pct'], 1)}%) e CO₂ ({format_it(ch_en['rows'][2]['pct'], 1)}%)."
+        )
+    else:
+        tot_costs_b = (
+            abs(min(0.0, totals["B"]["budget"]))
+            + abs(min(0.0, totals["C"]["budget"]))
+            + abs(min(0.0, totals["D"]["budget"]))
+            + abs(min(0.0, totals["F"]["budget"]))
+            + abs(min(0.0, totals["G"]["budget"]))
+            + abs(min(0.0, totals["I"]["budget"]))
+        )
+        inc_pct = _margin_pct(tot_costs_b, totals["A"]["budget"])
+        s4_pills = [
+            {"label": "Costi Operativi Bgt", "val": _short_eur(tot_costs_b, True)},
+            {"label": "Incidenza su Ricavi", "val": f"{format_it(inc_pct, 1)}%" if inc_pct is not None else "n.d."},
+            {"label": "Aliquota Imposte", "val": f"{format_it(params['aliquota_imposte_pct'], 1)}%"},
+        ]
+        if tot_costs_b > 0:
+            dom = max(ch_en["rows"], key=lambda r: r["pct"])
+            s4_insight = (
+                f"Costi operativi a Budget pari a {_short_eur(tot_costs_b, True)}: la quota maggiore è "
+                f"{dom['label']} ({format_it(dom['pct'], 1)}%, {dom['val']})."
+            )
+        else:
+            s4_insight = "Inserisci i costi a Budget nel Modello Dati per visualizzare la composizione percentuale per area."
+
+    return {
+        "slide1": {"kpis": slide1_kpis, "margins": margins, "unit": unit, "ticks": cmp_ticks, "bars": cmp_bars, "insight": s1_insight},
+        "slide2": {
+            "zero_y": wf_zero_y, "bars": wf_bars, "connectors": wf_connectors,
+            "best_pos": {"label": best_pos[0], "val": _signed_short(best_pos[1])},
+            "worst_neg": {"label": worst_neg[0], "val": _signed_short(worst_neg[1])},
+            "net_delta": _signed_short(dh),
+            "net_css": "pos" if dh > 0 else ("neg" if dh < 0 else "neutral"),
+            "insight": s2_insight,
+        },
+        "slide3": {
+            "has_fams": has_fams, "zero_y": fam_zero_y, "bars": fam_bars,
+            "tot_dvol": _signed_short(tot_dvol), "tot_dvol_css": "pos" if tot_dvol > 0 else ("neg" if tot_dvol < 0 else "neutral"),
+            "tot_dprice": _signed_short(tot_dprice), "tot_dprice_css": "pos" if tot_dprice > 0 else ("neg" if tot_dprice < 0 else "neutral"),
+            "tot_dr": _signed_short(tot_dr), "tot_dr_css": "pos" if tot_dr > 0 else ("neg" if tot_dr < 0 else "neutral"),
+            "tot_q_bgt": tot_q_bgt, "tot_q_cons": tot_q_cons,
+            "emulsioni_bgt": fams["emulsioni_bgt"] if fams else None,
+            "emulsioni_cons": fams["emulsioni_cons"] if fams else None,
+            "insight": s3_insight,
+        },
+        "slide4": {"donut": ch_en, "breakdown": ch_bd, "pills": s4_pills, "insight": s4_insight},
+    }

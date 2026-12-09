@@ -1,10 +1,11 @@
 """Web app Flask + HTMX (stateless) per budgetAnalyzer."""
 
 from uuid import uuid4
-from flask import Flask, render_template, request
+from flask import Flask, redirect, render_template, request, url_for
 
 from engine import (
     SECTIONS,
+    compute_presentation,
     compute_statement,
     format_it,
     get_demo_state,
@@ -138,10 +139,42 @@ def index():
 
 @app.route("/demo")
 def demo():
-    """Pagina precompilata con i dati di FAR Polymers s.r.l. 2022."""
+    """Apre direttamente la Presentazione a 4 Slide di FAR Polymers s.r.l. 2022."""
     state = get_demo_state()
     ctx = _build_context(state["rows"], state["params"], [], mode="demo", families=state["families"])
+    ctx["pres"] = compute_presentation(ctx["data"])
+    return render_template("presentazione.html", **ctx)
+
+
+@app.route("/demo/dati", methods=["GET", "POST"])
+def demo_dati():
+    """Editor completo di FAR Polymers (accetta POST dalla Presentazione per mantenere le modifiche)."""
+    if request.method == "POST":
+        mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
+        ctx = _build_context(rows, params, custom_calcs, mode="demo", auto_calc=auto_calc, families=families)
+    else:
+        state = get_demo_state()
+        ctx = _build_context(state["rows"], state["params"], [], mode="demo", families=state["families"])
     return render_template("index.html", **ctx)
+
+
+@app.route("/dati", methods=["POST"])
+def dati():
+    """Ritorna all'editor (su / o /demo) preservando i dati inviati dalla Presentazione."""
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
+    return render_template("index.html", **ctx)
+
+
+@app.route("/presentazione", methods=["GET", "POST"])
+def presentazione():
+    """Apre la Presentazione a 4 Slide con i dati correnti inviati dall'editor."""
+    if request.method == "GET":
+        return redirect(url_for("demo"))
+    mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
+    ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
+    ctx["pres"] = compute_presentation(ctx["data"])
+    return render_template("presentazione.html", **ctx)
 
 
 @app.route("/calcola", methods=["POST"])
