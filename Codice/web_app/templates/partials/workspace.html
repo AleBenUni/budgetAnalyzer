@@ -179,8 +179,9 @@
               <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                 <select name="calc_mode" class="form-select form-select-sm"
                   hx-post="/calcola?full=1" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">
-                  <option value="mul"{% if c.mode != 'pct' %} selected{% endif %}>Quantità × Costo</option>
+                  <option value="mul"{% if c.mode not in ('pct', 'ref_pct') %} selected{% endif %}>Quantità × Costo</option>
                   <option value="pct"{% if c.mode == 'pct' %} selected{% endif %}>Base ± %</option>
+                  <option value="ref_pct"{% if c.mode == 'ref_pct' %} selected{% endif %}>% su sezione / voce CE</option>
                 </select>
                 <button type="button" class="btn-del-row" title="Rimuovi blocco"
                   hx-post="/calc/delete/{{ c.id }}" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">×</button>
@@ -189,6 +190,7 @@
               <div class="row g-2 align-items-end mb-2">
                 {% if c.mode == 'pct' %}
                 <input type="hidden" name="calc_sign" value="1" />
+                <input type="hidden" name="calc_ref" value="{{ c.ref or 'sec:A' }}" />
                 <div class="col-6">
                   <label class="form-label fs-sm mb-1">Base (€)</label>
                   <input type="text" name="calc_a" class="form-control form-control-sm input-param" value="{{ c.a }}" placeholder="-100.000" />
@@ -197,7 +199,32 @@
                   <label class="form-label fs-sm mb-1">Var. (%)</label>
                   <input type="text" name="calc_b" class="form-control form-control-sm input-param" value="{{ c.b }}" placeholder="+5,0" />
                 </div>
+                {% elif c.mode == 'ref_pct' %}
+                <input type="hidden" name="calc_a" value="{{ c.a }}" />
+                <div class="col-6">
+                  <label class="form-label fs-sm mb-1">Segno</label>
+                  <select name="calc_sign" class="form-select form-select-sm">
+                    <option value="-1"{% if c.sign != '1' %} selected{% endif %}>− Costo</option>
+                    <option value="1"{% if c.sign == '1' %} selected{% endif %}>+ Ricavo</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fs-sm mb-1">Aliquota (%)</label>
+                  <input type="text" name="calc_b" data-unsigned="1" class="form-control form-control-sm input-param" value="{{ c.b }}" placeholder="2,0" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label fs-sm mb-1">Calcola su (Budget)</label>
+                  <select id="calc-ref-{{ c.id }}" name="calc_ref" class="form-select form-select-sm">
+                    {% for code, lbl, _ in SECTIONS %}
+                    <option value="sec:{{ code }}"{% if c.ref == 'sec:' ~ code %} selected{% endif %}>Totale {{ lbl }}</option>
+                    {% endfor %}
+                    {% for r in data.rows %}
+                    <option value="{{ r.id }}"{% if c.ref == r.id %} selected{% endif %}>[{{ r.section }}] {{ r.voce if r.voce else '(voce senza nome)' }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
                 {% else %}
+                <input type="hidden" name="calc_ref" value="{{ c.ref or 'sec:A' }}" />
                 <div class="col-4">
                   <label class="form-label fs-sm mb-1">Segno</label>
                   <select name="calc_sign" class="form-select form-select-sm">
@@ -235,7 +262,8 @@
           </div>
           {% endif %}
 
-          <!-- Parametri energetici -->
+          {% if data.mode == 'demo' %}
+          <!-- Parametri energetici (solo /demo) -->
           <div>
             <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">Energia e Quote CO₂</div>
             <div class="row g-2 align-items-end">
@@ -321,6 +349,40 @@
               </div>
             </div>
           </div>
+          {% else %}
+          <!-- Parametri generali (pagina vuota /) -->
+          <div>
+            <div class="fw-semibold fs-sm muted-text border-bottom pb-1 mb-2">Cambi, Dazi e Imposte</div>
+            <div class="row g-2 align-items-end">
+              <div class="col-6">
+                <label class="form-label fs-sm mb-1" for="p-cambio">Tasso USD → EUR</label>
+                <input id="p-cambio" name="param_cambio_usd_eur" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
+                  value="{{ fmt(data.params.cambio_usd_eur, 5) if data.params.cambio_usd_eur else '0' }}"
+                  hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fs-sm mb-1" for="p-dazio">Dazio MP (%)</label>
+                <input id="p-dazio" name="param_dazio_mp_pct" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
+                  value="{{ fmt(data.params.dazio_mp_pct, 1) }}"
+                  hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fs-sm mb-1" for="v-imposte">Aliquota imposte (%)</label>
+                <input id="v-imposte" name="param_aliquota_imposte_pct" data-unsigned="1" type="text" class="form-control form-control-sm input-param"
+                  value="{{ fmt(data.params.aliquota_imposte_pct, 1) }}"
+                  hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+              </div>
+            </div>
+          </div>
+          {% if not custom_calcs %}
+          <p class="fs-sm muted-text mb-0">
+            Usa <strong>+ Nuovo calcolo</strong> qui sotto per aggiungere formule personalizzate (Quantità × Costo, Base ± %, o % su una sezione/voce del CE).
+          </p>
+          {% endif %}
+          {% endif %}
         </div>
 
         <!-- Pulsanti azione fissi in fondo al riquadro -->

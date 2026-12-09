@@ -16,6 +16,16 @@
 {% endif %}
 <span id="tax-rate-label" hx-swap-oob="true">{{ fmt(data.params.aliquota_imposte_pct, 1) }}% su ante imposte</span>
 {% for c in custom_calcs %}
+{% if c.mode == 'ref_pct' %}
+<select id="calc-ref-{{ c.id }}" name="calc_ref" class="form-select form-select-sm" hx-swap-oob="true">
+  {% for code, lbl, _ in SECTIONS %}
+  <option value="sec:{{ code }}"{% if c.ref == 'sec:' ~ code %} selected{% endif %}>Totale {{ lbl }}</option>
+  {% endfor %}
+  {% for r in data.rows %}
+  <option value="{{ r.id }}"{% if c.ref == r.id %} selected{% endif %}>[{{ r.section }}] {{ r.voce if r.voce else '(voce senza nome)' }}</option>
+  {% endfor %}
+</select>
+{% endif %}
 <select id="calc-target-{{ c.id }}" name="calc_target" class="form-select form-select-sm" hx-swap-oob="true">
   {% if data.rows %}
   {% for r in data.rows %}

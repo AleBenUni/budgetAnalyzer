@@ -13,13 +13,12 @@
         <thead>
           <tr class="riga-evidenziata">
             <th class="col-fam-nome">Famiglia</th>
-            <th class="col-fam-valuta text-center" title="Valuta Prezzo Bgt / Costo Bgt">Valuta</th>
-            <th class="col-fam-dazio text-center" title="Applica Dazio MP (%) al costo">Dazio</th>
             <th class="num col-fam-input">Q.tà Cons (t)</th>
             <th class="num col-fam-input">P. Cons (€/t)</th>
             <th class="num col-fam-input">Q.tà Bgt (t)</th>
-            <th class="num col-fam-input">P. Bgt (/t)</th>
-            <th class="num col-fam-input">C. Bgt (/t)</th>
+            <th class="num col-fam-cur-input">P. Bgt (/t)</th>
+            <th class="num col-fam-cur-input">C. Bgt (/t)</th>
+            <th class="col-fam-dazio text-center" title="Applica Dazio MP (%) al costo">Dazio</th>
             <th class="num col-fam-tot">Ricavi Bgt (€)</th>
             <th class="num col-fam-tot">Costi MP Bgt (€)</th>
             <th class="col-azioni" title="Rimuovi famiglia"></th>
@@ -33,21 +32,6 @@
               <input type="text" class="input-cell" name="fam_label" value="{{ f.label }}" placeholder="Nome famiglia..." aria-label="Nome famiglia"
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
-            </td>
-            <td class="col-fam-valuta">
-              <select class="input-cell fam-currency-select" name="fam_currency" aria-label="Valuta {{ f.code }}" title="Valuta Prezzo Bgt / Costo Bgt"
-                hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
-                hx-trigger="change[document.getElementById('auto-calcolo')?.checked]">
-                <option value="EUR"{% if f.currency == 'EUR' %} selected{% endif %}>€</option>
-                <option value="USD"{% if f.currency == 'USD' %} selected{% endif %}>$</option>
-                <option value="USD_REV"{% if f.currency == 'USD_REV' %} selected{% endif %}>$ / €</option>
-                <option value="USD_COST"{% if f.currency == 'USD_COST' %} selected{% endif %}>€ / $</option>
-              </select>
-            </td>
-            <td class="col-fam-dazio">
-              <input type="checkbox" class="check" name="fam_duty" value="{{ f.code }}" aria-label="Applica dazio {{ f.code }}"{% if f.has_duty %} checked{% endif %}
-                hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
-                hx-trigger="change[document.getElementById('auto-calcolo')?.checked]" />
             </td>
             <td>
               <input type="text" class="input-cell num" data-unsigned="1" name="fam_q_cons" value="{{ fmt(f.q_cons, 2) }}" aria-label="Quantità Consuntivo {{ f.code }}"
@@ -65,14 +49,35 @@
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
             </td>
             <td>
-              <input type="text" class="input-cell input-budget num" data-unsigned="1" name="fam_p_bgt" value="{{ fmt(f.p_bgt, 2) }}" aria-label="Prezzo Budget {{ f.code }}"
-                hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
-                hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+              <div class="cell-cur-wrap">
+                <input type="text" class="input-cell input-budget num" data-unsigned="1" name="fam_p_bgt" value="{{ fmt(f.p_bgt, 2) }}" aria-label="Prezzo Budget {{ f.code }}"
+                  hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+                <select class="input-cell input-budget fam-cur-mini" name="fam_p_cur" aria-label="Valuta Prezzo {{ f.code }}" title="Valuta Prezzo di vendita"
+                  hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked]">
+                  <option value="EUR"{% if f.p_cur != 'USD' %} selected{% endif %}>€</option>
+                  <option value="USD"{% if f.p_cur == 'USD' %} selected{% endif %}>$</option>
+                </select>
+              </div>
             </td>
             <td>
-              <input type="text" class="input-cell input-budget num" data-unsigned="1" name="fam_c_bgt" value="{{ fmt(f.c_bgt, 2) }}" aria-label="Costo Budget {{ f.code }}"
+              <div class="cell-cur-wrap">
+                <input type="text" class="input-cell input-budget num" data-unsigned="1" name="fam_c_bgt" value="{{ fmt(f.c_bgt, 2) }}" aria-label="Costo Budget {{ f.code }}"
+                  hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+                <select class="input-cell input-budget fam-cur-mini" name="fam_c_cur" aria-label="Valuta Costo {{ f.code }}" title="Valuta Costo materia prima"
+                  hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                  hx-trigger="change[document.getElementById('auto-calcolo')?.checked]">
+                  <option value="EUR"{% if f.c_cur != 'USD' %} selected{% endif %}>€</option>
+                  <option value="USD"{% if f.c_cur == 'USD' %} selected{% endif %}>$</option>
+                </select>
+              </div>
+            </td>
+            <td class="col-fam-dazio">
+              <input type="checkbox" class="check" name="fam_duty" value="{{ f.code }}" aria-label="Applica dazio {{ f.code }}"{% if f.has_duty %} checked{% endif %}
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
-                hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+                hx-trigger="change[document.getElementById('auto-calcolo')?.checked]" />
             </td>
             <td class="num"><span id="fam-{{ f.code }}-rev">{{ fmt(f.r_bgt) }}</span></td>
             <td class="num"><span id="fam-{{ f.code }}-cost">{{ fmt(f.cost_bgt) }}</span></td>
@@ -83,20 +88,20 @@
           </tr>
           {% endfor %}
           <tr class="riga-aggiungi">
-            <td colspan="11">
+            <td colspan="10">
               <button type="button" class="btn-add-row"
                 hx-post="/famiglia/add" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">+ Aggiungi famiglia</button>
             </td>
           </tr>
           <tr class="riga-evidenziata">
             <td>Totale Famiglie</td>
-            <td colspan="4" class="num muted-text">
+            <td colspan="2" class="num muted-text">
               {% if data.families.emulsioni_bgt is not none %}
               Emulsioni Bgt: <span id="fam-tot-em">{{ fmt(data.families.emulsioni_bgt, 0) }}</span> t
               {% endif %}
             </td>
             <td class="num"><span id="fam-tot-q">{{ fmt(data.families.tot_q_bgt, 2) }}</span></td>
-            <td colspan="2"></td>
+            <td colspan="3"></td>
             <td class="num"><span id="fam-tot-rev">{{ fmt(data.families.tot_r_bgt) }}</span></td>
             <td class="num"><span id="fam-tot-cost">{{ fmt(data.families.tot_c_bgt) }}</span></td>
             <td></td>

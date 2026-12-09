@@ -659,35 +659,47 @@
 
 .table-famiglie .col-fam-nome {
   width: 20%;
-  min-width: 165px;
+  min-width: 170px;
 }
 
-.table-famiglie .col-fam-valuta {
-  width: 78px;
-  min-width: 74px;
-  text-align: center;
+.table-famiglie .col-fam-input {
+  width: 9%;
+  min-width: 88px;
+}
+
+.table-famiglie .col-fam-cur-input {
+  width: 13%;
+  min-width: 126px;
 }
 
 .table-famiglie .col-fam-dazio {
-  width: 54px;
-  min-width: 50px;
+  width: 52px;
+  min-width: 48px;
   text-align: center;
 }
 
-.fam-currency-select {
-  padding: 0.18rem 0.25rem;
+.cell-cur-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.cell-cur-wrap input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fam-cur-mini {
+  width: 2.55rem;
+  flex: 0 0 2.55rem;
+  padding: 0.18rem 0.15rem;
   text-align: center;
   cursor: pointer;
 }
 
-.table-famiglie .col-fam-input {
-  width: 10%;
-  min-width: 92px;
-}
-
 .table-famiglie .col-fam-tot {
-  width: 13%;
-  min-width: 118px;
+  width: 12%;
+  min-width: 114px;
 }
 
 .custom-calc-card .form-select-sm {
