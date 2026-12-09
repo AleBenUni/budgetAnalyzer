@@ -75,7 +75,7 @@ DEMO_ROWS = [
     {"id": "g_imposte_tasse", "section": "G", "voce": "Imposte e tasse varie non sul reddito", "consuntivo": -98000.0, "budget": -102500.0, "note": "+2,5% vs 2021"},
     # I) Ammortamenti
     {"id": "i_immateriali", "section": "I", "voce": "Ammortamenti immobilizzazioni immateriali", "consuntivo": -190000.0, "budget": -275000.0, "note": "2021 + 10% su 750k"},
-    {"id": "i_materiali", "section": "I", "voce": "Ammortamenti immobilizzazioni materiali", "consuntivo": -810000.0, "budget": -810000.0, "note": ""},
+    {"id": "i_materiali", "section": "I", "voce": "Ammortamenti immobilizzazioni materiali", "consuntivo": -810000.0, "budget": -750000.0, "note": "Valore 2021"},
     {"id": "i_svalutazione", "section": "I", "voce": "Svalutazione crediti", "consuntivo": -25000.0, "budget": 0.0, "note": ""},
     # M) Gestione finanziaria
     {"id": "m_oneri_fin", "section": "M", "voce": "Oneri finanziari", "consuntivo": -140133.04, "budget": -87500.0, "note": "3.000.000 × 5% × 7/12"},
