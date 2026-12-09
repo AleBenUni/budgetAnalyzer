@@ -1,0 +1,38 @@
+name: Deploy su PythonAnywhere
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Codice/web_app/**"
+  workflow_dispatch:
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installa dipendenze e verifica avvio app
+        working-directory: Codice/web_app
+        run: |
+          pip install -r requirements.txt
+          python -c "from app import app; c = app.test_client(); assert c.get('/').status_code == 200; assert c.get('/demo').status_code == 200; assert c.get('/demo/dati').status_code == 200; print('Smoke test OK')"
+
+      - name: Aggiorna e ricarica PythonAnywhere
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$DEPLOY_TOKEN" ]; then
+            echo "Secret DEPLOY_TOKEN non configurato: salto il deploy automatico."
+            exit 0
+          fi
+          curl -fsS -X POST "https://aleben.pythonanywhere.com/_deploy" \
+            -H "X-Deploy-Token: ${DEPLOY_TOKEN}"

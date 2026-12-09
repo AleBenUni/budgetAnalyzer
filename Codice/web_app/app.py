@@ -1,7 +1,11 @@
 """Web app Flask + HTMX (stateless) per budgetAnalyzer."""
 
+import hmac
+import os
+from pathlib import Path
+import subprocess
 from uuid import uuid4
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, jsonify, redirect, render_template, request, url_for
 
 from engine import (
     SECTIONS,
@@ -296,6 +300,34 @@ def ripristina():
     state = get_demo_state() if mode == "demo" else get_empty_state()
     ctx = _build_context(state["rows"], state["params"], [], mode=mode, auto_calc=True, families=state["families"])
     return render_template("partials/workspace.html", **ctx)
+
+
+@app.route("/_deploy", methods=["POST"])
+def deploy_webhook():
+    """Aggiorna il repo da GitHub e ricarica la web app su PythonAnywhere."""
+    expected = os.environ.get("DEPLOY_TOKEN", "").strip()
+    provided = request.headers.get("X-Deploy-Token", "").strip()
+    if not expected or not hmac.compare_digest(provided, expected):
+        return jsonify({"ok": False, "error": "Forbidden"}), 403
+
+    repo_dir = Path(__file__).resolve().parents[2]
+    res = subprocess.run(
+        ["git", "pull", "--ff-only"],
+        cwd=str(repo_dir),
+        capture_output=True,
+        text=True,
+        timeout=45,
+    )
+    if res.returncode != 0:
+        return jsonify({"ok": False, "error": (res.stderr or res.stdout).strip()}), 500
+
+    wsgi_path = os.environ.get("WSGI_PATH", "/var/www/aleben_pythonanywhere_com_wsgi.py")
+    reloaded = False
+    if os.path.exists(wsgi_path):
+        os.utime(wsgi_path, None)
+        reloaded = True
+
+    return jsonify({"ok": True, "git": res.stdout.strip(), "reloaded": reloaded})
 
 
 if __name__ == "__main__":
