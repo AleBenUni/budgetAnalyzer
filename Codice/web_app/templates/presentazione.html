@@ -68,9 +68,13 @@
           <button type="button" class="pres-tab" data-slide="1">2. Ponte EBITDA</button>
           <button type="button" class="pres-tab" data-slide="2">3. Famiglie</button>
           <button type="button" class="pres-tab" data-slide="3">4. Energia &amp; Costi</button>
+          <button type="button" class="pres-tab" data-slide="4">5. Azioni</button>
         </nav>
 
         <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-secondario btn-sm" onclick="window.print()">
+            PDF / Stampa
+          </button>
           <button type="submit" form="pres-state-form" class="btn btn-secondario btn-sm">
             Modifica dati
           </button>
@@ -250,21 +254,58 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- SLIDE 3: FAMIGLIE (Δ VOLUME vs Δ PREZZO)                  -->
+      <!-- SLIDE 3: FAMIGLIE (Δ VOLUME, Δ PREZZO, Δ COSTO MP)        -->
       <!-- ========================================================= -->
       <section class="pres-slide" data-slide-panel="2">
         <div class="pres-slide-head">
           <div>
             <h1 class="pres-title">Analisi Commerciale per Famiglia</h1>
-            <p class="pres-subtitle mb-0">Scomposizione dello scostamento Ricavi tra Effetto Volume e Effetto Prezzo</p>
+            <p class="pres-subtitle mb-0">
+              {% if pres.slide3.has_cost_eff %}
+              Scomposizione tra Effetto Volume, Effetto Prezzo, Effetto Costo Unitario MP e Δ Margine MP
+              {% else %}
+              Scomposizione dello scostamento Ricavi tra Effetto Volume e Effetto Prezzo
+              {% endif %}
+            </p>
           </div>
           <div class="pres-legend">
             <span><span class="pres-dot pres-dot-vol"></span> Δ Volume (€)</span>
             <span><span class="pres-dot pres-dot-price"></span> Δ Prezzo (€)</span>
+            {% if pres.slide3.has_cost_eff %}
+            <span><span class="pres-dot pres-dot-teal"></span> Δ Costo u. MP (€)</span>
+            {% endif %}
           </div>
         </div>
 
-        <!-- 3 Statistiche sintetiche -->
+        <!-- Statistiche sintetiche -->
+        {% if pres.slide3.has_cost_eff %}
+        <div class="row g-3">
+          <div class="col-6 lg:col-3">
+            <div class="pres-mini-stat">
+              <span class="muted-text fs-sm">Effetto Volume</span>
+              <strong class="pres-mini-val {{ pres.slide3.tot_dvol_css }}">{{ pres.slide3.tot_dvol }}</strong>
+            </div>
+          </div>
+          <div class="col-6 lg:col-3">
+            <div class="pres-mini-stat">
+              <span class="muted-text fs-sm">Effetto Prezzo</span>
+              <strong class="pres-mini-val {{ pres.slide3.tot_dprice_css }}">{{ pres.slide3.tot_dprice }}</strong>
+            </div>
+          </div>
+          <div class="col-6 lg:col-3">
+            <div class="pres-mini-stat">
+              <span class="muted-text fs-sm">Effetto Costo u. MP</span>
+              <strong class="pres-mini-val {{ pres.slide3.tot_dcost_css }}">{{ pres.slide3.tot_dcost }}</strong>
+            </div>
+          </div>
+          <div class="col-6 lg:col-3">
+            <div class="pres-mini-stat">
+              <span class="muted-text fs-sm">Δ Margine MP Famiglie</span>
+              <strong class="pres-mini-val {{ pres.slide3.tot_dmarg_css }}">{{ pres.slide3.tot_dmarg }}</strong>
+            </div>
+          </div>
+        </div>
+        {% else %}
         <div class="row g-3">
           <div class="col-4">
             <div class="pres-mini-stat">
@@ -290,12 +331,13 @@
             </div>
           </div>
         </div>
+        {% endif %}
 
-        <!-- Grafico Divergente Δ Volume vs Δ Prezzo -->
+        <!-- Grafico Divergente Δ Volume, Δ Prezzo e Δ Costo u. MP -->
         <div class="pres-card pres-grow-card d-flex flex-column">
           {% if pres.slide3.has_fams %}
           <div class="pres-svg-wrap">
-            <svg viewBox="0 0 820 300" class="pres-svg" role="img" aria-label="Scomposizione Volume e Prezzo per famiglia">
+            <svg viewBox="0 0 820 {{ 306 if pres.slide3.has_cost_eff else 300 }}" class="pres-svg" role="img" aria-label="Scomposizione Volume, Prezzo e Costo MP per famiglia">
               <line x1="48" y1="{{ pres.slide3.zero_y }}" x2="795" y2="{{ pres.slide3.zero_y }}" class="pres-zero-line" />
               <text x="40" y="{{ pres.slide3.zero_y + 4 }}" text-anchor="end" class="pres-axis-tick">0</text>
 
@@ -314,10 +356,24 @@
               {% endif %}
               <text x="{{ b.txt_price_x }}" y="{{ b.txt_price_y }}" text-anchor="{{ b.anc_price }}" class="pres-bar-val-amber">{{ b.lbl_price }}</text>
 
+              {% if pres.slide3.has_cost_eff %}
+              {% if b.h_cost > 0 %}
+              <rect x="{{ b.x_cost }}" y="{{ b.y_cost }}" width="{{ b.bw }}" height="{{ b.h_cost }}" rx="3" class="pres-bar-teal">
+                <title>{{ b.label }} Δ Costo u. MP: {{ fmt(b.dcost) }} €</title>
+              </rect>
+              {% endif %}
+              <text x="{{ b.txt_cost_x }}" y="{{ b.txt_cost_y }}" text-anchor="{{ b.anc_cost }}" class="pres-bar-val-teal">{{ b.lbl_cost }}</text>
+              <text x="{{ b.cx }}" y="276" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+              <text x="{{ b.cx }}" y="294" text-anchor="middle" class="pres-cat-sub {{ b.dmarg_cls }}">Δ Marg: {{ b.dmarg_lbl }}</text>
+              {% else %}
               <text x="{{ b.cx }}" y="282" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+              {% endif %}
               {% endfor %}
             </svg>
           </div>
+          {% if pres.slide3.reconcile_note %}
+          <div class="pres-reconcile">{{ pres.slide3.reconcile_note }}</div>
+          {% endif %}
           {% else %}
           <div class="d-flex flex-column justify-content-center align-items-center text-center my-auto py-4">
             <div class="fw-semibold mb-1">Nessuna famiglia di prodotto inserita</div>
@@ -336,27 +392,28 @@
         <div class="pres-slide-head">
           <div>
             <h1 class="pres-title">{% if data.mode == 'demo' %}Energia, CO₂ e Volumi di Produzione{% else %}Struttura Costi e Ripartizione Budget{% endif %}</h1>
-            <p class="pres-subtitle mb-0">{% if data.mode == 'demo' %}Driver energetici a Budget e distribuzione dei volumi per famiglia di prodotto{% else %}Incidenza delle principali aree di costo e volumi a Budget{% endif %}</p>
+            <p class="pres-subtitle mb-0">{% if data.mode == 'demo' %}Energia a Consuntivo vs Budget, composizione dei driver energetici e distribuzione dei volumi{% else %}Incidenza delle principali aree di costo e volumi a Budget{% endif %}</p>
           </div>
         </div>
 
-        <!-- 3 Pillole parametri chiave -->
+        <!-- Pillole parametri chiave -->
+        {% set p_col = 'col-6 md:col-3' if pres.slide4.pills|length == 4 else 'col-4' %}
         <div class="row g-3">
           {% for p in pres.slide4.pills %}
-          <div class="col-4">
+          <div class="{{ p_col }}">
             <div class="pres-mini-stat">
               <span class="muted-text fs-sm">{{ p.label }}</span>
-              <strong class="pres-mini-val">{{ p.val }}</strong>
+              <strong class="pres-mini-val {{ p.css }}">{{ p.val }}</strong>
             </div>
           </div>
           {% endfor %}
         </div>
 
-        <!-- Due Card Affiancate: Ciambella Grande + Barre Orizzontali Grandi -->
+        <!-- Due Card Affiancate: Ciambella Grande (+ Consuntivo vs Budget) + Barre Orizzontali Grandi -->
         <div class="row g-3 pres-grow-row">
           <div class="col-12 md:col-6">
-            <div class="pres-card h-100 d-flex flex-column justify-content-between">
-              <div class="pres-card-title">{{ pres.slide4.donut.title }}</div>
+            <div class="pres-card h-100 d-flex flex-column justify-content-between gap-2">
+              <div class="pres-card-title mb-0">{{ pres.slide4.donut.title }}</div>
               <div class="row align-items-center my-auto g-3">
                 <div class="col-5">
                   <svg viewBox="0 0 180 180" class="w-100 pres-donut-svg" role="img" aria-label="{{ pres.slide4.donut.title }}">
@@ -383,7 +440,7 @@
                 </div>
                 <div class="col-7">
                   {% set sw4 = ['pres-dot-vol', 'pres-dot-price', 'pres-dot-teal'] %}
-                  <div class="d-flex flex-column gap-3">
+                  <div class="d-flex flex-column gap-2">
                     {% for r in pres.slide4.donut.rows %}
                     <div class="d-flex justify-content-between align-items-center border-bottom pb-2">
                       <span class="fw-semibold"><span class="pres-dot {{ sw4[loop.index0] }} me-2"></span>{{ r.label }}</span>
@@ -396,6 +453,32 @@
                   </div>
                 </div>
               </div>
+              {% if pres.slide4.en_compare %}
+              <div class="pres-en-compare">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fs-sm fw-bold">Consuntivo vs Budget Energia</span>
+                  <span class="pres-badge pres-badge-{{ pres.slide4.en_compare.css }}">
+                    {{ pres.slide4.en_compare.delta_lbl }}{% if pres.slide4.en_compare.pct_lbl %} ({{ pres.slide4.en_compare.pct_lbl }}){% endif %}
+                  </span>
+                </div>
+                <div class="d-flex flex-column gap-1">
+                  <div class="pres-en-row">
+                    <span class="pres-en-lbl">Consuntivo</span>
+                    <div class="progress rounded-1 pres-en-track">
+                      <div class="progress-bar pres-fill-1" style="width: {{ pres.slide4.en_compare.cons_w }}%;"></div>
+                    </div>
+                    <span class="pres-en-val num">{{ pres.slide4.en_compare.cons_lbl }}</span>
+                  </div>
+                  <div class="pres-en-row">
+                    <span class="pres-en-lbl">Budget</span>
+                    <div class="progress rounded-1 pres-en-track">
+                      <div class="progress-bar pres-fill-bgt" style="width: {{ pres.slide4.en_compare.bgt_w }}%;"></div>
+                    </div>
+                    <span class="pres-en-val num">{{ pres.slide4.en_compare.bgt_lbl }}</span>
+                  </div>
+                </div>
+              </div>
+              {% endif %}
             </div>
           </div>
 
@@ -423,6 +506,51 @@
         <div class="pres-insight">{{ pres.slide4.insight }}</div>
       </section>
 
+      <!-- ========================================================= -->
+      <!-- SLIDE 5: CONCLUSIONI E PIANO D'AZIONE                     -->
+      <!-- ========================================================= -->
+      <section class="pres-slide" data-slide-panel="4">
+        <div class="pres-slide-head">
+          <div>
+            <h1 class="pres-title">Conclusioni e Piano d'Azione</h1>
+            <p class="pres-subtitle mb-0">Sintesi dei driver principali e priorità operative per il management</p>
+          </div>
+        </div>
+
+        <!-- 4 KPI riepilogativi -->
+        <div class="row g-3">
+          {% for k in pres.slide5.kpis %}
+          <div class="col-6 lg:col-3">
+            <div class="pres-mini-stat h-100">
+              <span class="muted-text fs-sm">{{ k.label }}</span>
+              <strong class="pres-mini-val {{ k.val_css }}">{{ k.val }}</strong>
+              <span class="fs-sm fw-semibold {{ k.sub_css }}">{{ k.sub }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- 4 Azioni Management (griglia 2x2) -->
+        <div class="row g-3 pres-grow-row">
+          {% for a in pres.slide5.actions %}
+          <div class="col-12 md:col-6">
+            <div class="pres-card pres-action-card h-100 d-flex flex-column justify-content-center gap-3">
+              <div>
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                  <h2 class="pres-card-title mb-0">{{ a.title }}</h2>
+                  <span class="pres-badge {{ a.badge_cls }}">{{ a.priority }}</span>
+                </div>
+                <div class="pres-action-metric">{{ a.metric }}</div>
+              </div>
+              <p class="mb-0 pres-action-body">{{ a.action }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="pres-insight">{{ pres.slide5.insight }}</div>
+      </section>
+
     </main>
 
     <!-- Footer controlli Slide -->
@@ -430,7 +558,7 @@
       <div class="container-fluid px-3 lg:px-4 d-flex justify-content-between align-items-center">
         <button type="button" id="btn-prev" class="btn btn-secondario btn-sm" disabled>← Precedente</button>
         <div class="d-flex align-items-center gap-2 fs-sm muted-text">
-          <span id="slide-counter" class="fw-semibold">Slide 1 / 4</span>
+          <span id="slide-counter" class="fw-semibold">Slide 1 / 5</span>
           <span class="d-none md:d-inline">· Usa le frecce ← →</span>
         </div>
         <button type="button" id="btn-next" class="btn btn-calcola btn-sm">Successiva →</button>
@@ -468,7 +596,7 @@
     document.addEventListener("keydown", e => {
       if (e.key === "ArrowRight" || e.key === "PageDown") showSlide(current + 1);
       else if (e.key === "ArrowLeft" || e.key === "PageUp") showSlide(current - 1);
-      else if (e.key >= "1" && e.key <= "4") showSlide(Number(e.key) - 1);
+      else if (e.key >= "1" && e.key <= String(panels.length)) showSlide(Number(e.key) - 1);
     });
   </script>
 </body>

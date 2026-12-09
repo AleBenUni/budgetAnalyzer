@@ -1,6 +1,6 @@
 # budgetAnalyzer
 
-Web app per il **Controllo di Gestione** (Conto Economico Consuntivo / Budget modificabile, Budget Vendite per Famiglia con cambio USD → EUR e dazio, analisi degli scostamenti e presentazione direzionale a 4 slide) realizzata in **Python (Flask) + HTMX + Bootstrap 6 CSS**.
+Web app per il **Controllo di Gestione** (Conto Economico Consuntivo / Budget modificabile, Budget Vendite per Famiglia con cambio USD → EUR e dazio, analisi degli scostamenti e presentazione direzionale a 5 slide esportabile in PDF) realizzata in **Python (Flask) + HTMX + Bootstrap 6 CSS**.
 
 ## Struttura del repository
 
@@ -21,7 +21,7 @@ budgetAnalyzer/
 │       │   └── style.css          # Foglio di stile web app + Presentazione (temi Auto / Chiaro / Scuro)
 │       └── templates/
 │           ├── index.html         # Editor completo (CE + Calcolo + Famiglie + Scostamenti + Grafici)
-│           ├── presentazione.html # Presentazione direzionale a 4 slide (100vh, zero scroll)
+│           ├── presentazione.html # Presentazione direzionale a 5 slide (100vh, zero scroll, stampa PDF)
 │           └── partials/          # Frammenti HTMX aggiornati senza reload
 └── Documenti/
     ├── README.md                  # Link diretto al file Excel online e istruzioni sync
@@ -30,9 +30,9 @@ budgetAnalyzer/
 
 ## Percorsi della web app
 
-- **`/demo`**: apre direttamente la **Presentazione direzionale a 4 Slide** precompilata con i dati di **FAR Polymers s.r.l. (2022)** (*1. Sintesi KPI & Margini*, *2. Ponte EBITDA Waterfall*, *3. Famiglie Δ Volume vs Δ Prezzo*, *4. Energia & Costi*), navigabile con tab, pulsanti e frecce `←` / `→`.
+- **`/demo`**: apre direttamente la **Presentazione direzionale a 5 Slide** precompilata con i dati di **FAR Polymers s.r.l. (2022)** (*1. Sintesi KPI & Margini*, *2. Ponte EBITDA Waterfall*, *3. Famiglie: Volume, Prezzo, Costo u. MP e Margine*, *4. Energia Consuntivo vs Budget & Volumi*, *5. Conclusioni e Piano d'Azione*), navigabile con tab, pulsanti, frecce `←` / `→` ed esportabile in PDF tramite **PDF / Stampa**.
 - **`/demo/dati`**: apre l'editor completo di FAR Polymers (raggiungibile anche dal pulsante **Modifica dati** nella Presentazione, preservando eventuali modifiche).
-- **`/`**: versione generica vuota per costruire e simulare il Conto Economico di qualsiasi azienda, con il pulsante **Apri Presentazione ▶** per proiettare le 4 slide sui propri dati.
+- **`/`**: versione generica vuota per costruire e simulare il Conto Economico di qualsiasi azienda, con il pulsante **Apri Presentazione ▶** per proiettare le 5 slide sui propri dati.
 
 ## Excel di riferimento (Google Sheets / Drive)
 
