@@ -328,25 +328,26 @@
         {% if pres.slide3.has_cost_eff %}
         <div class="row g-3">
           <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat">
-              <span class="muted-text fs-sm">Effetto Volume</span>
+            <div class="pres-mini-stat h-100">
+              <span class="muted-text fs-sm">Effetto Volume + Mix</span>
               <strong class="pres-mini-val {{ pres.slide3.tot_dvol_css }}">{{ pres.slide3.tot_dvol }}</strong>
+              {% if pres.slide3.vol_split_sub %}<span class="fs-sm muted-text">{{ pres.slide3.vol_split_sub }}</span>{% endif %}
             </div>
           </div>
           <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat">
+            <div class="pres-mini-stat h-100">
               <span class="muted-text fs-sm">Effetto Prezzo</span>
               <strong class="pres-mini-val {{ pres.slide3.tot_dprice_css }}">{{ pres.slide3.tot_dprice }}</strong>
             </div>
           </div>
           <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat">
+            <div class="pres-mini-stat h-100">
               <span class="muted-text fs-sm">Effetto Costo u. MP</span>
               <strong class="pres-mini-val {{ pres.slide3.tot_dcost_css }}">{{ pres.slide3.tot_dcost }}</strong>
             </div>
           </div>
           <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat">
+            <div class="pres-mini-stat h-100">
               <span class="muted-text fs-sm">Δ Margine MP Famiglie</span>
               <strong class="pres-mini-val {{ pres.slide3.tot_dmarg_css }}">{{ pres.slide3.tot_dmarg }}</strong>
             </div>
@@ -355,19 +356,20 @@
         {% else %}
         <div class="row g-3">
           <div class="col-4">
-            <div class="pres-mini-stat">
-              <span class="muted-text fs-sm">Effetto Volume Totale</span>
+            <div class="pres-mini-stat h-100">
+              <span class="muted-text fs-sm">Effetto Volume + Mix</span>
               <strong class="pres-mini-val {{ pres.slide3.tot_dvol_css }}">{{ pres.slide3.tot_dvol }}</strong>
+              {% if pres.slide3.vol_split_sub %}<span class="fs-sm muted-text">{{ pres.slide3.vol_split_sub }}</span>{% endif %}
             </div>
           </div>
           <div class="col-4">
-            <div class="pres-mini-stat">
+            <div class="pres-mini-stat h-100">
               <span class="muted-text fs-sm">Effetto Prezzo Totale</span>
               <strong class="pres-mini-val {{ pres.slide3.tot_dprice_css }}">{{ pres.slide3.tot_dprice }}</strong>
             </div>
           </div>
           <div class="col-4">
-            <div class="pres-mini-stat">
+            <div class="pres-mini-stat h-100">
               {% if pres.slide3.emulsioni_bgt is not none %}
               <span class="muted-text fs-sm">Emulsioni (Bgt → Cons)</span>
               <strong class="pres-mini-val">{{ fmt(pres.slide3.emulsioni_bgt, 0) }} → {{ fmt(pres.slide3.emulsioni_cons, 0) }} t</strong>

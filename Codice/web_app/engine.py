@@ -1154,7 +1154,17 @@ def compute_presentation(data):
 
     has_fams = len(fam_items) > 0
     has_cost_eff = any(x["c_cons"] > 0.005 for x in fam_items)
+    tot_q_bgt_raw = sum(x["q_bgt"] for x in fam_items)
+    tot_q_cons_raw = sum(x["q_cons"] for x in fam_items)
     for x in fam_items:
+        if tot_q_bgt_raw > 0 and x["q_bgt"] > 0:
+            p_bgt_u = x["r_bgt"] / x["q_bgt"]
+            bgt_vol_eff = tot_q_cons_raw * p_bgt_u * (x["q_bgt"] / tot_q_bgt_raw)
+            x["dvol_puro"] = round(bgt_vol_eff - x["r_bgt"], 2)
+            x["dmix"] = round(x["dvol"] - x["dvol_puro"], 2)
+        else:
+            x["dvol_puro"] = 0.0
+            x["dmix"] = 0.0
         if has_cost_eff and x["q_bgt"] > 0 and x["q_cons"] > 0:
             cb_u = x["c_bgt"] / x["q_bgt"]
             cc_u = x["c_cons"] / x["q_cons"]
@@ -1165,12 +1175,15 @@ def compute_presentation(data):
             x["dmarg"] = x["dr"]
 
     tot_dvol = round(sum(x["dvol"] for x in fam_items), 2)
+    tot_dvol_puro = round(sum(x["dvol_puro"] for x in fam_items), 2)
+    tot_dmix = round(sum(x["dmix"] for x in fam_items), 2)
     tot_dprice = round(sum(x["dprice"] for x in fam_items), 2)
     tot_dcost = round(sum(x["dcost"] for x in fam_items), 2)
     tot_dmarg = round(sum(x["dmarg"] for x in fam_items), 2)
     tot_dr = round(sum(x["dr"] for x in fam_items), 2)
-    tot_q_bgt = round(sum(x["q_bgt"] for x in fam_items), 0)
-    tot_q_cons = round(sum(x["q_cons"] for x in fam_items), 0)
+    tot_q_bgt = round(tot_q_bgt_raw, 0)
+    tot_q_cons = round(tot_q_cons_raw, 0)
+    vol_split_sub = f"Vol puro {_signed_short(tot_dvol_puro)} · Mix {_signed_short(tot_dmix)}" if tot_q_bgt_raw > 0 else ""
 
     fam_bars = []
     fy_top, fy_bot = 42.0, 238.0
@@ -1204,7 +1217,11 @@ def compute_presentation(data):
             items.append({"label": "Costo u. MP", "val": f"{format_it(cb_u, 0)} → {format_it(cc_u, 0)} €/t ({_signed_short(item['dcost'], True)})", "css": "pos" if item["dcost"] >= 0 else "neg"})
             items.append({"label": "Margine MP", "val": f"{_short_eur(mb, True)} → {_short_eur(mc, True)} ({_signed_short(item['dmarg'], True)})", "css": "pos" if item["dmarg"] >= 0 else "neg"})
         cur_txt = " · Valuta: " + "/".join(sorted(item.get("curs") or {"EUR"}))
-        return {"title": item["label"], "sub": f"Δ Vol {_signed_short(item['dvol'], True)} · Δ Prz {_signed_short(item['dprice'], True)}{cur_txt}", "items": items}
+        vol_txt = (
+            f"Vol puro {_signed_short(item['dvol_puro'])} · Mix {_signed_short(item['dmix'])}"
+            if tot_q_bgt_raw > 0 else f"Δ Vol {_signed_short(item['dvol'], True)}"
+        )
+        return {"title": item["label"], "sub": f"{vol_txt} · Δ Prz {_signed_short(item['dprice'], True)}{cur_txt}", "items": items}
 
     fam_zero_y = _f_y(0.0)
     marg_bars = []
@@ -1550,6 +1567,7 @@ def compute_presentation(data):
             "has_fams": has_fams, "has_cost_eff": has_cost_eff, "zero_y": fam_zero_y, "bars": fam_bars,
             "marg_ticks": marg_ticks, "marg_bars": marg_bars, "marg_mode_label": marg_mode_label,
             "tot_dvol": _signed_short(tot_dvol, True), "tot_dvol_css": "pos" if tot_dvol > 0 else ("neg" if tot_dvol < 0 else "neutral"),
+            "vol_split_sub": vol_split_sub,
             "tot_dprice": _signed_short(tot_dprice, True), "tot_dprice_css": "pos" if tot_dprice > 0 else ("neg" if tot_dprice < 0 else "neutral"),
             "tot_dcost": _signed_short(tot_dcost, True), "tot_dcost_css": "pos" if tot_dcost > 0 else ("neg" if tot_dcost < 0 else "neutral"),
             "tot_dmarg": _signed_short(tot_dmarg, True), "tot_dmarg_css": "pos" if tot_dmarg > 0 else ("neg" if tot_dmarg < 0 else "neutral"),
