@@ -262,10 +262,19 @@
           </div>
         </div>
 
-        <!-- Waterfall SVG Grande -->
+        <!-- Waterfall SVG Grande (+ Vista Budget Flessibile) -->
         <div class="pres-card pres-grow-card d-flex flex-column">
+          {% if pres.slide2.flex %}
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+            <div id="s2-chart-title" class="pres-card-title mb-0" data-title-ce="Ponte EBITDA per Macro-Voce CE" data-title-flex="Ponte EBITDA — Budget Flessibile (Δ Volume · Δ Mix · Δ Prezzo)">Ponte EBITDA per Macro-Voce CE</div>
+            <div class="pres-toggle" role="group" aria-label="Modalità ponte EBITDA">
+              <button type="button" class="pres-toggle-btn active" data-s2-mode="ce">Per Voce CE</button>
+              <button type="button" class="pres-toggle-btn" data-s2-mode="flex">Budget Flessibile</button>
+            </div>
+          </div>
+          {% endif %}
           <div class="pres-svg-wrap">
-            <svg viewBox="0 0 820 305" class="pres-svg" role="img" aria-label="Ponte EBITDA Waterfall">
+            <svg id="s2-svg-ce" viewBox="0 0 820 305" class="pres-svg" role="img" aria-label="Ponte EBITDA Waterfall">
               <!-- Linea di zero -->
               <line x1="48" y1="{{ pres.slide2.zero_y }}" x2="795" y2="{{ pres.slide2.zero_y }}" class="pres-zero-line" />
               <text x="40" y="{{ pres.slide2.zero_y + 4 }}" text-anchor="end" class="pres-axis-tick">0</text>
@@ -287,6 +296,28 @@
               </g>
               {% endfor %}
             </svg>
+
+            {% if pres.slide2.flex %}
+            <svg id="s2-svg-flex" viewBox="0 0 820 305" class="pres-svg d-none" role="img" aria-label="Ponte EBITDA Budget Flessibile">
+              <line x1="48" y1="{{ pres.slide2.flex.zero_y }}" x2="795" y2="{{ pres.slide2.flex.zero_y }}" class="pres-zero-line" />
+              <text x="40" y="{{ pres.slide2.flex.zero_y + 4 }}" text-anchor="end" class="pres-axis-tick">0</text>
+
+              {% for c in pres.slide2.flex.connectors %}
+              <line x1="{{ c.x1 }}" y1="{{ c.y }}" x2="{{ c.x2 }}" y2="{{ c.y }}" class="pres-connector" />
+              {% endfor %}
+
+              {% for b in pres.slide2.flex.bars %}
+              <g class="pres-click-group" tabindex="0" role="button" aria-label="Dettaglio {{ b.label }}" data-drill-target="s2-drill" data-drill='{{ b.drill|tojson }}'>
+                <rect x="{{ b.x - 12 }}" y="24" width="{{ b.w + 24 }}" height="270" fill="transparent" />
+                <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="3" class="{{ b.cls }}">
+                  <title>{{ b.label }}: {{ fmt(b.val) }} € (clicca per dettaglio)</title>
+                </rect>
+                <text x="{{ b.cx }}" y="{{ b.val_y }}" text-anchor="middle" class="{{ b.val_cls }}">{{ b.val_txt }}</text>
+                <text x="{{ b.cx }}" y="288" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+              </g>
+              {% endfor %}
+            </svg>
+            {% endif %}
           </div>
           <div id="s2-drill" class="pres-drill-bar">
             <span class="pres-drill-hint">Clicca su una barra del ponte EBITDA per aprire il dettaglio delle voci principali.</span>
@@ -699,6 +730,18 @@
         document.getElementById("s1-svg-pct").classList.toggle("d-none", mode !== "pct");
         const title = document.getElementById("s1-chart-title");
         title.textContent = mode === "pct" ? title.dataset.titlePct : title.dataset.titleVal;
+      });
+    });
+
+    // Toggle grafici Slide 2 (Per Voce CE vs Budget Flessibile)
+    document.querySelectorAll("[data-s2-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.s2Mode;
+        document.querySelectorAll("[data-s2-mode]").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("s2-svg-ce").classList.toggle("d-none", mode !== "ce");
+        document.getElementById("s2-svg-flex").classList.toggle("d-none", mode !== "flex");
+        const title = document.getElementById("s2-chart-title");
+        if (title) title.textContent = mode === "flex" ? title.dataset.titleFlex : title.dataset.titleCe;
       });
     });
 

@@ -1367,6 +1367,136 @@ def compute_presentation(data):
             f"contro un Effetto Prezzo di {_signed_short(tot_dprice, True)}, per uno scostamento ricavi netto di {_signed_short(tot_dr, True)}."
         )
 
+    # Ponte EBITDA Budget Flessibile (Δ Volume puro -> Δ Mix -> Δ Prezzo/Altro)
+    flex_wf = None
+    if has_fams and tot_q_bgt_raw > 0:
+        vol_ratio = tot_q_cons_raw / tot_q_bgt_raw
+        r_fam_bgt = sum(x["r_bgt"] for x in fam_items)
+        r_vol_eff = r_fam_bgt * vol_ratio
+        r_mix_eff = sum(x["q_cons"] * (x["r_bgt"] / x["q_bgt"]) for x in fam_items if x["q_bgt"] > 0)
+        dv_ric = r_vol_eff - r_fam_bgt
+        dmix_ric = r_mix_eff - r_vol_eff
+
+        b_bgt = totals["B"]["budget"]
+        c_fam_bgt = sum(x["c_bgt"] for x in fam_items)
+        mp_vol_eff = b_bgt * vol_ratio
+        if c_fam_bgt > 0:
+            mp_scale = abs(b_bgt) / c_fam_bgt
+            mp_mix_eff = -sum(x["q_cons"] * (x["c_bgt"] / x["q_bgt"]) for x in fam_items if x["q_bgt"] > 0) * mp_scale
+        else:
+            mp_mix_eff = mp_vol_eff
+        dv_mp = mp_vol_eff - b_bgt
+        dmix_mp = mp_mix_eff - mp_vol_eff
+
+        dv_c = totals["C"]["budget"] * (vol_ratio - 1.0)
+        dv_d = totals["D"]["budget"] * (vol_ratio - 1.0)
+        dmix_d = 0.0
+        if "d_provvigioni" in rows_by_id:
+            prov_bgt = rows_by_id["d_provvigioni"]["budget"]
+            pf_p_slot = next((x for x in fam_items if x["label"] == "PF Polveri"), None)
+            if pf_p_slot and pf_p_slot["q_bgt"] > 0:
+                dmix_d = prov_bgt * (pf_p_slot["q_cons"] / pf_p_slot["q_bgt"] - vol_ratio)
+
+        eb_dv = round(dv_ric + dv_mp + dv_c + dv_d, 2)
+        eb_dmix = round(dmix_ric + dmix_mp + dmix_d, 2)
+        eb_flex_vol = round(eb_bgt + eb_dv, 2)
+        eb_flex_mix = round(eb_flex_vol + eb_dmix, 2)
+        eb_dprz = round(eb_cons - eb_flex_mix, 2)
+
+        dprz_ric = (totals["A"]["consuntivo"] - totals["A"]["budget"]) - dv_ric - dmix_ric
+        dprz_mp = (totals["B"]["consuntivo"] - totals["B"]["budget"]) - dv_mp - dmix_mp
+        dprz_cd = ((totals["C"]["consuntivo"] + totals["D"]["consuntivo"]) - (totals["C"]["budget"] + totals["D"]["budget"])) - dv_c - dv_d - dmix_d
+        dprz_fg = (totals["F"]["consuntivo"] + totals["G"]["consuntivo"]) - (totals["F"]["budget"] + totals["G"]["budget"])
+
+        f_steps = [
+            ("EBITDA Budget", 0.0, eb_bgt, eb_bgt, "anchor_bgt", {
+                "title": f"EBITDA Budget: {_short_eur(eb_bgt, True)}",
+                "sub": f"Volumi Budget: {format_it(tot_q_bgt_raw, 0)} t",
+                "items": [
+                    {"label": "A) Ricavi Bgt", "val": _short_eur(totals["A"]["budget"], True), "css": "neutral"},
+                    {"label": "E) MOL Bgt", "val": _short_eur(totals["E"]["budget"], True), "css": "neutral"},
+                    {"label": "F+G) Fissi Bgt", "val": _short_eur(totals["F"]["budget"] + totals["G"]["budget"], True), "css": "neutral"},
+                ],
+            }),
+            ("Δ Volume puro", eb_bgt, eb_flex_vol, eb_dv, "delta", {
+                "title": f"Δ Volume puro: {_signed_short(eb_dv, True)}",
+                "sub": f"EBITDA a volumi effettivi: {_short_eur(eb_flex_vol, True)} (+{format_it((vol_ratio - 1) * 100, 1)}% ton)",
+                "items": [
+                    {"label": "Ricavi", "val": _signed_short(dv_ric, True), "css": "pos" if dv_ric >= 0 else "neg"},
+                    {"label": "Acquisto MP", "val": _signed_short(dv_mp, True), "css": "pos" if dv_mp >= 0 else "neg"},
+                    {"label": "Variabili (C)", "val": _signed_short(dv_c, True), "css": "pos" if dv_c >= 0 else "neg"},
+                    {"label": "Vendita (D)", "val": _signed_short(dv_d, True), "css": "pos" if dv_d >= 0 else "neg"},
+                ],
+            }),
+            ("Δ Mix prodotti", eb_flex_vol, eb_flex_mix, eb_dmix, "delta", {
+                "title": f"Δ Mix prodotti: {_signed_short(eb_dmix, True)}",
+                "sub": f"EBITDA a mix effettivo: {_short_eur(eb_flex_mix, True)}",
+                "items": [
+                    {"label": "Ricavi (Mix)", "val": _signed_short(dmix_ric, True), "css": "pos" if dmix_ric >= 0 else "neg"},
+                    {"label": "Acquisto MP (Mix)", "val": _signed_short(dmix_mp, True), "css": "pos" if dmix_mp >= 0 else "neg"},
+                    {"label": "Provvigioni (Mix)", "val": _signed_short(dmix_d, True), "css": "pos" if dmix_d >= 0 else "neg"},
+                ],
+            }),
+            ("Δ Prezzo / Altro", eb_flex_mix, eb_cons, eb_dprz, "delta", {
+                "title": f"Δ Prezzo / Costi / Altro: {_signed_short(eb_dprz, True)}",
+                "sub": f"Da {_short_eur(eb_flex_mix, True)} (mix eff.) a {_short_eur(eb_cons, True)} (Cons.)",
+                "items": [
+                    {"label": "Ricavi / Premi", "val": _signed_short(dprz_ric, True), "css": "pos" if dprz_ric >= 0 else "neg"},
+                    {"label": "MP + Scorte", "val": _signed_short(dprz_mp, True), "css": "pos" if dprz_mp >= 0 else "neg"},
+                    {"label": "Energia / Var / Vend", "val": _signed_short(dprz_cd, True), "css": "pos" if dprz_cd >= 0 else "neg"},
+                    {"label": "Fissi (F+G)", "val": _signed_short(dprz_fg, True), "css": "pos" if dprz_fg >= 0 else "neg"},
+                ],
+            }),
+            ("EBITDA Cons.", 0.0, eb_cons, eb_cons, "anchor_cons", {
+                "title": f"EBITDA Consuntivo: {_short_eur(eb_cons, True)}",
+                "sub": f"Scostamento netto: {_signed_short(dh, True)} vs Budget · Netto {_short_eur(totals['NETTO']['consuntivo'], True)}",
+                "items": [
+                    {"label": "Vol + Mix", "val": _signed_short(eb_dv + eb_dmix, True), "css": "pos" if (eb_dv + eb_dmix) >= 0 else "neg"},
+                    {"label": "Prezzo / Altro", "val": _signed_short(eb_dprz, True), "css": "pos" if eb_dprz >= 0 else "neg"},
+                    {"label": "EBITDA Mix Eff.", "val": _short_eur(eb_flex_mix, True), "css": "neutral"},
+                ],
+            }),
+        ]
+
+        f_pts = [0.0] + [p for _, st, en, _, _, _ in f_steps for p in (st, en)]
+        fl_min, fl_max = min(f_pts), max(f_pts)
+        if abs(fl_max - fl_min) < 1e-6:
+            fl_min, fl_max = -100.0, 100.0
+
+        def _fl_y(val):
+            return round(wy_top + (fl_max - val) / (fl_max - fl_min) * wh, 1)
+
+        fl_zero_y = _fl_y(0.0)
+        fl_bars = []
+        for idx, (lbl, st, en, val, kind, drill) in enumerate(f_steps):
+            cx = 122.0 + idx * 144.0
+            y1, y2 = _fl_y(st), _fl_y(en)
+            ry = min(y1, y2)
+            rh = max(3.0, round(abs(y2 - y1), 1))
+            if kind == "anchor_bgt":
+                cls, v_txt = "pres-bar-bgt", _short_eur(val)
+            elif kind == "anchor_cons":
+                cls, v_txt = "pres-bar-cons", _short_eur(val)
+            else:
+                cls = "pres-bar-pos" if val >= 0 else "pres-bar-neg"
+                v_txt = _signed_short(val)
+            fl_bars.append({
+                "label": lbl, "cx": cx, "x": cx - 40.0, "w": 80.0,
+                "y": ry, "h": rh, "cls": cls,
+                "val_txt": v_txt,
+                "val_y": round(ry - 9.0, 1) if val >= 0 else round(ry + rh + 15.0, 1),
+                "val_cls": "pres-val-strong" if kind != "delta" else ("pres-val-pos" if val >= 0 else "pres-val-neg"),
+                "end_y": y2, "val": val, "drill": drill,
+            })
+        fl_connectors = [
+            {"x1": fl_bars[i]["x"] + 80.0, "x2": fl_bars[i + 1]["x"], "y": fl_bars[i]["end_y"]}
+            for i in range(len(fl_bars) - 1)
+        ]
+        flex_wf = {
+            "zero_y": fl_zero_y, "bars": fl_bars, "connectors": fl_connectors,
+            "eb_flex_mix": eb_flex_mix, "eb_flex_mix_lbl": _short_eur(eb_flex_mix, True),
+        }
+
     # --- SLIDE 4: Energia & Struttura Costi (incluso Consuntivo vs Budget Energia su /demo) ---
     ch_en = data["charts"]["energy"]
     ch_bd = data["charts"]["breakdown"]
@@ -1543,8 +1673,12 @@ def compute_presentation(data):
     if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
         s5_insight = "Compila il Conto Economico nel Modello Dati per generare automaticamente il piano d'azione manageriale."
     elif dh < 0:
+        flex_note = (
+            f"volumi e mix avrebbero portato l'EBITDA a {flex_wf['eb_flex_mix_lbl']}; "
+            if flex_wf and flex_wf["eb_flex_mix"] > totals["H"]["budget"] else ""
+        )
         s5_insight = (
-            f"Sintesi direzionale: l'azienda resta in utile ({_short_eur(totals['NETTO']['consuntivo'], True)}), "
+            f"Sintesi direzionale: {flex_note}l'azienda resta in utile ({_short_eur(totals['NETTO']['consuntivo'], True)}), "
             f"ma per riportare l'EBITDA verso il target ({_short_eur(totals['H']['budget'], True)}) servono interventi mirati su spread prezzi/MP, rotazione scorte ed efficienza energetica."
         )
     else:
@@ -1557,6 +1691,7 @@ def compute_presentation(data):
         "slide1": {"kpis": slide1_kpis, "margins": margins, "unit": unit, "ticks": cmp_ticks, "bars": cmp_bars, "pct_ticks": pct_ticks, "pct_bars": pct_bars, "insight": s1_insight},
         "slide2": {
             "zero_y": wf_zero_y, "bars": wf_bars, "connectors": wf_connectors,
+            "flex": flex_wf,
             "best_pos": {"label": best_pos[0], "val": _signed_short(best_pos[1], True)},
             "worst_neg": {"label": worst_neg[0], "val": _signed_short(worst_neg[1], True)},
             "net_delta": _signed_short(dh, True),
