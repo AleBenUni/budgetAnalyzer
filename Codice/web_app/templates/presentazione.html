@@ -679,7 +679,7 @@
     <!-- Footer controlli Slide -->
     <footer class="pres-footer py-2">
       <div class="container-fluid px-3 lg:px-4 d-flex justify-content-between align-items-center">
-        <button type="button" id="btn-prev" class="btn btn-secondario btn-sm" disabled>← Precedente</button>
+        <button type="button" id="btn-prev" class="btn btn-secondario btn-sm invisible" disabled>← Precedente</button>
         <div class="d-flex align-items-center gap-2 fs-sm muted-text">
           <span id="slide-counter" class="fw-semibold">Slide 1 / 5</span>
           <span class="d-none md:d-inline">· Usa le frecce ← →</span>
@@ -708,7 +708,9 @@
       tabs.forEach((t, i) => t.classList.toggle("active", i === current));
       panels.forEach((p, i) => p.classList.toggle("active", i === current));
       btnPrev.disabled = current === 0;
+      btnPrev.classList.toggle("invisible", current === 0);
       btnNext.disabled = current === panels.length - 1;
+      btnNext.classList.toggle("invisible", current === panels.length - 1);
       counter.textContent = `Slide ${current + 1} / ${panels.length}`;
     }
 
