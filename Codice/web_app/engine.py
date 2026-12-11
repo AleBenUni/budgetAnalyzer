@@ -1132,11 +1132,18 @@ def compute_presentation(data):
             slot["r_cons"] += r.get("r_cons", r["q_cons"] * r["p_cons_eur"])
             slot["c_bgt"] += r["cost_bgt"]
             slot["c_cons"] += r.get("cost_cons", 0.0)
-            slot["dvol"] += r["delta_vol"]
-            slot["dprice"] += r["delta_price"]
             slot["dr"] += r["delta_r"]
             slot["curs"].add(r["p_cur"])
             slot["curs"].add(r["c_cur"])
+        for slot in agg:
+            if slot["q_bgt"] > 0 and slot["q_cons"] > 0:
+                p_bgt_u = slot["r_bgt"] / slot["q_bgt"]
+                p_cons_u = slot["r_cons"] / slot["q_cons"]
+                slot["dvol"] = round((slot["q_cons"] - slot["q_bgt"]) * p_bgt_u, 2)
+                slot["dprice"] = round((p_cons_u - p_bgt_u) * slot["q_cons"], 2)
+            else:
+                slot["dvol"] = round(slot["r_cons"] - slot["r_bgt"], 2)
+                slot["dprice"] = 0.0
         fam_items = agg
     else:
         fam_items = [
