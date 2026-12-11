@@ -88,6 +88,7 @@ def _read_form_state():
     f_duties = set(form.getlist("fam_duty"))
     f_qcs = form.getlist("fam_q_cons")
     f_pcs = form.getlist("fam_p_cons")
+    f_ccs = form.getlist("fam_c_cons")
     f_qs = form.getlist("fam_q_bgt")
     f_ps = form.getlist("fam_p_bgt")
     f_cs = form.getlist("fam_c_bgt")
@@ -100,6 +101,7 @@ def _read_form_state():
             "has_duty": f_codes[i] in f_duties,
             "q_cons": f_qcs[i] if i < len(f_qcs) else "0",
             "p_cons": f_pcs[i] if i < len(f_pcs) else "0",
+            "c_cons": f_ccs[i] if i < len(f_ccs) else None,
             "q_bgt": f_qs[i] if i < len(f_qs) else "0",
             "p_bgt": f_ps[i] if i < len(f_ps) else "0",
             "c_bgt": f_cs[i] if i < len(f_cs) else "0",
@@ -219,6 +221,7 @@ def add_famiglia():
         "has_duty": False,
         "q_cons": "0",
         "p_cons": "0",
+        "c_cons": "0",
         "q_bgt": "0",
         "p_bgt": "0",
         "c_bgt": "0",

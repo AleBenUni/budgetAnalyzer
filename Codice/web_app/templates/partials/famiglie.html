@@ -13,14 +13,15 @@
         <thead>
           <tr class="riga-evidenziata">
             <th class="col-fam-nome">Famiglia</th>
-            <th class="num col-fam-input">Q.tà Cons (t)</th>
-            <th class="num col-fam-input">P. Cons (€/t)</th>
-            <th class="num col-fam-input">Q.tà Bgt (t)</th>
-            <th class="num col-fam-cur-input">P. Bgt (/t)</th>
-            <th class="num col-fam-cur-input">C. Bgt (/t)</th>
+            <th class="num col-fam-input">{{ 'Q.tà Cons (t)' if data.mode == 'demo' else 'Q.tà Cons' }}</th>
+            <th class="num col-fam-input">{{ 'P. Cons (€/t)' if data.mode == 'demo' else 'P. Cons (€/u)' }}</th>
+            <th class="num col-fam-input" title="Costo variabile unitario a Consuntivo (es. MP o MP+MOD)">{{ 'C. Cons (€/t)' if data.mode == 'demo' else 'C. Cons (€/u)' }}</th>
+            <th class="num col-fam-input">{{ 'Q.tà Bgt (t)' if data.mode == 'demo' else 'Q.tà Bgt' }}</th>
+            <th class="num col-fam-cur-input">{{ 'P. Bgt (/t)' if data.mode == 'demo' else 'P. Bgt (/u)' }}</th>
+            <th class="num col-fam-cur-input" title="Costo variabile unitario a Budget (es. MP o MP+MOD)">{{ 'C. Bgt (/t)' if data.mode == 'demo' else 'C. Bgt (/u)' }}</th>
             <th class="col-fam-dazio text-center" title="Applica Dazio MP (%) al costo">Dazio</th>
             <th class="num col-fam-tot">Ricavi Bgt (€)</th>
-            <th class="num col-fam-tot">Costi MP Bgt (€)</th>
+            <th class="num col-fam-tot">{{ 'Costi MP Bgt (€)' if data.mode == 'demo' else 'Costi Var. Bgt (€)' }}</th>
             <th class="col-azioni" title="Rimuovi famiglia"></th>
           </tr>
         </thead>
@@ -40,6 +41,11 @@
             </td>
             <td>
               <input type="text" class="input-cell num" data-unsigned="1" name="fam_p_cons" value="{{ fmt(f.p_cons, 2) }}" aria-label="Prezzo Consuntivo {{ f.code }}"
+                hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
+                hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
+            </td>
+            <td>
+              <input type="text" class="input-cell num" data-unsigned="1" name="fam_c_cons" value="{{ fmt(f.c_cons, 2) }}" aria-label="Costo Consuntivo {{ f.code }}"
                 hx-post="/calcola" hx-include="#ce-form" hx-swap="none"
                 hx-trigger="change[document.getElementById('auto-calcolo')?.checked], keydown[key=='Enter' && document.getElementById('auto-calcolo')?.checked]" />
             </td>
@@ -88,14 +94,14 @@
           </tr>
           {% endfor %}
           <tr class="riga-aggiungi">
-            <td colspan="10">
+            <td colspan="11">
               <button type="button" class="btn-add-row"
                 hx-post="/famiglia/add" hx-include="#ce-form" hx-target="#ce-workspace" hx-swap="outerHTML">+ Aggiungi famiglia</button>
             </td>
           </tr>
           <tr class="riga-evidenziata">
             <td>Totale Famiglie</td>
-            <td colspan="2" class="num muted-text">
+            <td colspan="3" class="num muted-text">
               {% if data.families.emulsioni_bgt is not none %}
               Emulsioni Bgt: <span id="fam-tot-em">{{ fmt(data.families.emulsioni_bgt, 0) }}</span> t
               {% endif %}

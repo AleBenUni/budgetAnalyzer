@@ -383,20 +383,26 @@ def apply_families(rows, params, families, mode="empty"):
                 by_id[row_id]["budget"] = val
         return updated_rows, updated_params, energy
 
-    # Modalità generica (/): scrive totale Ricavi Bgt su prima riga A e -Costi MP Bgt su prima riga B
+    # Modalità generica (/): scrive totale Ricavi su prima riga A e -Costi Variabili su prima riga B (Budget + Consuntivo se compilati)
     updated_params["prodotti_venduti_t"] = round(sum(v[0] for v in eff.values()), 2)
     tot_rev = round(sum(v[2] for v in eff.values()), 2)
+    tot_rev_cons = round(sum(v[4] for v in eff.values()), 2)
     tot_cost_neg = round(-tot_cost, 2)
+    tot_cost_cons_neg = round(-sum(eff[f["code"]][1] * f["c_cons"] for f in families), 2)
     first_a = next((r for r in updated_rows if r["section"] == "A"), None)
     first_b = next((r for r in updated_rows if r["section"] == "B"), None)
     if first_a is not None:
         first_a["budget"] = tot_rev
-    elif tot_rev:
-        updated_rows.insert(0, {"id": "row_a_auto", "section": "A", "voce": "Ricavi vendite", "consuntivo": 0.0, "budget": tot_rev, "note": "Da famiglie"})
+        if tot_rev_cons > 0:
+            first_a["consuntivo"] = tot_rev_cons
+    elif tot_rev or tot_rev_cons:
+        updated_rows.insert(0, {"id": "row_a_auto", "section": "A", "voce": "Ricavi vendite", "consuntivo": tot_rev_cons, "budget": tot_rev, "note": "Da famiglie"})
     if first_b is not None:
         first_b["budget"] = tot_cost_neg
-    elif tot_cost_neg:
-        updated_rows.append({"id": "row_b_auto", "section": "B", "voce": "Acquisto materie prime", "consuntivo": 0.0, "budget": tot_cost_neg, "note": "Da famiglie"})
+        if tot_cost_cons_neg < 0:
+            first_b["consuntivo"] = tot_cost_cons_neg
+    elif tot_cost_neg or tot_cost_cons_neg:
+        updated_rows.append({"id": "row_b_auto", "section": "B", "voce": "Costi variabili / MP", "consuntivo": tot_cost_cons_neg, "budget": tot_cost_neg, "note": "Da famiglie"})
     return updated_rows, updated_params, compute_energy(updated_params, mode=mode)
 
 
