@@ -418,7 +418,7 @@
         <div class="pres-card pres-grow-card d-flex flex-column">
           {% if pres.slide3.has_fams %}
           <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-            <div id="s3-chart-title" class="pres-card-title mb-0" data-title-decomp="Scomposizione Scostamenti per Famiglia" data-title-marg="{{ pres.slide3.marg_mode_label }} — Consuntivo vs Budget per Famiglia">Scomposizione Scostamenti per Famiglia</div>
+            <div id="s3-chart-title" class="pres-card-title mb-0" data-title-decomp="Scomposizione Scostamenti per Famiglia (Effetto Volume, Prezzo e Costo MP)" data-title-marg="{{ 'Margine MP = Ricavi − Costo Materie Prime (Consuntivo vs Budget)' if pres.slide3.has_cost_eff else 'Ricavi per Famiglia — Consuntivo vs Budget (€)' }}">Scomposizione Scostamenti per Famiglia (Effetto Volume, Prezzo e Costo MP)</div>
             <div class="pres-toggle" role="group" aria-label="Modalità grafico Slide 3">
               <button type="button" class="pres-toggle-btn active" data-s3-mode="decomp">Scomposizione</button>
               <button type="button" class="pres-toggle-btn" data-s3-mode="marg">{{ pres.slide3.marg_mode_label }}</button>
@@ -492,7 +492,7 @@
             </svg>
           </div>
           <div id="s3-drill" class="pres-drill-bar">
-            <span class="pres-drill-hint">Clicca su una famiglia nel grafico per vedere volumi, prezzi medi, costi unitari MP e margine.</span>
+            <span class="pres-drill-hint">Clicca su una famiglia nel grafico per vedere volumi, prezzi medi, costi unitari MP e Margine MP (Ricavi − Costo MP).</span>
           </div>
           {% if pres.slide3.reconcile_note %}
           <div class="pres-reconcile">{{ pres.slide3.reconcile_note }}</div>
