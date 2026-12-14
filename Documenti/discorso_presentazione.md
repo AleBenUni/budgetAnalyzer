@@ -22,7 +22,7 @@ Per capire cosa ha causato il calo dell'EBITDA da `1,97` a `1,37 milioni €` (`
 ## 3. Analisi Commerciale per Famiglia (L'andamento dei 5 prodotti)
 Scomponendo i risultati nelle cinque linee di prodotto aziendali emergono andamenti molto diversi:
 
-- **Polveri (Motore della crescita):** i volumi balzano del `+27,5%`. Il prezzo medio di vendita è sceso parecchio, ma il costo delle materie prime è calato quasi allo stesso ritmo. Grazie ai grandi volumi, il margine MP ha retto bene (scendendo solo di `603 mila €`, da `12,30` a `11,70 milioni €`).
+- **Polveri (Motore della crescita):** i volumi balzano del `+27,5%` (`+4.018 t`). Il prezzo medio di vendita è sceso parecchio (`-16,26 M€`), ma il costo unitario delle materie prime è calato quasi allo stesso ritmo (`+12,27 M€`). I volumi extra generano `+3,38 M€` di margine (ricavi `+12,01 M€` meno il costo MP delle tonnellate in più `-8,63 M€`), quindi il margine MP regge benissimo e scende solo di `603 mila €` (da `12,30` a `11,70 milioni €`).
 - **Acriliche (Il punto critico):** le quantità vendute sono rimaste stabili, ma i prezzi di vendita sono calati più del doppio rispetto al costo delle materie prime (`-207 €/t` contro `-97 €/t`). Questa forbice ha bruciato `1,04 milioni €` di margine.
 - **Viniliche (La nota positiva):** qui il costo delle materie prime è sceso più dei prezzi di vendita, permettendo di guadagnare `+220,6 mila €` di margine in più rispetto al previsto.
 - **Conto Lavorazione e Materie Prime:** le lavorazioni per conto terzi hanno perso `609 mila €` chiudendo leggermente in negativo (`-27,6 mila €`), mentre la rivendita di materie prime ha aggiunto `+96,6 mila €`.
@@ -30,10 +30,10 @@ Scomponendo i risultati nelle cinque linee di prodotto aziendali emergono andame
 ---
 
 ## 4. Energia, CO₂ e Volumi di Produzione (Attenzione al perimetro CO₂)
-Nel 2022 la bolletta energetica è arrivata a `5,17 milioni €` (`+3,5%` rispetto al budget di `4,99 milioni €` e `+30,8%` rispetto al 2021) e rappresenta quasi il `90%` di tutti i costi variabili di produzione (`56,5%` metano, `32,2%` elettricità).
+Nel 2022 la bolletta energetica è arrivata a `5,17 milioni €` (`175 mila €` di spesa in più rispetto al budget di `4,99 milioni €`, cioè `+3,5%` di costo = scostamento negativo di `-175,0 mila €` sul risultato, e `+30,8%` rispetto al 2021) e rappresenta quasi il `90%` di tutti i costi variabili di produzione (`56,5%` metano, `32,2%` elettricità).
 
 - **Il peso della CO₂ (differenza di perimetro):** nel budget `2022` è incluso il costo dei permessi per le emissioni di CO₂ (`564,9 mila €`, l'`11,3%` della spesa energetica: `75%` quote gratuite e `25%` acquistate sul mercato in base al vapore prodotto), mentre **nel consuntivo di `5,17 milioni €` la CO₂ non è contabilizzata**.
-- **Confronto omogeneo sui volumi:** produrre `1` tonnellata di Polveri richiede a monte `1,67` tonnellate di emulsioni liquide più il gas per l'essiccazione, portando le emulsioni prodotte a `+15,7%`. L'aumento contenuto del `+3,5%` è solo apparente e dipende dall'assenza della CO₂ nel consuntivo: a parità di perimetro (senza CO₂), la spesa energetica cresce da `4,43` a `5,17 milioni €` (**`+16,7%`**), sostanzialmente in linea con la crescita produttiva (`+15,7%` emulsioni), con un solo lieve effetto scala sui consumi elettrici fissi dei servizi generali. Includendo la CO₂ ai volumi effettivi (`~643 mila €`), la spesa complessiva salirebbe a `5,81 milioni €`.
+- **Confronto omogeneo sui volumi:** produrre `1` tonnellata di Polveri richiede a monte `1,67` tonnellate di emulsioni liquide più il gas per l'essiccazione, portando le emulsioni prodotte a `+15,7%`. L'aumento contenuto del `+3,5%` è solo apparente e dipende dall'assenza della CO₂ nel consuntivo: a parità di perimetro (senza CO₂), la spesa energetica cresce da `4,43` a `5,17 milioni €` (**`+16,7%`**), sostanzialmente in linea con la crescita produttiva (`+15,7%` emulsioni; costo unitario da `129,5` a `134,1 €/t`, `+3,5%`). Includendo la CO₂ ai volumi effettivi (`~643 mila €`), la spesa complessiva salirebbe a `5,81 milioni €`.
 
 ---
 
