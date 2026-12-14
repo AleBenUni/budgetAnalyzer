@@ -611,22 +611,25 @@
           {% endfor %}
         </div>
 
-        <!-- 4 Azioni Management (griglia 2x2) -->
-        <div class="row g-3 pres-grow-row">
-          {% for a in pres.slide5.actions %}
-          <div class="col-12 md:col-6">
-            <div class="pres-card pres-action-card h-100 d-flex flex-column justify-content-center gap-3">
-              <div>
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                  <h2 class="pres-card-title mb-0">{{ a.title }}</h2>
+        <!-- 4 Leve Management (roadmap orizzontale 4 colonne) -->
+        <div class="pres-roadmap">
+          <div class="pres-roadmap-line" aria-hidden="true"></div>
+          <div class="pres-roadmap-grid">
+            {% for a in pres.slide5.actions %}
+            <div class="pres-step-col">
+              <div class="pres-step-node">{{ '%02d'|format(loop.index) }}</div>
+              <div class="pres-step-stem" aria-hidden="true"></div>
+              <div class="pres-step-card">
+                <div class="pres-step-top">
                   <span class="pres-badge {{ a.badge_cls }}">{{ a.priority }}</span>
                 </div>
+                <h2 class="pres-step-title">{{ a.title }}</h2>
                 <div class="pres-action-metric">{{ a.metric }}</div>
+                <p class="pres-action-body">{{ a.action }}</p>
               </div>
-              <p class="mb-0 pres-action-body">{{ a.action }}</p>
             </div>
+            {% endfor %}
           </div>
-          {% endfor %}
         </div>
 
         <div class="pres-insight">{{ pres.slide5.insight }}</div>
@@ -659,23 +662,26 @@
           {% endfor %}
         </div>
 
-        <!-- 4 Schede Rischio & Mitigazione (griglia 2x2) -->
-        <div class="row g-3 pres-grow-row">
-          {% for r in pres.slide6.risks %}
-          <div class="col-12 md:col-6">
-            <div class="pres-card pres-risk-card pres-risk-{{ r.sev }} h-100 d-flex flex-column justify-content-center gap-2">
-              <div>
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                  <h2 class="pres-card-title mb-0">{{ r.title }}</h2>
+        <!-- 4 Rischi & Mitigazioni (roadmap orizzontale 4 colonne) -->
+        <div class="pres-roadmap">
+          <div class="pres-roadmap-line" aria-hidden="true"></div>
+          <div class="pres-roadmap-grid">
+            {% for r in pres.slide6.risks %}
+            <div class="pres-step-col pres-step-{{ r.sev }}">
+              <div class="pres-step-node">{{ '%02d'|format(loop.index) }}</div>
+              <div class="pres-step-stem" aria-hidden="true"></div>
+              <div class="pres-step-card">
+                <div class="pres-step-top">
                   <span class="pres-badge {{ r.level_cls }}">{{ r.level }}</span>
                 </div>
-                <div class="pres-risk-origin mb-2">{{ r.origin }}</div>
+                <h2 class="pres-step-title">{{ r.title }}</h2>
+                <div class="pres-risk-origin">{{ r.origin }}</div>
                 <div class="pres-action-metric">{{ r.impact }}</div>
+                <p class="pres-risk-mit"><strong>Mitigazione:</strong> {{ r.mitigation }}</p>
               </div>
-              <p class="mb-0 pres-risk-mit"><strong>Mitigazione:</strong> {{ r.mitigation }}</p>
             </div>
+            {% endfor %}
           </div>
-          {% endfor %}
         </div>
 
         <div class="pres-insight">{{ pres.slide6.insight }}</div>

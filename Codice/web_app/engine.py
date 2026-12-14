@@ -1744,7 +1744,7 @@ def compute_presentation(data):
         s5_actions.append({
             "priority": "Priorità Alta" if tot_dmarg < 0 else "Opportunità",
             "badge_cls": "pres-badge-neg" if tot_dmarg < 0 else "pres-badge-pos",
-            "title": "1. Pricing, Spread e Mix Prodotti",
+            "title": "Pricing, Spread e Mix Prodotti",
             "metric": f"Area critica: {worst_m['label']} ({_signed_short(worst_m['dmarg'], True)} margine) · Migliore: {best_m['label']} ({_signed_short(best_m['dmarg'], True)})",
             "action": "Difendere lo spread tra listini e materie prime rivedendo i prezzi sulle famiglie in perdita di margine e concentrando la capacità produttiva sui segmenti più redditizi.",
         })
@@ -1752,7 +1752,7 @@ def compute_presentation(data):
         s5_actions.append({
             "priority": "Priorità Alta" if da < 0 else "Monitoraggio",
             "badge_cls": "pres-badge-neg" if da < 0 else "pres-badge-pos",
-            "title": "1. Ricavi e Tenuta dei Margini",
+            "title": "Ricavi e Tenuta dei Margini",
             "metric": f"Δ Ricavi {_signed_short(da, True)} · MOL {_short_eur(totals['E']['consuntivo'], True)}",
             "action": "Monitorare l'evoluzione di volumi e prezzi medi per famiglia e verificare il recupero dello scostamento sul margine operativo lordo.",
         })
@@ -1762,7 +1762,7 @@ def compute_presentation(data):
         s5_actions.append({
             "priority": "Priorità Alta",
             "badge_cls": "pres-badge-neg",
-            "title": "2. Scorte e Capitale Circolante",
+            "title": "Scorte e Capitale Circolante",
             "metric": f"Variazione scorte MP {_signed_short(scorte_delta, True)} · Variazione PF {_signed_short(var_pf_delta, True)} (totale {_signed_short(tot_mag, True)})",
             "action": "Riallineare produzione e vendite: l'accumulo di magazzino migliora il risultato contabile ma assorbe liquidità e va smaltito nel prossimo ciclo.",
         })
@@ -1770,7 +1770,7 @@ def compute_presentation(data):
         s5_actions.append({
             "priority": "Monitoraggio",
             "badge_cls": "pres-badge-neutral",
-            "title": "2. Gestione Materie Prime e Scorte",
+            "title": "Gestione Materie Prime e Scorte",
             "metric": f"Costi Materie Prime {_short_eur(abs(totals['B']['consuntivo']), True)} ({_signed_short(db, True)} vs Budget)",
             "action": "Presidiare i contratti di fornitura e l'equilibrio tra acquisti e consumi per proteggere la marginalità lorda.",
         })
@@ -1779,7 +1779,7 @@ def compute_presentation(data):
         s5_actions.append({
             "priority": "Priorità Media" if en_compare["css"] == "neg" else "Monitoraggio",
             "badge_cls": "pres-badge-neg" if en_compare["css"] == "neg" else "pres-badge-pos",
-            "title": "3. Copertura Energia e Quote CO₂",
+            "title": "Copertura Energia e Quote CO₂",
             "metric": f"Energia Consuntivo {en_compare['cons_lbl']} vs Budget {en_compare['bgt_lbl']} ({en_compare['delta_lbl']})",
             "action": "Fissare contratti di copertura su una quota di Metano ed Energia Elettrica e ridurre i consumi specifici di vapore per contenere l'acquisto di quote CO₂.",
         })
@@ -1788,7 +1788,7 @@ def compute_presentation(data):
         s5_actions.append({
             "priority": "Priorità Media" if dc < 0 else "Monitoraggio",
             "badge_cls": "pres-badge-neg" if dc < 0 else "pres-badge-pos",
-            "title": "3. Efficienza Costi Variabili (C)",
+            "title": "Efficienza Costi Variabili (C)",
             "metric": f"Scostamento Costi Variabili {_signed_short(dc, True)}",
             "action": "Analizzare i driver unitari di energia, materiali di consumo e lavorazioni per recuperare efficienza operativa.",
         })
@@ -1798,7 +1798,7 @@ def compute_presentation(data):
         s5_actions.append({
             "priority": "Priorità Media",
             "badge_cls": "pres-badge-neutral",
-            "title": "4. Struttura Fissa, Finanza e Cambio USD",
+            "title": "Struttura Fissa, Finanza e USD",
             "metric": f"Fissi F+G {_signed_short(d_fg, True)} · Gest. Finanziaria {_signed_short(d_fin, True)} · Cambio USD→EUR {format_it(params['cambio_usd_eur'], 5)}",
             "action": "Mantenere disciplina sui costi fissi e valutare coperture valutarie sui ricavi in USD per ridurre la volatilità del risultato ante imposte.",
         })
@@ -1806,7 +1806,7 @@ def compute_presentation(data):
         s5_actions.append({
             "priority": "Priorità Media" if (d_fg < 0 or d_fin < 0) else "Monitoraggio",
             "badge_cls": "pres-badge-neg" if (d_fg < 0 or d_fin < 0) else "pres-badge-pos",
-            "title": "4. Costi di Struttura e Gestione Finanziaria",
+            "title": "Costi di Struttura e Finanza",
             "metric": f"Fissi F+G {_signed_short(d_fg, True)} · Gest. Finanziaria {_signed_short(d_fin, True)}",
             "action": "Contenere i costi fissi di struttura e monitorare l'impatto degli oneri finanziari sul risultato netto.",
         })
@@ -1869,7 +1869,7 @@ def compute_presentation(data):
             _short_eur(usd_rev_bgt, True) if usd_rev_bgt > 0.005 else _signed_short(d_fin_str, True),
             f"Cambio {format_it(params['cambio_usd_eur'], 5)}" if usd_rev_bgt > 0.005 else f"Fin {_signed_short(d_fin)} · Str {_signed_short(d_str)}",
             f"{format_it(usd_rev_pct, 1)}% Ricavi" if usd_rev_bgt > 0.005 else (_fmt_pct_signed(d_fin_str, totals["H"]["budget"]) or "n.d."),
-            "neutral" if usd_rev_bgt > 0.005 else ("pos" if d_fin_str > 0 else ("neg" if d_fin_str < 0 else "neutral")),
+            "info" if usd_rev_bgt > 0.005 else ("pos" if d_fin_str > 0 else ("neg" if d_fin_str < 0 else "neutral")),
         ),
     ]
 
@@ -1877,7 +1877,7 @@ def compute_presentation(data):
     if has_fams and has_cost_eff and worst_m_s6:
         r1_high = tot_dmarg < 0
         s6_risks.append({
-            "title": "1. Compressione Spread Prezzi / MP",
+            "title": "Compressione Spread Prezzi / MP",
             "level": "Rischio Alto" if r1_high else "Rischio Basso",
             "level_cls": "pres-badge-neg" if r1_high else "pres-badge-pos",
             "sev": "high" if r1_high else "low",
@@ -1888,7 +1888,7 @@ def compute_presentation(data):
     else:
         r1_high = da < 0
         s6_risks.append({
-            "title": "1. Tenuta Ricavi e Marginalità Commerciale",
+            "title": "Tenuta Ricavi e Marginalità",
             "level": "Rischio Alto" if r1_high else "Monitoraggio",
             "level_cls": "pres-badge-neg" if r1_high else "pres-badge-pos",
             "sev": "high" if r1_high else "low",
@@ -1900,7 +1900,7 @@ def compute_presentation(data):
     if tot_mag > 0.005:
         eb_note = f", pari al {format_it(mag_vs_eb, 0)}% dell'EBITDA" if mag_vs_eb is not None else ""
         s6_risks.append({
-            "title": "2. Liquidità Assorbita da Scorte e Circolante",
+            "title": "Liquidità e Accumulo Scorte",
             "level": "Rischio Alto",
             "level_cls": "pres-badge-neg",
             "sev": "high",
@@ -1911,7 +1911,7 @@ def compute_presentation(data):
     else:
         r2_high = db < 0
         s6_risks.append({
-            "title": "2. Volatilità Acquisti Materie Prime",
+            "title": "Volatilità Acquisti Mat. Prime",
             "level": "Rischio Alto" if r2_high else "Monitoraggio",
             "level_cls": "pres-badge-neg" if r2_high else "pres-badge-neutral",
             "sev": "high" if r2_high else "med",
@@ -1923,7 +1923,7 @@ def compute_presentation(data):
     if en_compare:
         r3_high = en_compare["css"] == "neg"
         s6_risks.append({
-            "title": "3. Volatilità Energia e Costo Quote CO₂",
+            "title": "Volatilità Energia e Quote CO₂",
             "level": "Rischio Alto" if r3_high else "Rischio Medio",
             "level_cls": "pres-badge-neg" if r3_high else "pres-badge-warn",
             "sev": "high" if r3_high else "med",
@@ -1935,7 +1935,7 @@ def compute_presentation(data):
         dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
         r3_high = dc < 0
         s6_risks.append({
-            "title": "3. Deriva Costi Variabili ed Energia (C)",
+            "title": "Deriva Costi Variabili (C)",
             "level": "Rischio Medio" if r3_high else "Monitoraggio",
             "level_cls": "pres-badge-warn" if r3_high else "pres-badge-pos",
             "sev": "med" if r3_high else "low",
@@ -1946,7 +1946,7 @@ def compute_presentation(data):
 
     if usd_rev_bgt > 0.005:
         s6_risks.append({
-            "title": "4. Rischio Cambio USD e Oneri Fin./Straord.",
+            "title": "Cambio USD e Oneri Finanziari",
             "level": "Rischio Medio",
             "level_cls": "pres-badge-warn",
             "sev": "med",
@@ -1957,7 +1957,7 @@ def compute_presentation(data):
     else:
         r4_med = (d_fg < 0 or d_fin_str < 0)
         s6_risks.append({
-            "title": "4. Rigidità Struttura Fissa e Gestione Finanziaria",
+            "title": "Costi Fissi e Gest. Finanziaria",
             "level": "Rischio Medio" if r4_med else "Monitoraggio",
             "level_cls": "pres-badge-warn" if r4_med else "pres-badge-pos",
             "sev": "med" if r4_med else "low",
