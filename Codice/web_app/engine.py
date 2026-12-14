@@ -1869,7 +1869,7 @@ def compute_presentation(data):
             _short_eur(usd_rev_bgt, True) if usd_rev_bgt > 0.005 else _signed_short(d_fin_str, True),
             f"Cambio {format_it(params['cambio_usd_eur'], 5)}" if usd_rev_bgt > 0.005 else f"Fin {_signed_short(d_fin)} · Str {_signed_short(d_str)}",
             f"{format_it(usd_rev_pct, 1)}% Ricavi" if usd_rev_bgt > 0.005 else (_fmt_pct_signed(d_fin_str, totals["H"]["budget"]) or "n.d."),
-            "info" if usd_rev_bgt > 0.005 else ("pos" if d_fin_str > 0 else ("neg" if d_fin_str < 0 else "neutral")),
+            "neutral" if usd_rev_bgt > 0.005 else ("pos" if d_fin_str > 0 else ("neg" if d_fin_str < 0 else "neutral")),
         ),
     ]
 

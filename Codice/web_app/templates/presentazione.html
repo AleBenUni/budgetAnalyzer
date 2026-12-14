@@ -620,12 +620,22 @@
               <div class="pres-step-node">{{ '%02d'|format(loop.index) }}</div>
               <div class="pres-step-stem" aria-hidden="true"></div>
               <div class="pres-step-card">
-                <div class="pres-step-top">
-                  <span class="pres-badge {{ a.badge_cls }}">{{ a.priority }}</span>
+                <div class="pres-step-head">
+                  <div class="pres-step-top">
+                    <span class="pres-badge {{ a.badge_cls }}">{{ a.priority }}</span>
+                  </div>
+                  <h2 class="pres-step-title">{{ a.title }}</h2>
                 </div>
-                <h2 class="pres-step-title">{{ a.title }}</h2>
-                <div class="pres-action-metric">{{ a.metric }}</div>
-                <p class="pres-action-body">{{ a.action }}</p>
+                <div class="pres-step-body">
+                  <div>
+                    <span class="pres-step-kicker">Dato chiave</span>
+                    <div class="pres-action-metric">{{ a.metric }}</div>
+                  </div>
+                  <div class="pres-step-desc">
+                    <span class="pres-step-kicker">Intervento</span>
+                    <p class="pres-action-body">{{ a.action }}</p>
+                  </div>
+                </div>
               </div>
             </div>
             {% endfor %}
@@ -671,13 +681,23 @@
               <div class="pres-step-node">{{ '%02d'|format(loop.index) }}</div>
               <div class="pres-step-stem" aria-hidden="true"></div>
               <div class="pres-step-card">
-                <div class="pres-step-top">
-                  <span class="pres-badge {{ r.level_cls }}">{{ r.level }}</span>
+                <div class="pres-step-head">
+                  <div class="pres-step-top">
+                    <span class="pres-badge {{ r.level_cls }}">{{ r.level }}</span>
+                  </div>
+                  <h2 class="pres-step-title">{{ r.title }}</h2>
+                  <div class="pres-risk-origin">{{ r.origin }}</div>
                 </div>
-                <h2 class="pres-step-title">{{ r.title }}</h2>
-                <div class="pres-risk-origin">{{ r.origin }}</div>
-                <div class="pres-action-metric">{{ r.impact }}</div>
-                <p class="pres-risk-mit"><strong>Mitigazione:</strong> {{ r.mitigation }}</p>
+                <div class="pres-step-body">
+                  <div>
+                    <span class="pres-step-kicker">Esposizione</span>
+                    <div class="pres-action-metric">{{ r.impact }}</div>
+                  </div>
+                  <div class="pres-step-desc">
+                    <span class="pres-step-kicker">Mitigazione</span>
+                    <p class="pres-risk-mit">{{ r.mitigation }}</p>
+                  </div>
+                </div>
               </div>
             </div>
             {% endfor %}
