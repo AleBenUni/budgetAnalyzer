@@ -866,7 +866,7 @@ def compute_statement(
 
 
 def compute_presentation(data):
-    """Prepara i dati ad alto impatto visivo per le 5 slide della vista Presentazione."""
+    """Prepara i dati ad alto impatto visivo per le 6 slide della vista Presentazione."""
     totals = data["totals"]
     params = data["params"]
     mode = data["mode"]
@@ -877,6 +877,15 @@ def compute_presentation(data):
 
     def _margin_pct(num, den):
         return None if abs(den) < 0.005 else round(num / den * 100, 1)
+
+    def _fmt_pct_signed(val, base):
+        if base is None or abs(base) < 1e-6:
+            return None
+        pct = round(val / abs(base) * 100.0, 1)
+        return f"{'+' if pct > 0 else ''}{format_it(pct, 1)}%"
+
+    def _kpi_card(label, val, sub="", pill="", css="neutral"):
+        return {"label": label, "val": val, "sub": sub, "pill": pill, "css": css}
 
     # --- SLIDE 1: 4 KPI principali (Ricavi, MOL, EBITDA, Risultato Netto) + Confronto grande ---
     slide1_kpis = [
@@ -889,6 +898,10 @@ def compute_presentation(data):
         k["cons_short"] = _short_eur(k["consuntivo"], euro=True)
         k["bgt_short"] = _short_eur(k["budget"], euro=True)
         k["delta_short"] = _signed_short(k["delta"])
+        pct_txt = "n.d." if k["delta_pct"] is None else f"{'+' if k['delta_pct'] > 0 else ''}{format_it(k['delta_pct'], 1)}%"
+        k["val"] = k["cons_short"]
+        k["sub"] = f"Bgt {k['bgt_short']}"
+        k["pill"] = f"{k['delta_short']} ({pct_txt})"
 
     margins = [
         {
@@ -1099,6 +1112,39 @@ def compute_presentation(data):
     ]
     best_pos = max(deltas_wf, key=lambda x: x[1])
     worst_neg = min(deltas_wf, key=lambda x: x[1])
+    wf_bgt_map = {
+        "Δ Ricavi (A)": totals["A"]["budget"],
+        "Δ Mat. Prime (B)": totals["B"]["budget"],
+        "Δ Variabili (C)": totals["C"]["budget"],
+        "Δ Vendita (D)": totals["D"]["budget"],
+        "Δ Fissi (F+G)": totals["F"]["budget"] + totals["G"]["budget"],
+    }
+    s2_net_pct = _fmt_pct_signed(dh, eb_bgt) or "n.d."
+    s2_neg_pct = _fmt_pct_signed(worst_neg[1], wf_bgt_map.get(worst_neg[0])) or "n.d."
+    s2_pos_pct = _fmt_pct_signed(best_pos[1], wf_bgt_map.get(best_pos[0])) or "n.d."
+    s2_kpis = [
+        _kpi_card(
+            "Scostamento Netto EBITDA",
+            _signed_short(dh, True),
+            f"Bgt {_short_eur(eb_bgt, True)} → Cons {_short_eur(eb_cons, True)}",
+            s2_net_pct,
+            "pos" if dh > 0 else ("neg" if dh < 0 else "neutral"),
+        ),
+        _kpi_card(
+            "Impatto Negativo Principale",
+            _signed_short(worst_neg[1], True),
+            worst_neg[0],
+            s2_neg_pct,
+            "neg" if worst_neg[1] < 0 else ("pos" if worst_neg[1] > 0 else "neutral"),
+        ),
+        _kpi_card(
+            "Compensazione Principale",
+            _signed_short(best_pos[1], True),
+            best_pos[0],
+            s2_pos_pct,
+            "pos" if best_pos[1] > 0 else ("neg" if best_pos[1] < 0 else "neutral"),
+        ),
+    ]
     if wf_max == 100.0 and wf_min == -100.0 and eb_bgt == 0 and eb_cons == 0:
         s2_insight = "Nessuno scostamento registrato sull'EBITDA: compila Consuntivo e Budget per attivare il ponte."
     else:
@@ -1196,7 +1242,74 @@ def compute_presentation(data):
     tot_dr = round(sum(x["dr"] for x in fam_items), 2)
     tot_q_bgt = round(tot_q_bgt_raw, 0)
     tot_q_cons = round(tot_q_cons_raw, 0)
-    vol_split_sub = f"Vol puro {_signed_short(tot_dvol_puro)} · Mix {_signed_short(tot_dmix)}" if tot_q_bgt_raw > 0 else ""
+    vol_split_sub = f"Vol {_signed_short(tot_dvol_puro)} · Mix {_signed_short(tot_dmix)}" if tot_q_bgt_raw > 0 else ""
+    tot_r_fam_bgt = sum(x["r_bgt"] for x in fam_items)
+    tot_c_fam_bgt = sum(x["c_bgt"] for x in fam_items)
+    tot_m_fam_bgt = tot_r_fam_bgt - tot_c_fam_bgt
+
+    if has_cost_eff:
+        s3_kpis = [
+            _kpi_card(
+                "Effetto Volume + Mix",
+                _signed_short(tot_dvol, True),
+                vol_split_sub or "Su Ricavi Famiglie",
+                _fmt_pct_signed(tot_dvol, tot_r_fam_bgt) or "n.d.",
+                "pos" if tot_dvol > 0 else ("neg" if tot_dvol < 0 else "neutral"),
+            ),
+            _kpi_card(
+                "Effetto Prezzo",
+                _signed_short(tot_dprice, True),
+                f"Ricavi Bgt {_short_eur(tot_r_fam_bgt, True)}",
+                _fmt_pct_signed(tot_dprice, tot_r_fam_bgt) or "n.d.",
+                "pos" if tot_dprice > 0 else ("neg" if tot_dprice < 0 else "neutral"),
+            ),
+            _kpi_card(
+                "Effetto Costo u. MP",
+                _signed_short(tot_dcost, True),
+                f"Costi MP Bgt {_short_eur(tot_c_fam_bgt, True)}",
+                _fmt_pct_signed(tot_dcost, tot_c_fam_bgt) or "n.d.",
+                "pos" if tot_dcost > 0 else ("neg" if tot_dcost < 0 else "neutral"),
+            ),
+            _kpi_card(
+                "Δ Margine MP Famiglie",
+                _signed_short(tot_dmarg, True),
+                f"Marg. Bgt {_short_eur(tot_m_fam_bgt, True)}",
+                _fmt_pct_signed(tot_dmarg, tot_m_fam_bgt) or "n.d.",
+                "pos" if tot_dmarg > 0 else ("neg" if tot_dmarg < 0 else "neutral"),
+            ),
+        ]
+    else:
+        em_b = fams["emulsioni_bgt"] if fams else None
+        em_c = fams["emulsioni_cons"] if fams else None
+        if em_b is not None:
+            q_lbl, q_val = "Emulsioni (Bgt → Cons)", f"{format_it(em_b, 0)} → {format_it(em_c, 0)} t"
+            q_delta, q_base = em_c - em_b, em_b
+        else:
+            q_lbl, q_val = "Volumi Totali (Bgt → Cons)", f"{format_it(tot_q_bgt, 0)} → {format_it(tot_q_cons, 0)} t"
+            q_delta, q_base = tot_q_cons - tot_q_bgt, tot_q_bgt
+        s3_kpis = [
+            _kpi_card(
+                "Effetto Volume + Mix",
+                _signed_short(tot_dvol, True),
+                vol_split_sub or "Su Ricavi Famiglie",
+                _fmt_pct_signed(tot_dvol, tot_r_fam_bgt) or "n.d.",
+                "pos" if tot_dvol > 0 else ("neg" if tot_dvol < 0 else "neutral"),
+            ),
+            _kpi_card(
+                "Effetto Prezzo Totale",
+                _signed_short(tot_dprice, True),
+                f"Ricavi Bgt {_short_eur(tot_r_fam_bgt, True)}",
+                _fmt_pct_signed(tot_dprice, tot_r_fam_bgt) or "n.d.",
+                "pos" if tot_dprice > 0 else ("neg" if tot_dprice < 0 else "neutral"),
+            ),
+            _kpi_card(
+                q_lbl,
+                q_val,
+                "Scostamento volumi",
+                _fmt_pct_signed(q_delta, q_base) or "n.d.",
+                "pos" if q_delta > 0 else ("neg" if q_delta < 0 else "neutral"),
+            ),
+        ]
 
     fam_bars = []
     fy_top, fy_bot = 42.0, 238.0
@@ -1532,15 +1645,30 @@ def compute_presentation(data):
             "bgt_w": round(en_bgt_abs / en_max * 100, 1),
         }
         en_share = round(en_bgt_abs / c_tot_b * 100, 1) if c_tot_b > 0 else 0.0
+        co2_share = round(data["energy"]["co2"] / en_bgt_abs * 100, 1) if en_bgt_abs > 0 else 0.0
         s4_pills = [
-            {"label": "Energia Consuntivo", "val": en_compare["cons_lbl"], "css": ""},
-            {
-                "label": "Scostamento vs Budget",
-                "val": f"{en_compare['delta_lbl']} ({en_compare['pct_lbl']})" if en_compare["pct_lbl"] else en_compare["delta_lbl"],
-                "css": en_compare["css"],
-            },
-            {"label": "Var. Metano / EE (Bgt)", "val": f"{'+' if params['var_metano_pct'] > 0 else ''}{format_it(params['var_metano_pct'], 1)}% / {'+' if params['var_ee_pct'] > 0 else ''}{format_it(params['var_ee_pct'], 1)}%", "css": ""},
-            {"label": "Quote CO₂ (Bgt)", "val": f"{format_it(params['costo_co2'], 0)} €/t · {format_it(params['quote_pagamento_pct'], 0)}%", "css": ""},
+            _kpi_card("Energia Consuntivo", en_compare["cons_lbl"], f"Bgt {en_compare['bgt_lbl']}", f"{format_it(en_share, 1)}% Costi C", "neutral"),
+            _kpi_card(
+                "Scostamento Energia",
+                en_compare["delta_lbl"],
+                "Consuntivo vs Budget",
+                f"{en_compare['pct_lbl']} costo" if en_compare["pct_lbl"] else "n.d.",
+                en_compare["css"],
+            ),
+            _kpi_card(
+                "Var. Metano / EE (Bgt)",
+                f"{'+' if params['var_metano_pct'] > 0 else ''}{format_it(params['var_metano_pct'], 1)}% / {'+' if params['var_ee_pct'] > 0 else ''}{format_it(params['var_ee_pct'], 1)}%",
+                "Ipotesi prezzi Budget",
+                "Parametri",
+                "neutral",
+            ),
+            _kpi_card(
+                "Quote CO₂ (Bgt)",
+                _short_eur(data["energy"]["co2"], True),
+                f"{format_it(params['costo_co2'], 0)} €/t · {format_it(params['quote_pagamento_pct'], 0)}% pag.",
+                f"{format_it(co2_share, 1)}% En.",
+                "neutral",
+            ),
         ]
         s4_insight = (
             f"A Consuntivo l'energia sale a {en_compare['cons_lbl']} contro {en_compare['bgt_lbl']} a Budget "
@@ -1558,9 +1686,9 @@ def compute_presentation(data):
         )
         inc_pct = _margin_pct(tot_costs_b, totals["A"]["budget"])
         s4_pills = [
-            {"label": "Costi Operativi Bgt", "val": _short_eur(tot_costs_b, True), "css": ""},
-            {"label": "Incidenza su Ricavi", "val": f"{format_it(inc_pct, 1)}%" if inc_pct is not None else "n.d.", "css": ""},
-            {"label": "Aliquota Imposte", "val": f"{format_it(params['aliquota_imposte_pct'], 1)}%", "css": ""},
+            _kpi_card("Costi Operativi Bgt", _short_eur(tot_costs_b, True), "Totale costi a Budget", f"{format_it(inc_pct, 1)}% Ric." if inc_pct is not None else "", "neutral"),
+            _kpi_card("Incidenza su Ricavi", f"{format_it(inc_pct, 1)}%" if inc_pct is not None else "n.d.", "Costi Bgt / Ricavi Bgt", "", "neutral"),
+            _kpi_card("Aliquota Imposte", f"{format_it(params['aliquota_imposte_pct'], 1)}%", "Parametro fiscale", "", "neutral"),
         ]
         if tot_costs_b > 0:
             dom = max(ch_en["rows"], key=lambda r: r["pct"])
@@ -1579,34 +1707,34 @@ def compute_presentation(data):
         if "a_var_pf" in rows_by_id else 0.0
     )
     s5_kpis = [
-        {
-            "label": "EBITDA Consuntivo",
-            "val": _short_eur(totals["H"]["consuntivo"], True),
-            "sub": f"{_signed_short(dh, True)} vs Bgt",
-            "val_css": "neg" if totals["H"]["consuntivo"] < 0 else "",
-            "sub_css": "pos" if dh > 0 else ("neg" if dh < 0 else "muted-text"),
-        },
-        {
-            "label": "Δ Margine MP Famiglie" if has_cost_eff else "Δ Ricavi (A)",
-            "val": _signed_short(tot_dmarg if has_cost_eff else da, True),
-            "sub": f"Prz {_signed_short(tot_dprice)} · Cost {_signed_short(tot_dcost)}" if has_cost_eff else f"Bgt {_short_eur(totals['A']['budget'], True)}",
-            "val_css": ("pos" if tot_dmarg > 0 else ("neg" if tot_dmarg < 0 else "neutral")) if has_cost_eff else ("pos" if da > 0 else ("neg" if da < 0 else "neutral")),
-            "sub_css": "muted-text",
-        },
-        {
-            "label": "Scostamento Energia" if en_compare else "Scostamento Fissi (F+G)",
-            "val": en_compare["delta_lbl"] if en_compare else _signed_short(d_fg, True),
-            "sub": f"Cons {en_compare['cons_lbl']} vs {en_compare['bgt_lbl']}" if en_compare else f"Cons {_short_eur(fissi_c, True)}",
-            "val_css": en_compare["css"] if en_compare else ("pos" if d_fg > 0 else ("neg" if d_fg < 0 else "neutral")),
-            "sub_css": "muted-text",
-        },
-        {
-            "label": "Risultato Netto",
-            "val": _short_eur(totals["NETTO"]["consuntivo"], True),
-            "sub": f"{_signed_short(d_net, True)} vs Bgt",
-            "val_css": "neg" if totals["NETTO"]["consuntivo"] < 0 else "",
-            "sub_css": "pos" if d_net > 0 else ("neg" if d_net < 0 else "muted-text"),
-        },
+        _kpi_card(
+            "EBITDA Consuntivo",
+            _short_eur(totals["H"]["consuntivo"], True),
+            f"{_signed_short(dh, True)} vs Bgt",
+            _fmt_pct_signed(dh, totals["H"]["budget"]) or "n.d.",
+            "pos" if dh > 0 else ("neg" if dh < 0 else "neutral"),
+        ),
+        _kpi_card(
+            "Δ Margine MP Famiglie" if has_cost_eff else "Δ Ricavi (A)",
+            _signed_short(tot_dmarg if has_cost_eff else da, True),
+            f"Prz {_signed_short(tot_dprice)} · Cost {_signed_short(tot_dcost)}" if has_cost_eff else f"Bgt {_short_eur(totals['A']['budget'], True)}",
+            (_fmt_pct_signed(tot_dmarg, tot_m_fam_bgt) if has_cost_eff else _fmt_pct_signed(da, totals["A"]["budget"])) or "n.d.",
+            ("pos" if tot_dmarg > 0 else ("neg" if tot_dmarg < 0 else "neutral")) if has_cost_eff else ("pos" if da > 0 else ("neg" if da < 0 else "neutral")),
+        ),
+        _kpi_card(
+            "Scostamento Energia" if en_compare else "Scostamento Fissi (F+G)",
+            en_compare["delta_lbl"] if en_compare else _signed_short(d_fg, True),
+            f"Cons {en_compare['cons_lbl']} vs {en_compare['bgt_lbl']}" if en_compare else f"Cons {_short_eur(fissi_c, True)}",
+            (f"{en_compare['pct_lbl']} costo" if en_compare["pct_lbl"] else "n.d.") if en_compare else (_fmt_pct_signed(d_fg, fissi_b) or "n.d."),
+            en_compare["css"] if en_compare else ("pos" if d_fg > 0 else ("neg" if d_fg < 0 else "neutral")),
+        ),
+        _kpi_card(
+            "Risultato Netto",
+            _short_eur(totals["NETTO"]["consuntivo"], True),
+            f"{_signed_short(d_net, True)} vs Bgt",
+            _fmt_pct_signed(d_net, totals["NETTO"]["budget"]) or "n.d.",
+            "pos" if d_net > 0 else ("neg" if d_net < 0 else "neutral"),
+        ),
     ]
 
     s5_actions = []
@@ -1700,9 +1828,162 @@ def compute_presentation(data):
             f"Netto {_short_eur(totals['NETTO']['consuntivo'], True)}); consolidare mix commerciale e presidio dei costi variabili."
         )
 
+    # --- SLIDE 6: Rischi e Mitigazioni (dinamica sui dati) ---
+    tot_mag = round(scorte_delta + var_pf_delta, 2)
+    usd_rev_bgt = round(sum(r["r_bgt"] for r in fam_rows if r.get("p_cur") == "USD"), 2)
+    usd_rev_pct = round(usd_rev_bgt / totals["A"]["budget"] * 100.0, 1) if totals["A"]["budget"] > 0 else 0.0
+    co2_bgt = round(data["energy"]["co2"], 2)
+    d_str = round(totals["O"]["consuntivo"] - totals["O"]["budget"], 2)
+    d_fin_str = round(d_fin + d_str, 2)
+    mag_vs_eb = (
+        round(tot_mag / totals["H"]["consuntivo"] * 100.0, 0)
+        if totals["H"]["consuntivo"] > 0.005 and tot_mag > 0.005
+        else None
+    )
+    worst_m_s6 = min(fam_items, key=lambda x: x["dmarg"]) if (has_fams and has_cost_eff) else None
+
+    s6_kpis = [
+        _kpi_card(
+            "Compressione Margine MP" if has_cost_eff else "Esposizione Ricavi (A)",
+            _signed_short(tot_dmarg if has_cost_eff else da, True),
+            f"{worst_m_s6['label']} {_signed_short(worst_m_s6['dmarg'], True)}" if worst_m_s6 else f"Bgt {_short_eur(totals['A']['budget'], True)}",
+            (_fmt_pct_signed(tot_dmarg, tot_m_fam_bgt) if has_cost_eff else _fmt_pct_signed(da, totals["A"]["budget"])) or "n.d.",
+            ("pos" if tot_dmarg > 0 else ("neg" if tot_dmarg < 0 else "neutral")) if has_cost_eff else ("pos" if da > 0 else ("neg" if da < 0 else "neutral")),
+        ),
+        _kpi_card(
+            "Capitale in Magazzino" if tot_mag > 0.005 else "Scostamento Mat. Prime (B)",
+            _signed_short(tot_mag, True) if tot_mag > 0.005 else _signed_short(db, True),
+            f"MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)}" if tot_mag > 0.005 else f"Cons {_short_eur(abs(totals['B']['consuntivo']), True)}",
+            (f"{format_it(mag_vs_eb, 0)}% EBITDA" if mag_vs_eb is not None else "Assorbe cassa") if tot_mag > 0.005 else (_fmt_pct_signed(db, totals["B"]["budget"]) or "n.d."),
+            "neg" if tot_mag > 0.005 else ("pos" if db > 0 else ("neg" if db < 0 else "neutral")),
+        ),
+        _kpi_card(
+            "Energia & Rischio CO₂" if en_compare else "Scostamento Costi Fissi",
+            en_compare["cons_lbl"] if en_compare else _signed_short(d_fg, True),
+            f"CO₂ Bgt {_short_eur(co2_bgt, True)}" if en_compare else f"F+G Cons {_short_eur(fissi_c, True)}",
+            (f"{en_compare['pct_lbl']} vs Bgt" if en_compare["pct_lbl"] else "n.d.") if en_compare else (_fmt_pct_signed(d_fg, fissi_b) or "n.d."),
+            en_compare["css"] if en_compare else ("pos" if d_fg > 0 else ("neg" if d_fg < 0 else "neutral")),
+        ),
+        _kpi_card(
+            "Esposizione Ricavi USD" if usd_rev_bgt > 0.005 else "Gestione Fin. & Straord.",
+            _short_eur(usd_rev_bgt, True) if usd_rev_bgt > 0.005 else _signed_short(d_fin_str, True),
+            f"Cambio {format_it(params['cambio_usd_eur'], 5)}" if usd_rev_bgt > 0.005 else f"Fin {_signed_short(d_fin)} · Str {_signed_short(d_str)}",
+            f"{format_it(usd_rev_pct, 1)}% Ricavi" if usd_rev_bgt > 0.005 else (_fmt_pct_signed(d_fin_str, totals["H"]["budget"]) or "n.d."),
+            "neutral" if usd_rev_bgt > 0.005 else ("pos" if d_fin_str > 0 else ("neg" if d_fin_str < 0 else "neutral")),
+        ),
+    ]
+
+    s6_risks = []
+    if has_fams and has_cost_eff and worst_m_s6:
+        r1_high = tot_dmarg < 0
+        s6_risks.append({
+            "title": "1. Compressione Spread Prezzi / MP",
+            "level": "Rischio Alto" if r1_high else "Rischio Basso",
+            "level_cls": "pres-badge-neg" if r1_high else "pres-badge-pos",
+            "sev": "high" if r1_high else "low",
+            "origin": "Misto · Commerciale & Acquisti",
+            "impact": f"Δ Margine MP {_signed_short(tot_dmarg, True)} (criticità su {worst_m_s6['label']}: {_signed_short(worst_m_s6['dmarg'], True)}): effetto prezzo {_signed_short(tot_dprice, True)} vs costi MP {_signed_short(tot_dcost, True)}.",
+            "mitigation": "Indicizzare i listini al costo delle materie prime, rivedere gli sconti sui segmenti erosi e spingere il mix sulle famiglie a maggiore resa unitaria.",
+        })
+    else:
+        r1_high = da < 0
+        s6_risks.append({
+            "title": "1. Tenuta Ricavi e Marginalità Commerciale",
+            "level": "Rischio Alto" if r1_high else "Monitoraggio",
+            "level_cls": "pres-badge-neg" if r1_high else "pres-badge-pos",
+            "sev": "high" if r1_high else "low",
+            "origin": "Misto · Commerciale",
+            "impact": f"Scostamento Ricavi {_signed_short(da, True)} · MOL Consuntivo {_short_eur(totals['E']['consuntivo'], True)}.",
+            "mitigation": "Verificare elasticità prezzi/volumi per linea di prodotto e introdurre soglie minime di margine di contribuzione in fase d'offerta.",
+        })
+
+    if tot_mag > 0.005:
+        eb_note = f", pari al {format_it(mag_vs_eb, 0)}% dell'EBITDA" if mag_vs_eb is not None else ""
+        s6_risks.append({
+            "title": "2. Liquidità Assorbita da Scorte e Circolante",
+            "level": "Rischio Alto",
+            "level_cls": "pres-badge-neg",
+            "sev": "high",
+            "origin": "Endogeno · Produzione & Supply Chain",
+            "impact": f"Accumulo magazzino di {_signed_short(tot_mag, True)} (MP {_signed_short(scorte_delta, True)}, PF {_signed_short(var_pf_delta, True)}){eb_note}: sostiene il CE ma drena cassa.",
+            "mitigation": "Piano di rientro scorte, riallineamento lotti produttivi alla domanda effettiva e monitoraggio mensile di rotazione magazzino e rischio svalutazione.",
+        })
+    else:
+        r2_high = db < 0
+        s6_risks.append({
+            "title": "2. Volatilità Acquisti Materie Prime",
+            "level": "Rischio Alto" if r2_high else "Monitoraggio",
+            "level_cls": "pres-badge-neg" if r2_high else "pres-badge-neutral",
+            "sev": "high" if r2_high else "med",
+            "origin": "Esogeno · Acquisti",
+            "impact": f"Costi Materie Prime {_short_eur(abs(totals['B']['consuntivo']), True)} ({_signed_short(db, True)} vs Budget).",
+            "mitigation": "Diversificare i fornitori strategici, bloccare fasce di prezzo con contratti quadro e allineare gli ordini ai consumi pianificati.",
+        })
+
+    if en_compare:
+        r3_high = en_compare["css"] == "neg"
+        s6_risks.append({
+            "title": "3. Volatilità Energia e Costo Quote CO₂",
+            "level": "Rischio Alto" if r3_high else "Rischio Medio",
+            "level_cls": "pres-badge-neg" if r3_high else "pres-badge-warn",
+            "sev": "high" if r3_high else "med",
+            "origin": "Esogeno · Operations & Acquisti",
+            "impact": f"Energia Consuntivo {en_compare['cons_lbl']} vs Budget {en_compare['bgt_lbl']} ({en_compare['delta_lbl']}); rischio futuro su quote CO₂ ({_short_eur(co2_bgt, True)} a Budget) non ancora riflesse a Consuntivo.",
+            "mitigation": "Contratti a prezzo fisso su quote di Metano ed Energia Elettrica, efficientamento dei consumi specifici di vapore e accantonamento sistematico della CO₂.",
+        })
+    else:
+        dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
+        r3_high = dc < 0
+        s6_risks.append({
+            "title": "3. Deriva Costi Variabili ed Energia (C)",
+            "level": "Rischio Medio" if r3_high else "Monitoraggio",
+            "level_cls": "pres-badge-warn" if r3_high else "pres-badge-pos",
+            "sev": "med" if r3_high else "low",
+            "origin": "Esogeno / Endogeno · Operations",
+            "impact": f"Scostamento Costi Variabili (C) pari a {_signed_short(dc, True)} rispetto al Budget.",
+            "mitigation": "Introdurre standard unitari di consumo energetico e lavorazioni con reportistica mensile degli scostamenti di efficienza.",
+        })
+
+    if usd_rev_bgt > 0.005:
+        s6_risks.append({
+            "title": "4. Rischio Cambio USD e Oneri Fin./Straord.",
+            "level": "Rischio Medio",
+            "level_cls": "pres-badge-warn",
+            "sev": "med",
+            "origin": "Esogeno · Finanza & Direzione",
+            "impact": f"Ricavi in USD pari a {_short_eur(usd_rev_bgt, True)} ({format_it(usd_rev_pct, 1)}% Budget, cambio {format_it(params['cambio_usd_eur'], 5)}); oneri fin. ({_signed_short(d_fin, True)}) e straord. ({_signed_short(d_str, True)}) comprimono l'utile.",
+            "mitigation": "Coperture valutarie (forward USD/EUR) sull'esposizione netta in dollari, gestione attiva delle linee di credito e tesoreria rolling a 13 settimane.",
+        })
+    else:
+        r4_med = (d_fg < 0 or d_fin_str < 0)
+        s6_risks.append({
+            "title": "4. Rigidità Struttura Fissa e Gestione Finanziaria",
+            "level": "Rischio Medio" if r4_med else "Monitoraggio",
+            "level_cls": "pres-badge-warn" if r4_med else "pres-badge-pos",
+            "sev": "med" if r4_med else "low",
+            "origin": "Endogeno · Finanza & Direzione",
+            "impact": f"Fissi F+G {_signed_short(d_fg, True)} · Finanziaria e Straordinaria {_signed_short(d_fin_str, True)}.",
+            "mitigation": "Mantenere disciplina sui costi fissi di struttura, ottimizzare il costo del debito e verificare periodicamente il margine di sicurezza sul punto di pareggio.",
+        })
+
+    if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
+        s6_insight = "Compila il Conto Economico nel Modello Dati per identificare automaticamente i rischi principali e le relative azioni di mitigazione."
+    elif dh < 0:
+        mag_phrase = f"proteggere la cassa dall'accumulo scorte ({_signed_short(tot_mag, True)}) e " if tot_mag > 0.005 else ""
+        s6_insight = (
+            f"Profilo di rischio: l'azienda chiude in utile ({_short_eur(totals['NETTO']['consuntivo'], True)}) ma con margine di sicurezza ridotto; "
+            f"priorità a {mag_phrase}stabilizzare spread prezzi/MP, coperture energetiche e gestione finanziaria."
+        )
+    else:
+        s6_insight = (
+            f"Profilo di rischio sotto controllo: EBITDA sopra Budget ({_short_eur(totals['H']['consuntivo'], True)}); "
+            f"mantenere presidio attivo su scorte, volatilità materie prime/energia ed esposizione finanziaria."
+        )
+
     return {
         "slide1": {"kpis": slide1_kpis, "margins": margins, "unit": unit, "ticks": cmp_ticks, "bars": cmp_bars, "pct_ticks": pct_ticks, "pct_bars": pct_bars, "insight": s1_insight},
         "slide2": {
+            "kpis": s2_kpis,
             "zero_y": wf_zero_y, "bars": wf_bars, "connectors": wf_connectors,
             "flex": flex_wf,
             "best_pos": {"label": best_pos[0], "val": _signed_short(best_pos[1], True)},
@@ -1712,6 +1993,7 @@ def compute_presentation(data):
             "insight": s2_insight,
         },
         "slide3": {
+            "kpis": s3_kpis,
             "has_fams": has_fams, "has_cost_eff": has_cost_eff, "zero_y": fam_zero_y, "bars": fam_bars,
             "marg_ticks": marg_ticks, "marg_bars": marg_bars, "marg_mode_label": marg_mode_label,
             "tot_dvol": _signed_short(tot_dvol, True), "tot_dvol_css": "pos" if tot_dvol > 0 else ("neg" if tot_dvol < 0 else "neutral"),
@@ -1728,4 +2010,5 @@ def compute_presentation(data):
         },
         "slide4": {"donut": ch_en, "breakdown": ch_bd, "pills": s4_pills, "en_compare": en_compare, "insight": s4_insight},
         "slide5": {"kpis": s5_kpis, "actions": s5_actions, "insight": s5_insight},
+        "slide6": {"kpis": s6_kpis, "risks": s6_risks, "insight": s6_insight},
     }

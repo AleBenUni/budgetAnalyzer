@@ -70,6 +70,7 @@
           <button type="button" class="pres-tab" data-slide="2">3. Famiglie</button>
           <button type="button" class="pres-tab" data-slide="3">4. Energia &amp; Costi</button>
           <button type="button" class="pres-tab" data-slide="4">5. Azioni</button>
+          <button type="button" class="pres-tab" data-slide="5">6. Rischi</button>
         </nav>
 
         <div class="d-flex align-items-center gap-2">
@@ -119,15 +120,12 @@
         <div class="row g-3">
           {% for kpi in pres.slide1.kpis %}
           <div class="col-6 lg:col-3">
-            <div class="pres-kpi-card">
+            <div class="pres-kpi-card pres-kpi-{{ kpi.css }}">
               <div class="pres-kpi-label">{{ kpi.label }}</div>
-              <div class="pres-kpi-value">{{ kpi.cons_short }}</div>
+              <div class="pres-kpi-value">{{ kpi.val }}</div>
               <div class="pres-kpi-meta">
-                <span class="muted-text">Bgt {{ kpi.bgt_short }}</span>
-                <span class="pres-badge pres-badge-{{ kpi.css }}">
-                  {{ kpi.delta_short }}
-                  ({% if kpi.delta_pct is none %}n.d.{% else %}{{ '+' if kpi.delta_pct > 0 else '' }}{{ fmt(kpi.delta_pct, 1) }}%{% endif %})
-                </span>
+                <span class="pres-kpi-sub">{{ kpi.sub }}</span>
+                <span class="pres-kpi-pill pres-kpi-pill-{{ kpi.css }}">{{ kpi.pill }}</span>
               </div>
             </div>
           </div>
@@ -241,26 +239,20 @@
           </div>
         </div>
 
-        <!-- 3 Driver Badges -->
+        <!-- 3 KPI Driver -->
         <div class="row g-3">
+          {% for k in pres.slide2.kpis %}
           <div class="col-12 md:col-4">
-            <div class="pres-mini-stat">
-              <span class="muted-text fs-sm">Scostamento Netto EBITDA</span>
-              <strong class="pres-mini-val {{ pres.slide2.net_css }}">{{ pres.slide2.net_delta }}</strong>
+            <div class="pres-kpi-card pres-kpi-{{ k.css }}">
+              <div class="pres-kpi-label">{{ k.label }}</div>
+              <div class="pres-kpi-value">{{ k.val }}</div>
+              <div class="pres-kpi-meta">
+                <span class="pres-kpi-sub">{{ k.sub }}</span>
+                {% if k.pill %}<span class="pres-kpi-pill pres-kpi-pill-{{ k.css }}">{{ k.pill }}</span>{% endif %}
+              </div>
             </div>
           </div>
-          <div class="col-6 md:col-4">
-            <div class="pres-mini-stat">
-              <span class="muted-text fs-sm">Impatto Negativo Principale</span>
-              <strong class="pres-mini-val neg">{{ pres.slide2.worst_neg.label }}: {{ pres.slide2.worst_neg.val }}</strong>
-            </div>
-          </div>
-          <div class="col-6 md:col-4">
-            <div class="pres-mini-stat">
-              <span class="muted-text fs-sm">Compensazione Principale</span>
-              <strong class="pres-mini-val pos">{{ pres.slide2.best_pos.label }}: {{ pres.slide2.best_pos.val }}</strong>
-            </div>
-          </div>
+          {% endfor %}
         </div>
 
         <!-- Waterfall SVG Grande (+ Vista Budget Flessibile) -->
@@ -356,63 +348,22 @@
           </div>
         </div>
 
-        <!-- Statistiche sintetiche -->
-        {% if pres.slide3.has_cost_eff %}
+        <!-- KPI sintetiche -->
+        {% set s3_col = 'col-6 lg:col-3' if pres.slide3.kpis|length == 4 else 'col-12 md:col-4' %}
         <div class="row g-3">
-          <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat h-100">
-              <span class="muted-text fs-sm">Effetto Volume + Mix</span>
-              <strong class="pres-mini-val {{ pres.slide3.tot_dvol_css }}">{{ pres.slide3.tot_dvol }}</strong>
-              {% if pres.slide3.vol_split_sub %}<span class="fs-sm muted-text">{{ pres.slide3.vol_split_sub }}</span>{% endif %}
+          {% for k in pres.slide3.kpis %}
+          <div class="{{ s3_col }}">
+            <div class="pres-kpi-card pres-kpi-{{ k.css }}">
+              <div class="pres-kpi-label">{{ k.label }}</div>
+              <div class="pres-kpi-value">{{ k.val }}</div>
+              <div class="pres-kpi-meta">
+                <span class="pres-kpi-sub">{{ k.sub }}</span>
+                {% if k.pill %}<span class="pres-kpi-pill pres-kpi-pill-{{ k.css }}">{{ k.pill }}</span>{% endif %}
+              </div>
             </div>
           </div>
-          <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat h-100">
-              <span class="muted-text fs-sm">Effetto Prezzo</span>
-              <strong class="pres-mini-val {{ pres.slide3.tot_dprice_css }}">{{ pres.slide3.tot_dprice }}</strong>
-            </div>
-          </div>
-          <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat h-100">
-              <span class="muted-text fs-sm">Effetto Costo u. MP</span>
-              <strong class="pres-mini-val {{ pres.slide3.tot_dcost_css }}">{{ pres.slide3.tot_dcost }}</strong>
-            </div>
-          </div>
-          <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat h-100">
-              <span class="muted-text fs-sm">Δ Margine MP Famiglie</span>
-              <strong class="pres-mini-val {{ pres.slide3.tot_dmarg_css }}">{{ pres.slide3.tot_dmarg }}</strong>
-            </div>
-          </div>
+          {% endfor %}
         </div>
-        {% else %}
-        <div class="row g-3">
-          <div class="col-4">
-            <div class="pres-mini-stat h-100">
-              <span class="muted-text fs-sm">Effetto Volume + Mix</span>
-              <strong class="pres-mini-val {{ pres.slide3.tot_dvol_css }}">{{ pres.slide3.tot_dvol }}</strong>
-              {% if pres.slide3.vol_split_sub %}<span class="fs-sm muted-text">{{ pres.slide3.vol_split_sub }}</span>{% endif %}
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="pres-mini-stat h-100">
-              <span class="muted-text fs-sm">Effetto Prezzo Totale</span>
-              <strong class="pres-mini-val {{ pres.slide3.tot_dprice_css }}">{{ pres.slide3.tot_dprice }}</strong>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="pres-mini-stat h-100">
-              {% if pres.slide3.emulsioni_bgt is not none %}
-              <span class="muted-text fs-sm">Emulsioni (Bgt → Cons)</span>
-              <strong class="pres-mini-val">{{ fmt(pres.slide3.emulsioni_bgt, 0) }} → {{ fmt(pres.slide3.emulsioni_cons, 0) }} t</strong>
-              {% else %}
-              <span class="muted-text fs-sm">Volumi Totali (Bgt → Cons)</span>
-              <strong class="pres-mini-val">{{ fmt(pres.slide3.tot_q_bgt, 0) }} → {{ fmt(pres.slide3.tot_q_cons, 0) }} t</strong>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-        {% endif %}
 
         <!-- Grafico Divergente Δ Volume, Δ Prezzo e Δ Costo u. MP (+ Vista Margine MP) -->
         <div class="pres-card pres-grow-card d-flex flex-column">
@@ -519,14 +470,18 @@
           </div>
         </div>
 
-        <!-- Pillole parametri chiave -->
-        {% set p_col = 'col-6 md:col-3' if pres.slide4.pills|length == 4 else 'col-4' %}
+        <!-- KPI parametri chiave -->
+        {% set p_col = 'col-6 lg:col-3' if pres.slide4.pills|length == 4 else 'col-12 md:col-4' %}
         <div class="row g-3">
           {% for p in pres.slide4.pills %}
           <div class="{{ p_col }}">
-            <div class="pres-mini-stat">
-              <span class="muted-text fs-sm">{{ p.label }}</span>
-              <strong class="pres-mini-val {{ p.css }}">{{ p.val }}</strong>
+            <div class="pres-kpi-card pres-kpi-{{ p.css }}">
+              <div class="pres-kpi-label">{{ p.label }}</div>
+              <div class="pres-kpi-value">{{ p.val }}</div>
+              <div class="pres-kpi-meta">
+                <span class="pres-kpi-sub">{{ p.sub }}</span>
+                {% if p.pill %}<span class="pres-kpi-pill pres-kpi-pill-{{ p.css }}">{{ p.pill }}</span>{% endif %}
+              </div>
             </div>
           </div>
           {% endfor %}
@@ -644,10 +599,13 @@
         <div class="row g-3">
           {% for k in pres.slide5.kpis %}
           <div class="col-6 lg:col-3">
-            <div class="pres-mini-stat h-100">
-              <span class="muted-text fs-sm">{{ k.label }}</span>
-              <strong class="pres-mini-val {{ k.val_css }}">{{ k.val }}</strong>
-              <span class="fs-sm fw-semibold {{ k.sub_css }}">{{ k.sub }}</span>
+            <div class="pres-kpi-card pres-kpi-{{ k.css }}">
+              <div class="pres-kpi-label">{{ k.label }}</div>
+              <div class="pres-kpi-value">{{ k.val }}</div>
+              <div class="pres-kpi-meta">
+                <span class="pres-kpi-sub">{{ k.sub }}</span>
+                {% if k.pill %}<span class="pres-kpi-pill pres-kpi-pill-{{ k.css }}">{{ k.pill }}</span>{% endif %}
+              </div>
             </div>
           </div>
           {% endfor %}
@@ -674,6 +632,55 @@
         <div class="pres-insight">{{ pres.slide5.insight }}</div>
       </section>
 
+      <!-- ========================================================= -->
+      <!-- SLIDE 6: RISCHI E MITIGAZIONI                             -->
+      <!-- ========================================================= -->
+      <section class="pres-slide" data-slide-panel="5">
+        <div class="pres-slide-head">
+          <div>
+            <h1 class="pres-title">Rischi Principali e Mitigazioni</h1>
+            <p class="pres-subtitle mb-0">Mappa delle esposizioni economiche, finanziarie e operative con azioni di presidio</p>
+          </div>
+        </div>
+
+        <!-- 4 KPI Esposizione Rischi -->
+        <div class="row g-3">
+          {% for k in pres.slide6.kpis %}
+          <div class="col-6 lg:col-3">
+            <div class="pres-kpi-card pres-kpi-{{ k.css }}">
+              <div class="pres-kpi-label">{{ k.label }}</div>
+              <div class="pres-kpi-value">{{ k.val }}</div>
+              <div class="pres-kpi-meta">
+                <span class="pres-kpi-sub">{{ k.sub }}</span>
+                {% if k.pill %}<span class="pres-kpi-pill pres-kpi-pill-{{ k.css }}">{{ k.pill }}</span>{% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- 4 Schede Rischio & Mitigazione (griglia 2x2) -->
+        <div class="row g-3 pres-grow-row">
+          {% for r in pres.slide6.risks %}
+          <div class="col-12 md:col-6">
+            <div class="pres-card pres-risk-card pres-risk-{{ r.sev }} h-100 d-flex flex-column justify-content-center gap-2">
+              <div>
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                  <h2 class="pres-card-title mb-0">{{ r.title }}</h2>
+                  <span class="pres-badge {{ r.level_cls }}">{{ r.level }}</span>
+                </div>
+                <div class="pres-risk-origin mb-2">{{ r.origin }}</div>
+                <div class="pres-action-metric">{{ r.impact }}</div>
+              </div>
+              <p class="mb-0 pres-risk-mit"><strong>Mitigazione:</strong> {{ r.mitigation }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="pres-insight">{{ pres.slide6.insight }}</div>
+      </section>
+
     </main>
 
     <!-- Footer controlli Slide -->
@@ -681,7 +688,7 @@
       <div class="container-fluid px-3 lg:px-4 d-flex justify-content-between align-items-center">
         <button type="button" id="btn-prev" class="btn btn-secondario btn-sm invisible" disabled>← Precedente</button>
         <div class="d-flex align-items-center gap-2 fs-sm muted-text">
-          <span id="slide-counter" class="fw-semibold">Slide 1 / 5</span>
+          <span id="slide-counter" class="fw-semibold">Slide 1 / 6</span>
         </div>
         <button type="button" id="btn-next" class="btn btn-calcola btn-sm">Successiva →</button>
       </div>

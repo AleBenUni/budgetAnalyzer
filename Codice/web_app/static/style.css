@@ -54,6 +54,16 @@
   --pres-pos-bg: #dcfce7;
   --pres-neg-bg: #fee2e2;
   --pres-neu-bg: #e9ecef;
+  --pres-warn-bg: #fff3bf;
+  --pres-warn-fg: #9c5700;
+  --pres-pos-card-bg: #dcf7e5;
+  --pres-pos-card-border: #97dbaf;
+  --pres-pos-pill-bg: #15803d;
+  --pres-pos-pill-fg: #ffffff;
+  --pres-neg-card-bg: #fde2e2;
+  --pres-neg-card-border: #f0a8a8;
+  --pres-neg-pill-bg: #d92626;
+  --pres-neg-pill-fg: #ffffff;
 
   /* Allineamento token Bootstrap 6 */
   --bs-body-bg: var(--bg-page);
@@ -124,6 +134,16 @@
   --pres-pos-bg: rgba(64, 192, 87, 0.16);
   --pres-neg-bg: rgba(255, 107, 107, 0.16);
   --pres-neu-bg: #2b313a;
+  --pres-warn-bg: rgba(250, 176, 5, 0.18);
+  --pres-warn-fg: #ffd43b;
+  --pres-pos-card-bg: rgba(43, 138, 62, 0.18);
+  --pres-pos-card-border: rgba(81, 207, 102, 0.42);
+  --pres-pos-pill-bg: #2b8a3e;
+  --pres-pos-pill-fg: #ffffff;
+  --pres-neg-card-bg: rgba(224, 49, 49, 0.18);
+  --pres-neg-card-border: rgba(255, 107, 107, 0.42);
+  --pres-neg-pill-bg: #e03131;
+  --pres-neg-pill-fg: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -175,6 +195,16 @@
     --pres-pos-bg: rgba(64, 192, 87, 0.16);
     --pres-neg-bg: rgba(255, 107, 107, 0.16);
     --pres-neu-bg: #2b313a;
+    --pres-warn-bg: rgba(250, 176, 5, 0.18);
+    --pres-warn-fg: #ffd43b;
+    --pres-pos-card-bg: rgba(43, 138, 62, 0.18);
+    --pres-pos-card-border: rgba(81, 207, 102, 0.42);
+    --pres-pos-pill-bg: #2b8a3e;
+    --pres-pos-pill-fg: #ffffff;
+    --pres-neg-card-bg: rgba(224, 49, 49, 0.18);
+    --pres-neg-card-border: rgba(255, 107, 107, 0.42);
+    --pres-neg-pill-bg: #e03131;
+    --pres-neg-pill-fg: #ffffff;
   }
 }
 
@@ -903,23 +933,42 @@
   background-color: var(--surface-1);
   border: 1px solid var(--border-main);
   border-radius: 6px;
-  padding: 0.85rem 1rem;
+  padding: 0.68rem 0.9rem;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pres-kpi-card.pres-kpi-neg {
+  background-color: var(--pres-neg-card-bg);
+  border-color: var(--pres-neg-card-border);
+}
+
+.pres-kpi-card.pres-kpi-pos {
+  background-color: var(--pres-pos-card-bg);
+  border-color: var(--pres-pos-card-border);
 }
 
 .pres-kpi-label {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--fg-muted);
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.18rem;
+}
+
+.pres-kpi-neg .pres-kpi-label,
+.pres-kpi-pos .pres-kpi-label {
+  color: var(--fg-main);
 }
 
 .pres-kpi-value {
-  font-size: 1.65rem;
+  font-size: 1.48rem;
   font-weight: 800;
   line-height: 1.15;
+  color: var(--fg-main);
   font-variant-numeric: tabular-nums;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.35rem;
 }
 
 .pres-kpi-meta {
@@ -927,8 +976,43 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8rem;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  margin-top: auto;
+}
+
+.pres-kpi-sub {
+  color: var(--fg-muted);
+}
+
+.pres-kpi-neg .pres-kpi-sub,
+.pres-kpi-pos .pres-kpi-sub {
+  color: var(--fg-main);
+  opacity: 0.85;
+}
+
+.pres-kpi-pill {
+  margin-left: auto;
+  font-weight: 700;
+  padding: 0.14rem 0.48rem;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pres-kpi-pill-pos {
+  background-color: var(--pres-pos-pill-bg);
+  color: var(--pres-pos-pill-fg);
+}
+
+.pres-kpi-pill-neg {
+  background-color: var(--pres-neg-pill-bg);
+  color: var(--pres-neg-pill-fg);
+}
+
+.pres-kpi-pill-neutral {
+  background-color: var(--pres-neu-bg);
+  color: var(--fg-main);
 }
 
 .pres-badge {
@@ -940,6 +1024,7 @@
 
 .pres-badge-pos { background-color: var(--pres-pos-bg); color: var(--pres-pos); }
 .pres-badge-neg { background-color: var(--pres-neg-bg); color: var(--pres-neg); }
+.pres-badge-warn { background-color: var(--pres-warn-bg); color: var(--pres-warn-fg); }
 .pres-badge-neutral { background-color: var(--pres-neu-bg); color: var(--fg-muted); }
 
 .pres-mini-stat {
@@ -1199,6 +1284,39 @@
   color: var(--fg-muted);
 }
 
+/* Slide 6: Rischi e Mitigazioni */
+.pres-risk-card {
+  border-left: 4px solid var(--pres-cons);
+}
+
+.pres-risk-high {
+  border-left-color: var(--pres-neg);
+}
+
+.pres-risk-med {
+  border-left-color: var(--pres-price);
+}
+
+.pres-risk-low {
+  border-left-color: var(--pres-pos);
+}
+
+.pres-risk-origin {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.pres-risk-mit {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--fg-muted);
+}
+
+.pres-risk-mit strong {
+  color: var(--fg-main);
+}
+
 @media (min-width: 992px) and (min-height: 760px) {
   .pres-shell {
     height: 100vh;
@@ -1207,7 +1325,7 @@
 }
 
 /* ==========================================================================
-   Stampa / Export PDF Presentazione (5 slide, 1 per pagina orizzontale)
+   Stampa / Export PDF Presentazione (6 slide, 1 per pagina orizzontale)
    ========================================================================== */
 @page {
   size: A4 landscape;
@@ -1248,6 +1366,16 @@
     --pres-pos-bg: #dcfce7;
     --pres-neg-bg: #fee2e2;
     --pres-neu-bg: #e9ecef;
+    --pres-warn-bg: #fff3bf;
+    --pres-warn-fg: #9c5700;
+    --pres-pos-card-bg: #dcf7e5;
+    --pres-pos-card-border: #97dbaf;
+    --pres-pos-pill-bg: #15803d;
+    --pres-pos-pill-fg: #ffffff;
+    --pres-neg-card-bg: #fde2e2;
+    --pres-neg-card-border: #f0a8a8;
+    --pres-neg-pill-bg: #d92626;
+    --pres-neg-pill-fg: #ffffff;
     background-color: #ffffff !important;
     color: #212529 !important;
     height: auto !important;
@@ -1354,5 +1482,7 @@
   .pres-en-row { font-size: 0.74rem; }
   .pres-action-metric { font-size: 0.78rem; padding: 0.3rem 0.5rem; }
   .pres-action-body { font-size: 0.84rem; line-height: 1.38; }
+  .pres-risk-origin { font-size: 0.7rem; }
+  .pres-risk-mit { font-size: 0.82rem; line-height: 1.35; }
   .pres-insight { padding: 0.45rem 0.75rem; font-size: 0.82rem; }
 }
