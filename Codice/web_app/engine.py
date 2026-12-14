@@ -1737,77 +1737,101 @@ def compute_presentation(data):
         ),
     ]
 
+    d_fin = round(totals["M"]["consuntivo"] - totals["M"]["budget"], 2)
+    d_str = round(totals["O"]["consuntivo"] - totals["O"]["budget"], 2)
+    d_fin_str = round(d_fin + d_str, 2)
+    tot_mag = round(scorte_delta + var_pf_delta, 2)
+    usd_rev_bgt = round(sum(r["r_bgt"] for r in fam_rows if r.get("p_cur") == "USD"), 2)
+    usd_rev_pct = round(usd_rev_bgt / totals["A"]["budget"] * 100.0, 1) if totals["A"]["budget"] > 0 else 0.0
+    co2_bgt = round(data["energy"]["co2"], 2)
+    mag_vs_eb = (
+        round(tot_mag / totals["H"]["consuntivo"] * 100.0, 0)
+        if totals["H"]["consuntivo"] > 0.005 and tot_mag > 0.005
+        else None
+    )
+
     s5_actions = []
     if has_fams and has_cost_eff:
         worst_m = min(fam_items, key=lambda x: x["dmarg"])
         best_m = max(fam_items, key=lambda x: x["dmarg"])
+        a1_high = tot_dmarg < 0
         s5_actions.append({
-            "priority": "Priorità Alta" if tot_dmarg < 0 else "Opportunità",
-            "badge_cls": "pres-badge-neg" if tot_dmarg < 0 else "pres-badge-pos",
-            "title": "Pricing, Spread e Mix Prodotti",
-            "metric": f"Area critica: {worst_m['label']} ({_signed_short(worst_m['dmarg'], True)} margine) · Migliore: {best_m['label']} ({_signed_short(best_m['dmarg'], True)})",
-            "action": "Difendere lo spread tra listini e materie prime rivedendo i prezzi sulle famiglie in perdita di margine e concentrando la capacità produttiva sui segmenti più redditizi.",
+            "priority": "Priorità Alta" if a1_high else "Opportunità",
+            "sev": "high" if a1_high else "low",
+            "title": "Pricing, Spread e Mix",
+            "hero": _signed_short(worst_m["dmarg"], True),
+            "hero_sub": f"{worst_m['label']} · Best {best_m['label']} ({_signed_short(best_m['dmarg'], True)})",
+            "action": "Difendere lo spread listini/MP sulle famiglie in perdita di margine e concentrare i volumi sui segmenti più redditizi.",
         })
     else:
+        a1_high = da < 0
         s5_actions.append({
-            "priority": "Priorità Alta" if da < 0 else "Monitoraggio",
-            "badge_cls": "pres-badge-neg" if da < 0 else "pres-badge-pos",
-            "title": "Ricavi e Tenuta dei Margini",
-            "metric": f"Δ Ricavi {_signed_short(da, True)} · MOL {_short_eur(totals['E']['consuntivo'], True)}",
-            "action": "Monitorare l'evoluzione di volumi e prezzi medi per famiglia e verificare il recupero dello scostamento sul margine operativo lordo.",
+            "priority": "Priorità Alta" if a1_high else "Monitoraggio",
+            "sev": "high" if a1_high else "low",
+            "title": "Ricavi e Tenuta Margini",
+            "hero": _signed_short(da, True),
+            "hero_sub": f"Δ Ricavi · MOL {_short_eur(totals['E']['consuntivo'], True)}",
+            "action": "Presidiare volumi e prezzi medi per famiglia per recuperare lo scostamento sul margine operativo lordo.",
         })
 
     if scorte_delta > 0.005 or var_pf_delta > 0.005:
-        tot_mag = scorte_delta + var_pf_delta
         s5_actions.append({
             "priority": "Priorità Alta",
-            "badge_cls": "pres-badge-neg",
-            "title": "Scorte e Capitale Circolante",
-            "metric": f"Variazione scorte MP {_signed_short(scorte_delta, True)} · Variazione PF {_signed_short(var_pf_delta, True)} (totale {_signed_short(tot_mag, True)})",
-            "action": "Riallineare produzione e vendite: l'accumulo di magazzino migliora il risultato contabile ma assorbe liquidità e va smaltito nel prossimo ciclo.",
+            "sev": "high",
+            "title": "Scorte e Circolante",
+            "hero": _signed_short(tot_mag, True),
+            "hero_sub": f"MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)}",
+            "action": "Riallineare produzione e vendite: lo stock sostiene il CE ma assorbe cassa e va smaltito nel prossimo ciclo.",
         })
     else:
         s5_actions.append({
             "priority": "Monitoraggio",
-            "badge_cls": "pres-badge-neutral",
-            "title": "Gestione Materie Prime e Scorte",
-            "metric": f"Costi Materie Prime {_short_eur(abs(totals['B']['consuntivo']), True)} ({_signed_short(db, True)} vs Budget)",
-            "action": "Presidiare i contratti di fornitura e l'equilibrio tra acquisti e consumi per proteggere la marginalità lorda.",
+            "sev": "info",
+            "title": "Materie Prime e Scorte",
+            "hero": _short_eur(abs(totals["B"]["consuntivo"]), True),
+            "hero_sub": f"Scostamento {_signed_short(db, True)} vs Budget",
+            "action": "Presidiare i contratti di fornitura e l'equilibrio tra acquisti e consumi per proteggere il margine lordo.",
         })
 
     if en_compare:
+        a3_neg = en_compare["css"] == "neg"
         s5_actions.append({
-            "priority": "Priorità Media" if en_compare["css"] == "neg" else "Monitoraggio",
-            "badge_cls": "pres-badge-neg" if en_compare["css"] == "neg" else "pres-badge-pos",
-            "title": "Copertura Energia e Quote CO₂",
-            "metric": f"Energia Consuntivo {en_compare['cons_lbl']} vs Budget {en_compare['bgt_lbl']} ({en_compare['delta_lbl']})",
-            "action": "Fissare contratti di copertura su una quota di Metano ed Energia Elettrica e ridurre i consumi specifici di vapore per contenere l'acquisto di quote CO₂.",
+            "priority": "Priorità Media" if a3_neg else "Monitoraggio",
+            "sev": "med" if a3_neg else "low",
+            "title": "Energia e Quote CO₂",
+            "hero": en_compare["delta_lbl"],
+            "hero_sub": f"Cons {en_compare['cons_lbl']} vs Bgt {en_compare['bgt_lbl']}",
+            "action": "Coperture a prezzo fisso su Metano/EE e riduzione consumi specifici di vapore per contenere le quote CO₂.",
         })
     else:
         dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
+        a3_neg = dc < 0
         s5_actions.append({
-            "priority": "Priorità Media" if dc < 0 else "Monitoraggio",
-            "badge_cls": "pres-badge-neg" if dc < 0 else "pres-badge-pos",
-            "title": "Efficienza Costi Variabili (C)",
-            "metric": f"Scostamento Costi Variabili {_signed_short(dc, True)}",
-            "action": "Analizzare i driver unitari di energia, materiali di consumo e lavorazioni per recuperare efficienza operativa.",
+            "priority": "Priorità Media" if a3_neg else "Monitoraggio",
+            "sev": "med" if a3_neg else "low",
+            "title": "Efficienza Costi Variabili",
+            "hero": _signed_short(dc, True),
+            "hero_sub": "Scostamento Costi Variabili (C)",
+            "action": "Analizzare i driver unitari di energia, materiali di consumo e lavorazioni per recuperare efficienza.",
         })
 
-    d_fin = totals["M"]["consuntivo"] - totals["M"]["budget"]
     if mode == "demo":
         s5_actions.append({
             "priority": "Priorità Media",
-            "badge_cls": "pres-badge-neutral",
-            "title": "Struttura Fissa, Finanza e USD",
-            "metric": f"Fissi F+G {_signed_short(d_fg, True)} · Gest. Finanziaria {_signed_short(d_fin, True)} · Cambio USD→EUR {format_it(params['cambio_usd_eur'], 5)}",
-            "action": "Mantenere disciplina sui costi fissi e valutare coperture valutarie sui ricavi in USD per ridurre la volatilità del risultato ante imposte.",
+            "sev": "info",
+            "title": "Fissi, Finanza e USD",
+            "hero": _signed_short(d_fg + d_fin, True),
+            "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin. {_signed_short(d_fin)} · USD {format_it(usd_rev_pct, 1)}%",
+            "action": "Mantenere disciplina sui costi fissi e attivare coperture valutarie sui ricavi USD per stabilizzare l'utile.",
         })
     else:
+        a4_med = (d_fg < 0 or d_fin < 0)
         s5_actions.append({
-            "priority": "Priorità Media" if (d_fg < 0 or d_fin < 0) else "Monitoraggio",
-            "badge_cls": "pres-badge-neg" if (d_fg < 0 or d_fin < 0) else "pres-badge-pos",
-            "title": "Costi di Struttura e Finanza",
-            "metric": f"Fissi F+G {_signed_short(d_fg, True)} · Gest. Finanziaria {_signed_short(d_fin, True)}",
+            "priority": "Priorità Media" if a4_med else "Monitoraggio",
+            "sev": "med" if a4_med else "low",
+            "title": "Costi Fissi e Finanza",
+            "hero": _signed_short(d_fg + d_fin, True),
+            "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin. {_signed_short(d_fin)}",
             "action": "Contenere i costi fissi di struttura e monitorare l'impatto degli oneri finanziari sul risultato netto.",
         })
 
@@ -1829,17 +1853,6 @@ def compute_presentation(data):
         )
 
     # --- SLIDE 6: Rischi e Mitigazioni (dinamica sui dati) ---
-    tot_mag = round(scorte_delta + var_pf_delta, 2)
-    usd_rev_bgt = round(sum(r["r_bgt"] for r in fam_rows if r.get("p_cur") == "USD"), 2)
-    usd_rev_pct = round(usd_rev_bgt / totals["A"]["budget"] * 100.0, 1) if totals["A"]["budget"] > 0 else 0.0
-    co2_bgt = round(data["energy"]["co2"], 2)
-    d_str = round(totals["O"]["consuntivo"] - totals["O"]["budget"], 2)
-    d_fin_str = round(d_fin + d_str, 2)
-    mag_vs_eb = (
-        round(tot_mag / totals["H"]["consuntivo"] * 100.0, 0)
-        if totals["H"]["consuntivo"] > 0.005 and tot_mag > 0.005
-        else None
-    )
     worst_m_s6 = min(fam_items, key=lambda x: x["dmarg"]) if (has_fams and has_cost_eff) else None
 
     s6_kpis = [
@@ -1877,93 +1890,92 @@ def compute_presentation(data):
     if has_fams and has_cost_eff and worst_m_s6:
         r1_high = tot_dmarg < 0
         s6_risks.append({
-            "title": "Compressione Spread Prezzi / MP",
+            "title": "Spread Prezzi / MP",
             "level": "Rischio Alto" if r1_high else "Rischio Basso",
-            "level_cls": "pres-badge-neg" if r1_high else "pres-badge-pos",
             "sev": "high" if r1_high else "low",
             "origin": "Misto · Commerciale & Acquisti",
-            "impact": f"Δ Margine MP {_signed_short(tot_dmarg, True)} (criticità su {worst_m_s6['label']}: {_signed_short(worst_m_s6['dmarg'], True)}): effetto prezzo {_signed_short(tot_dprice, True)} vs costi MP {_signed_short(tot_dcost, True)}.",
-            "mitigation": "Indicizzare i listini al costo delle materie prime, rivedere gli sconti sui segmenti erosi e spingere il mix sulle famiglie a maggiore resa unitaria.",
+            "hero": _signed_short(tot_dmarg, True),
+            "hero_sub": f"{worst_m_s6['label']} {_signed_short(worst_m_s6['dmarg'], True)} · Prz {_signed_short(tot_dprice)}",
+            "mitigation": "Indicizzare i listini ai costi MP, rivedere gli sconti sui segmenti erosi e spostare il mix sulle linee a più alta resa.",
         })
     else:
         r1_high = da < 0
         s6_risks.append({
-            "title": "Tenuta Ricavi e Marginalità",
+            "title": "Tenuta Ricavi e Margini",
             "level": "Rischio Alto" if r1_high else "Monitoraggio",
-            "level_cls": "pres-badge-neg" if r1_high else "pres-badge-pos",
             "sev": "high" if r1_high else "low",
             "origin": "Misto · Commerciale",
-            "impact": f"Scostamento Ricavi {_signed_short(da, True)} · MOL Consuntivo {_short_eur(totals['E']['consuntivo'], True)}.",
-            "mitigation": "Verificare elasticità prezzi/volumi per linea di prodotto e introdurre soglie minime di margine di contribuzione in fase d'offerta.",
+            "hero": _signed_short(da, True),
+            "hero_sub": f"MOL Consuntivo {_short_eur(totals['E']['consuntivo'], True)}",
+            "mitigation": "Verificare elasticità prezzi/volumi per linea e introdurre soglie minime di margine di contribuzione.",
         })
 
     if tot_mag > 0.005:
-        eb_note = f", pari al {format_it(mag_vs_eb, 0)}% dell'EBITDA" if mag_vs_eb is not None else ""
         s6_risks.append({
-            "title": "Liquidità e Accumulo Scorte",
+            "title": "Liquidità e Scorte",
             "level": "Rischio Alto",
-            "level_cls": "pres-badge-neg",
             "sev": "high",
             "origin": "Endogeno · Produzione & Supply Chain",
-            "impact": f"Accumulo magazzino di {_signed_short(tot_mag, True)} (MP {_signed_short(scorte_delta, True)}, PF {_signed_short(var_pf_delta, True)}){eb_note}: sostiene il CE ma drena cassa.",
-            "mitigation": "Piano di rientro scorte, riallineamento lotti produttivi alla domanda effettiva e monitoraggio mensile di rotazione magazzino e rischio svalutazione.",
+            "hero": f"{format_it(mag_vs_eb, 0)}% EBITDA" if mag_vs_eb is not None else _signed_short(tot_mag, True),
+            "hero_sub": f"Stock {_signed_short(tot_mag, True)} (MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)})",
+            "mitigation": "Piano di rientro scorte, riallineamento lotti alla domanda effettiva e presidio mensile su rotazione e cassa.",
         })
     else:
         r2_high = db < 0
         s6_risks.append({
-            "title": "Volatilità Acquisti Mat. Prime",
+            "title": "Volatilità Mat. Prime",
             "level": "Rischio Alto" if r2_high else "Monitoraggio",
-            "level_cls": "pres-badge-neg" if r2_high else "pres-badge-neutral",
-            "sev": "high" if r2_high else "med",
+            "sev": "high" if r2_high else "info",
             "origin": "Esogeno · Acquisti",
-            "impact": f"Costi Materie Prime {_short_eur(abs(totals['B']['consuntivo']), True)} ({_signed_short(db, True)} vs Budget).",
-            "mitigation": "Diversificare i fornitori strategici, bloccare fasce di prezzo con contratti quadro e allineare gli ordini ai consumi pianificati.",
+            "hero": _signed_short(db, True),
+            "hero_sub": f"Cons {_short_eur(abs(totals['B']['consuntivo']), True)}",
+            "mitigation": "Diversificare i fornitori chiave, bloccare fasce di prezzo con contratti quadro e allineare gli ordini ai consumi.",
         })
 
     if en_compare:
         r3_high = en_compare["css"] == "neg"
         s6_risks.append({
-            "title": "Volatilità Energia e Quote CO₂",
+            "title": "Energia e Quote CO₂",
             "level": "Rischio Alto" if r3_high else "Rischio Medio",
-            "level_cls": "pres-badge-neg" if r3_high else "pres-badge-warn",
             "sev": "high" if r3_high else "med",
             "origin": "Esogeno · Operations & Acquisti",
-            "impact": f"Energia Consuntivo {en_compare['cons_lbl']} vs Budget {en_compare['bgt_lbl']} ({en_compare['delta_lbl']}); rischio futuro su quote CO₂ ({_short_eur(co2_bgt, True)} a Budget) non ancora riflesse a Consuntivo.",
-            "mitigation": "Contratti a prezzo fisso su quote di Metano ed Energia Elettrica, efficientamento dei consumi specifici di vapore e accantonamento sistematico della CO₂.",
+            "hero": en_compare["cons_lbl"],
+            "hero_sub": f"{en_compare['delta_lbl']} vs Bgt · CO₂ Bgt {_short_eur(co2_bgt, True)}",
+            "mitigation": "Contratti a prezzo fisso su Metano ed EE, efficienza sui consumi di vapore e accantonamento sistematico delle quote CO₂.",
         })
     else:
         dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
         r3_high = dc < 0
         s6_risks.append({
-            "title": "Deriva Costi Variabili (C)",
+            "title": "Deriva Costi Variabili",
             "level": "Rischio Medio" if r3_high else "Monitoraggio",
-            "level_cls": "pres-badge-warn" if r3_high else "pres-badge-pos",
             "sev": "med" if r3_high else "low",
-            "origin": "Esogeno / Endogeno · Operations",
-            "impact": f"Scostamento Costi Variabili (C) pari a {_signed_short(dc, True)} rispetto al Budget.",
-            "mitigation": "Introdurre standard unitari di consumo energetico e lavorazioni con reportistica mensile degli scostamenti di efficienza.",
+            "origin": "Misto · Operations",
+            "hero": _signed_short(dc, True),
+            "hero_sub": "Scostamento Costi Variabili (C)",
+            "mitigation": "Introdurre standard unitari di consumo energetico e lavorazioni con report mensile degli scostamenti di efficienza.",
         })
 
     if usd_rev_bgt > 0.005:
         s6_risks.append({
-            "title": "Cambio USD e Oneri Finanziari",
+            "title": "Cambio USD e Oneri",
             "level": "Rischio Medio",
-            "level_cls": "pres-badge-warn",
             "sev": "med",
             "origin": "Esogeno · Finanza & Direzione",
-            "impact": f"Ricavi in USD pari a {_short_eur(usd_rev_bgt, True)} ({format_it(usd_rev_pct, 1)}% Budget, cambio {format_it(params['cambio_usd_eur'], 5)}); oneri fin. ({_signed_short(d_fin, True)}) e straord. ({_signed_short(d_str, True)}) comprimono l'utile.",
-            "mitigation": "Coperture valutarie (forward USD/EUR) sull'esposizione netta in dollari, gestione attiva delle linee di credito e tesoreria rolling a 13 settimane.",
+            "hero": f"{format_it(usd_rev_pct, 1)}% Ricavi",
+            "hero_sub": f"{_short_eur(usd_rev_bgt, True)} USD · Fin./Str. {_signed_short(d_fin_str, True)}",
+            "mitigation": "Coperture valutarie (forward USD/EUR) sull'esposizione netta, gestione attiva delle linee e tesoreria rolling a 13 settimane.",
         })
     else:
         r4_med = (d_fg < 0 or d_fin_str < 0)
         s6_risks.append({
-            "title": "Costi Fissi e Gest. Finanziaria",
+            "title": "Fissi e Gest. Finanziaria",
             "level": "Rischio Medio" if r4_med else "Monitoraggio",
-            "level_cls": "pres-badge-warn" if r4_med else "pres-badge-pos",
             "sev": "med" if r4_med else "low",
             "origin": "Endogeno · Finanza & Direzione",
-            "impact": f"Fissi F+G {_signed_short(d_fg, True)} · Finanziaria e Straordinaria {_signed_short(d_fin_str, True)}.",
-            "mitigation": "Mantenere disciplina sui costi fissi di struttura, ottimizzare il costo del debito e verificare periodicamente il margine di sicurezza sul punto di pareggio.",
+            "hero": _signed_short(d_fg + d_fin_str, True),
+            "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin./Str. {_signed_short(d_fin_str)}",
+            "mitigation": "Disciplina sui costi fissi di struttura, ottimizzazione del debito e verifica periodica del margine di sicurezza.",
         })
 
     if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
