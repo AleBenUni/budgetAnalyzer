@@ -8,7 +8,8 @@ Web app per il **Controllo di Gestione** (Conto Economico Consuntivo / Budget mo
 budgetAnalyzer/
 ├── .github/
 │   └── workflows/
-│       └── sync-excel.yml         # GitHub Action per sincronizzare scg_project.xlsx da Google Drive
+│       ├── deploy-pythonanywhere.yml # Deploy automatico su PythonAnywhere ad ogni push su main
+│       └── sync-excel.yml            # GitHub Action per sincronizzare scg_project.xlsx da Google Drive
 ├── Codice/
 │   ├── sketch/
 │   │   ├── index.html             # Prima bozza grafica statica HTML + CSS
@@ -25,6 +26,7 @@ budgetAnalyzer/
 │           └── partials/          # Frammenti HTMX aggiornati senza reload
 └── Documenti/
     ├── README.md                  # Link diretto al file Excel online e istruzioni sync
+    ├── discorso_presentazione.md  # Traccia presentazione orale (6 slide) e glossario etichette
     └── scg_project.xlsx           # File Excel di riferimento FAR Polymers s.r.l. 2022
 ```
 
