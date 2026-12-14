@@ -19,21 +19,49 @@ Per capire cosa ha causato il calo dell'EBITDA da `1,97` a `1,37 milioni €` (`
 
 ---
 
-## 3. Analisi Commerciale per Famiglia (L'andamento dei 5 prodotti)
-Scomponendo i risultati nelle cinque linee di prodotto aziendali emergono andamenti molto diversi:
+## 3. Analisi Commerciale per Famiglia (~2 min 30 sec)
 
-- **Polveri (Motore della crescita):** i volumi balzano del `+27,5%` (`+4.018 t`). Il prezzo medio di vendita è sceso parecchio (`-16,26 M€`), ma il costo unitario delle materie prime è calato quasi allo stesso ritmo (`+12,27 M€`). I volumi extra generano `+3,38 M€` di margine (ricavi `+12,01 M€` meno il costo MP delle tonnellate in più `-8,63 M€`), quindi il margine MP regge benissimo e scende solo di `603 mila €` (da `12,30` a `11,70 milioni €`).
-- **Acriliche (Il punto critico):** le quantità vendute sono rimaste stabili, ma i prezzi di vendita sono calati più del doppio rispetto al costo delle materie prime (`-207 €/t` contro `-97 €/t`). Questa forbice ha bruciato `1,04 milioni €` di margine.
-- **Viniliche (La nota positiva):** qui il costo delle materie prime è sceso più dei prezzi di vendita, permettendo di guadagnare `+220,6 mila €` di margine in più rispetto al previsto.
-- **Conto Lavorazione e Materie Prime:** le lavorazioni per conto terzi hanno perso `609 mila €` chiudendo leggermente in negativo (`-27,6 mila €`), mentre la rivendita di materie prime ha aggiunto `+96,6 mila €`.
+**Introduzione alla slide (le 4 card in alto)**
+> *«Passiamo ora alla parte commerciale per capire cosa è successo dentro le nostre cinque linee di prodotto. Guardando i quattro indicatori qui in alto, il quadro generale del 2022 è subito chiaro:»*
+
+- **Volumi e Mix (`+12,60 M€`, `+17,6%`):** siamo cresciuti molto più del previsto, con `+9,08 M€` dai volumi puri e `+3,51 M€` dal mix.
+- **Prezzi (`-20,42 M€`, `-28,6%`):** d'altra parte i prezzi di vendita sono scesi parecchio rispetto ai `71,46 M€` di ricavi a budget.
+- **Materie Prime (`+14,96 M€`, `+28,3%`):** per fortuna è calato quasi allo stesso ritmo anche il costo delle materie prime (rispetto ai `52,76 M€` previsti).
+- **Risultato finale (`-1,94 M€`, `-10,4%`):** il calo dei prezzi è stato in gran parte assorbito dalle materie prime, quindi il margine complessivo scende di `1,94 milioni` (da `18,70` a `16,76 M€`).
+- *(Nota veloce):* tra il calo ricavi del Conto Economico (`-6,94 M€`) e quello delle famiglie (`-7,83 M€`) c'è una differenza di circa `890 mila euro`, dovuta ad altri ricavi, premi e rimanenze non legati ai singoli prodotti.
+
+**Passaggio al grafico delle 5 famiglie**
+> *«Se però scendiamo nel dettaglio del grafico qui sotto, vediamo che questa media nasconde cinque storie molto diverse tra loro:»*
+
+- **Polveri — il motore:** i volumi volano a `+27,5%` (`+12 M€` di ricavi, cioè `+3,38 M€` di margine tolto il costo MP per produrre le tonnellate in più). Prezzi e materie prime scendono quasi insieme (`-16,26 M€` vs `+12,27 M€`), quindi grazie ai grandi volumi il margine regge benissimo e perde solo `603 mila euro` (da `12,30` a `11,70 M€`).
+- **Acriliche — il vero problema:** volumi fermi, ma i prezzi sono calati più del doppio rispetto alle materie prime (`-207 €/t` contro `-97 €/t`). Questa forbice ci brucia `1,04 milioni` di margine (da `3,65` a `2,61 M€`): da sola spiega più di metà del calo totale.
+- **Viniliche — la nota positiva:** qui le materie prime sono scese più dei prezzi (`+1,87 M€` vs `-1,72 M€`), portandoci `+220,6 mila euro` di margine extra (da `2,10` a `2,32 M€`).
+- **Conto Lavorazione — campanello d'allarme:** perde `609 mila euro` e chiude leggermente in negativo (`-27,6 mila euro` contro i `581,5 mila` previsti).
+- **Materie Prime — piccolo plus:** la rivendita aggiunge `+96,6 mila euro` di margine (da `62` a `158 mila euro`).
 
 ---
 
-## 4. Energia, CO₂ e Volumi di Produzione (Attenzione al perimetro CO₂)
-Nel 2022 la bolletta energetica è arrivata a `5,17 milioni €` (`175 mila €` di spesa in più rispetto al budget di `4,99 milioni €`, cioè `+3,5%` di costo = scostamento negativo di `-175,0 mila €` sul risultato, e `+30,8%` rispetto al 2021) e rappresenta quasi il `90%` di tutti i costi variabili di produzione (`56,5%` metano, `32,2%` elettricità).
+## 4. Energia, CO₂ e Volumi di Produzione (~2 min 30 sec)
 
-- **Il peso della CO₂ (differenza di perimetro):** nel budget `2022` è incluso il costo dei permessi per le emissioni di CO₂ (`564,9 mila €`, l'`11,3%` della spesa energetica: `75%` quote gratuite e `25%` acquistate sul mercato in base al vapore prodotto), mentre **nel consuntivo di `5,17 milioni €` la CO₂ non è contabilizzata**.
-- **Confronto omogeneo sui volumi:** produrre `1` tonnellata di Polveri richiede a monte `1,67` tonnellate di emulsioni liquide più il gas per l'essiccazione, portando le emulsioni prodotte a `+15,7%`. L'aumento contenuto del `+3,5%` è solo apparente e dipende dall'assenza della CO₂ nel consuntivo: a parità di perimetro (senza CO₂), la spesa energetica cresce da `4,43` a `5,17 milioni €` (**`+16,7%`**), sostanzialmente in linea con la crescita produttiva (`+15,7%` emulsioni; costo unitario da `129,5` a `134,1 €/t`, `+3,5%`). Includendo la CO₂ ai volumi effettivi (`~643 mila €`), la spesa complessiva salirebbe a `5,81 milioni €`.
+**Introduzione alla slide (card in alto + grafico a ciambella)**
+> *«Visto che i volumi sono cresciuti così tanto, andiamo a vedere come ha risposto la fabbrica sul fronte energetico, che è la voce di costo più pesante.»*
+
+- **Spesa totale:** nel 2022 abbiamo speso `5,17 milioni` di energia — quasi il `90%` di tutti i costi variabili di produzione (`+30,8%` sul 2021).
+- **Confronto col budget:** abbiamo speso `175 mila euro` in più (`+3,5%` di costo, cioè uno scostamento negativo di `-175,0 mila €`) rispetto ai `4,99 milioni` previsti.
+- **Composizione del budget (ciambella):** avevamo stimato aumenti del `+14%` sul metano e `+11%` sull'elettricità. Il peso delle voci è: Metano `56,5%` (`2,82 M€`), Elettricità `32,2%` (`1,61 M€`) e Quote CO₂ `11,3%` (`564,9 mila euro`).
+
+**Passaggio sul nodo CO₂**
+> *«Sulla CO₂, però, va fatta subito una precisazione fondamentale per leggere correttamente questi numeri:»*
+
+- **Come funziona:** il `75%` delle quote è gratuito, mentre il restante `25%` va comprato sul mercato a `71 €/t` in base al vapore prodotto.
+- **Confronto omogeneo:** i `5,17 milioni` a consuntivo NON includono le quote CO₂. Se confrontiamo mele con mele — cioè solo metano ed elettricità, `5,17 M€` contro `4,43 M€` di budget — la spesa reale è salita di circa `740 mila euro` (`+16,7%`).
+
+**Passaggio al grafico dei volumi in basso a destra**
+> *«A prima vista un +16,7% sembra uno sforamento forte, ma basta guardare il grafico dei volumi qui a destra per cambiare prospettiva:»*
+
+- **Volumi a budget:** avevamo pianificato `34.183 tonnellate`, guidate da Polveri (`42,8%`), Acriliche (`28,2%`), Viniliche (`18,9%`), Conto Lavorazione (`9,7%`) e Materie Prime (`0,3%`).
+- **L'effetto trascinamento delle Polveri:** per fare `1` tonnellata di Polveri servono `1,67` tonnellate di emulsioni a monte più il gas per essiccarle. Con le Polveri esplose a `+27,5%`, la fabbrica ha prodotto il `+15,7%` di emulsioni in più.
+- **Conclusione:** in sostanza, abbiamo speso il `+16,7%` in più di energia per produrre il `+15,7%` in più (costo unitario da `129,5` a `134,1 €/t`, solo `+3,5%`). Nell'anno della crisi energetica vuol dire che l'impianto ha lavorato in modo **molto efficiente** — ma dovremo iniziare ad accantonare e gestire il costo delle quote CO₂ per il futuro.
 
 ---
 
