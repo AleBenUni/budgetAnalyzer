@@ -1515,6 +1515,28 @@ def compute_presentation(data):
         dmix_mp = mp_mix_eff - mp_vol_eff
 
         dv_c = totals["C"]["budget"] * (vol_ratio - 1.0)
+        dmix_c = 0.0
+        if mode == "demo" and "c_energia" in rows_by_id:
+            en_bgt = rows_by_id["c_energia"]["budget"]
+            ee_fixed = (3_950_000.0 * 0.41 / 8_997_222.22) * (1 + params["var_ee_pct"] / 100.0) * 3_300_000.0
+            en_vol_eff = (en_bgt + ee_fixed) * vol_ratio - ee_fixed
+            dv_c = (en_vol_eff - en_bgt) + (totals["C"]["budget"] - en_bgt) * (vol_ratio - 1.0)
+
+            fam_by_lbl = {x["label"]: x for x in fam_items}
+            q_a_c = (fam_by_lbl.get("PF Acriliche", {}).get("q_cons", 0.0) + fam_by_lbl.get("Conto Lav.", {}).get("q_cons", 0.0))
+            q_p_c = fam_by_lbl.get("PF Polveri", {}).get("q_cons", 0.0)
+            q_v_c = fam_by_lbl.get("PF Viniliche", {}).get("q_cons", 0.0) + 1.67 * q_p_c
+            vap_c = q_a_c * (80.0 / 86.0) + q_v_c * (55.0 / 86.0)
+            smc_c = q_a_c * 80.0 + q_v_c * 55.0 + q_p_c * 125.0
+            kwh_c = q_a_c * 65.0 + q_v_c * 60.0 + q_p_c * 140.0 + 3_300_000.0
+            en_mix_eff = compute_energy(params, smc=smc_c, kwh=kwh_c, vapore=vap_c, mode="demo")["totale"]
+            dmix_en = en_mix_eff - en_vol_eff
+            dmix_smalt = 0.0
+            if "c_smaltimento" in rows_by_id:
+                smalt_bgt = rows_by_id["c_smaltimento"]["budget"]
+                dmix_smalt = (-10.24 * (q_a_c + q_v_c)) - (smalt_bgt * vol_ratio)
+            dmix_c = dmix_en + dmix_smalt
+
         dv_d = totals["D"]["budget"] * (vol_ratio - 1.0)
         dmix_d = 0.0
         if "d_provvigioni" in rows_by_id:
@@ -1524,14 +1546,14 @@ def compute_presentation(data):
                 dmix_d = prov_bgt * (pf_p_slot["q_cons"] / pf_p_slot["q_bgt"] - vol_ratio)
 
         eb_dv = round(dv_ric + dv_mp + dv_c + dv_d, 2)
-        eb_dmix = round(dmix_ric + dmix_mp + dmix_d, 2)
+        eb_dmix = round(dmix_ric + dmix_mp + dmix_c + dmix_d, 2)
         eb_flex_vol = round(eb_bgt + eb_dv, 2)
         eb_flex_mix = round(eb_flex_vol + eb_dmix, 2)
         eb_dprz = round(eb_cons - eb_flex_mix, 2)
 
         dprz_ric = (totals["A"]["consuntivo"] - totals["A"]["budget"]) - dv_ric - dmix_ric
         dprz_mp = (totals["B"]["consuntivo"] - totals["B"]["budget"]) - dv_mp - dmix_mp
-        dprz_cd = ((totals["C"]["consuntivo"] + totals["D"]["consuntivo"]) - (totals["C"]["budget"] + totals["D"]["budget"])) - dv_c - dv_d - dmix_d
+        dprz_cd = ((totals["C"]["consuntivo"] + totals["D"]["consuntivo"]) - (totals["C"]["budget"] + totals["D"]["budget"])) - dv_c - dmix_c - dv_d - dmix_d
         dprz_fg = (totals["F"]["consuntivo"] + totals["G"]["consuntivo"]) - (totals["F"]["budget"] + totals["G"]["budget"])
 
         f_steps = [
@@ -1559,7 +1581,8 @@ def compute_presentation(data):
                 "sub": f"EBITDA a mix effettivo: {_short_eur(eb_flex_mix, True)}",
                 "items": [
                     {"label": "Ricavi (Mix)", "val": _signed_short(dmix_ric, True), "css": "pos" if dmix_ric >= 0 else "neg"},
-                    {"label": "Acquisto MP (Mix)", "val": _signed_short(dmix_mp, True), "css": "pos" if dmix_mp >= 0 else "neg"},
+                    {"label": "Consumo MP (Mix)", "val": _signed_short(dmix_mp, True), "css": "pos" if dmix_mp >= 0 else "neg"},
+                    {"label": "Energia / Smalt. (Mix)", "val": _signed_short(dmix_c, True), "css": "pos" if dmix_c >= 0 else "neg"},
                     {"label": "Provvigioni (Mix)", "val": _signed_short(dmix_d, True), "css": "pos" if dmix_d >= 0 else "neg"},
                 ],
             }),
@@ -1671,9 +1694,10 @@ def compute_presentation(data):
             ),
         ]
         s4_insight = (
-            f"A Consuntivo l'energia sale a {en_compare['cons_lbl']} contro {en_compare['bgt_lbl']} a Budget "
-            f"({en_compare['delta_lbl']}{', ' + en_compare['pct_lbl'] if en_compare['pct_lbl'] else ''}). "
-            f"Incidenza energia sui Costi Variabili (C): {format_it(en_share, 1)}%, con il Metano come prima voce ({format_it(ch_en['rows'][0]['pct'], 1)}%)."
+            f"A Consuntivo l'energia è {en_compare['cons_lbl']} vs {en_compare['bgt_lbl']} a Budget "
+            f"({en_compare['delta_lbl']}{', ' + en_compare['pct_lbl'] if en_compare['pct_lbl'] else ''}), "
+            f"ma il Consuntivo non include le quote CO₂ ({_short_eur(data['energy']['co2'], True)} a Budget): "
+            f"il Metano resta la prima voce ({format_it(ch_en['rows'][0]['pct'], 1)}%)."
         )
     else:
         tot_costs_b = (
