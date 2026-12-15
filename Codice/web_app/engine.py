@@ -1785,8 +1785,8 @@ def compute_presentation(data):
             "title": "Pricing, Spread e Mix",
             "owner": "Commerciale & Acquisti · Breve termine",
             "hero": _signed_short(worst_m["dmarg"], True),
-            "hero_sub": f"{worst_m['label']} · Best {best_m['label']} ({_signed_short(best_m['dmarg'], True)})",
-            "action": "Difendere lo spread listini/MP sulle famiglie in perdita di margine e concentrare i volumi sui segmenti più redditizi.",
+            "hero_sub": f"{worst_m['label']} (peggiore) · {best_m['label']} {_signed_short(best_m['dmarg'], True)}",
+            "action": f"Alzare i prezzi e ridurre gli sconti su {worst_m['label']} e aree in perdita; spingere le vendite sui prodotti più redditizi ({best_m['label']}).",
         })
     else:
         a1_high = da < 0
@@ -1797,7 +1797,7 @@ def compute_presentation(data):
             "owner": "Commerciale · Breve termine",
             "hero": _signed_short(da, True),
             "hero_sub": f"Δ Ricavi · MOL {_short_eur(totals['E']['consuntivo'], True)}",
-            "action": "Presidiare volumi e prezzi medi per famiglia per recuperare lo scostamento sul margine operativo lordo.",
+            "action": "Rivedere prezzi e sconti per linea di prodotto per recuperare il calo sul margine operativo lordo.",
         })
 
     if scorte_delta > 0.005 or var_pf_delta > 0.005:
@@ -1808,7 +1808,7 @@ def compute_presentation(data):
             "owner": "Produzione & Supply Chain · Breve termine",
             "hero": _signed_short(tot_mag, True),
             "hero_sub": f"MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)}",
-            "action": "Riallineare produzione e vendite: lo stock sostiene il CE ma assorbe cassa e va smaltito nel prossimo ciclo.",
+            "action": f"Produrre meno e vendere i {_short_eur(tot_mag, True)} di scorte già in magazzino per trasformarle di nuovo in liquidità.",
         })
     else:
         s5_actions.append({
@@ -1818,7 +1818,7 @@ def compute_presentation(data):
             "owner": "Acquisti & Supply Chain · Continuo",
             "hero": _short_eur(abs(totals["B"]["consuntivo"]), True),
             "hero_sub": f"Scostamento {_signed_short(db, True)} vs Budget",
-            "action": "Presidiare i contratti di fornitura e l'equilibrio tra acquisti e consumi per proteggere il margine lordo.",
+            "action": "Allineare acquisti e consumi di materie prime per proteggere margini e liquidità.",
         })
 
     if en_compare:
@@ -1830,7 +1830,7 @@ def compute_presentation(data):
             "owner": "Operations & Acquisti · Medio termine",
             "hero": en_compare["delta_lbl"],
             "hero_sub": f"Cons {en_compare['cons_lbl']} vs Bgt {en_compare['bgt_lbl']}",
-            "action": "Coperture a prezzo fisso su Metano/EE e riduzione consumi specifici di vapore per contenere le quote CO₂.",
+            "action": "Bloccare parte dei prezzi di gas e luce con contratti fissi e ridurre i consumi di vapore per pagare meno CO₂.",
         })
     else:
         dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
@@ -1842,7 +1842,7 @@ def compute_presentation(data):
             "owner": "Operations · Medio termine",
             "hero": _signed_short(dc, True),
             "hero_sub": "Scostamento Costi Variabili (C)",
-            "action": "Analizzare i driver unitari di energia, materiali di consumo e lavorazioni per recuperare efficienza.",
+            "action": "Ridurre gli sprechi su energia, materiali di consumo e lavorazioni per recuperare efficienza.",
         })
 
     if mode == "demo":
@@ -1852,8 +1852,8 @@ def compute_presentation(data):
             "title": "Fissi, Finanza e USD",
             "owner": "Finanza & Direzione · Continuo",
             "hero": _signed_short(d_fg + d_fin, True),
-            "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin. {_signed_short(d_fin)} · USD {format_it(usd_rev_pct, 1)}%",
-            "action": "Mantenere disciplina sui costi fissi e attivare coperture valutarie sui ricavi USD per stabilizzare l'utile.",
+            "hero_sub": f"Fissi {_signed_short(d_fg)} · Interessi {_signed_short(d_fin)} · USD {format_it(usd_rev_pct, 1)}%",
+            "action": f"Tenere sotto controllo costi fissi e interessi bancari; proteggere con coperture sul cambio il {format_it(usd_rev_pct, 1)}% di vendite in dollari.",
         })
     else:
         a4_med = (d_fg < 0 or d_fin < 0)
@@ -1863,8 +1863,8 @@ def compute_presentation(data):
             "title": "Costi Fissi e Finanza",
             "owner": "Finanza & Direzione · Continuo",
             "hero": _signed_short(d_fg + d_fin, True),
-            "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin. {_signed_short(d_fin)}",
-            "action": "Contenere i costi fissi di struttura e monitorare l'impatto degli oneri finanziari sul risultato netto.",
+            "hero_sub": f"Fissi {_signed_short(d_fg)} · Interessi {_signed_short(d_fin)}",
+            "action": "Tenere sotto controllo i costi fissi di struttura e il peso degli interessi bancari sull'utile netto.",
         })
 
     if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
@@ -1928,7 +1928,7 @@ def compute_presentation(data):
             "origin": "Misto · Commerciale & Acquisti",
             "hero": _signed_short(tot_dmarg, True),
             "hero_sub": f"{worst_m_s6['label']} {_signed_short(worst_m_s6['dmarg'], True)} · Prz {_signed_short(tot_dprice)}",
-            "mitigation": "Indicizzare i listini ai costi MP, rivedere gli sconti sui segmenti erosi e spostare il mix sulle linee a più alta resa.",
+            "desc": "Se i prezzi di vendita continuano a scendere più in fretta del costo delle materie prime, il margine sparisce e si va in perdita.",
         })
     else:
         r1_high = da < 0
@@ -1939,7 +1939,7 @@ def compute_presentation(data):
             "origin": "Misto · Commerciale",
             "hero": _signed_short(da, True),
             "hero_sub": f"MOL Consuntivo {_short_eur(totals['E']['consuntivo'], True)}",
-            "mitigation": "Verificare elasticità prezzi/volumi per linea e introdurre soglie minime di margine di contribuzione.",
+            "desc": "Un ulteriore calo di volumi o prezzi riduce rapidamente il margine operativo e mette a rischio la copertura dei costi fissi.",
         })
 
     if tot_mag > 0.005:
@@ -1950,7 +1950,7 @@ def compute_presentation(data):
             "origin": "Endogeno · Produzione & Supply Chain",
             "hero": f"{format_it(mag_vs_eb, 0)}% EBITDA" if mag_vs_eb is not None else _signed_short(tot_mag, True),
             "hero_sub": f"Stock {_signed_short(tot_mag, True)} (MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)})",
-            "mitigation": "Piano di rientro scorte, riallineamento lotti alla domanda effettiva e presidio mensile su rotazione e cassa.",
+            "desc": f"{_short_eur(tot_mag, True)} di merce ferma in magazzino bloccano liquidità vitale ed espongono l'azienda al rischio di svalutazione delle scorte.",
         })
     else:
         r2_high = db < 0
@@ -1961,7 +1961,7 @@ def compute_presentation(data):
             "origin": "Esogeno · Acquisti",
             "hero": _signed_short(db, True),
             "hero_sub": f"Cons {_short_eur(abs(totals['B']['consuntivo']), True)}",
-            "mitigation": "Diversificare i fornitori chiave, bloccare fasce di prezzo con contratti quadro e allineare gli ordini ai consumi.",
+            "desc": "Rincari improvvisi delle materie prime non trasferiti subito sui listini comprimono direttamente la marginalità lorda.",
         })
 
     if en_compare:
@@ -1973,7 +1973,7 @@ def compute_presentation(data):
             "origin": "Esogeno · Operations & Acquisti",
             "hero": en_compare["cons_lbl"],
             "hero_sub": f"{en_compare['delta_lbl']} vs Bgt · CO₂ Bgt {_short_eur(co2_bgt, True)}",
-            "mitigation": "Contratti a prezzo fisso su Metano ed EE, efficienza sui consumi di vapore e accantonamento sistematico delle quote CO₂.",
+            "desc": f"Restando esposti a gas, luce e permessi CO₂ ({_short_eur(co2_bgt, True)} a budget, non ancora contabilizzati a consuntivo), un nuovo rincaro erode subito l'utile.",
         })
     else:
         dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
@@ -1985,7 +1985,7 @@ def compute_presentation(data):
             "origin": "Misto · Operations",
             "hero": _signed_short(dc, True),
             "hero_sub": "Scostamento Costi Variabili (C)",
-            "mitigation": "Introdurre standard unitari di consumo energetico e lavorazioni con report mensile degli scostamenti di efficienza.",
+            "desc": "Aumenti nei costi unitari di energia, consumabili o lavorazioni riducono subito il margine per ogni unità prodotta.",
         })
 
     if usd_rev_bgt > 0.005:
@@ -1996,7 +1996,7 @@ def compute_presentation(data):
             "origin": "Esogeno · Finanza & Direzione",
             "hero": f"{format_it(usd_rev_pct, 1)}% Ricavi",
             "hero_sub": f"{_short_eur(usd_rev_bgt, True)} USD · Fin./Str. {_signed_short(d_fin_str, True)}",
-            "mitigation": "Coperture valutarie (forward USD/EUR) sull'esposizione netta, gestione attiva delle linee e tesoreria rolling a 13 settimane.",
+            "desc": f"Quasi un quinto del fatturato ({_short_eur(usd_rev_bgt, True)}) è in dollari: se il dollaro si indebolisce o salgono gli interessi bancari, l'utile netto ({_short_eur(totals['NETTO']['consuntivo'], True)}) si azzera.",
         })
     else:
         r4_med = (d_fg < 0 or d_fin_str < 0)
@@ -2007,7 +2007,7 @@ def compute_presentation(data):
             "origin": "Endogeno · Finanza & Direzione",
             "hero": _signed_short(d_fg + d_fin_str, True),
             "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin./Str. {_signed_short(d_fin_str)}",
-            "mitigation": "Disciplina sui costi fissi di struttura, ottimizzazione del debito e verifica periodica del margine di sicurezza.",
+            "desc": "Costi fissi rigidi e interessi bancari in crescita riducono il margine di sicurezza e comprimono rapidamente l'utile netto.",
         })
 
     if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
