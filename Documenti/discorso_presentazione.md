@@ -5,7 +5,7 @@ Nel 2022 l'azienda chiude in attivo, ma con un utile molto più basso delle atte
 
 - **Utile netto in forte calo:** si passa dai `619,7 mila €` previsti a `54,1 mila €` reali (`-91,3%`).
 - **Fatturato più basso:** i ricavi scendono da `71,26` a `64,32 milioni €` (`-9,7%`).
-- **L'effetto del magazzino sulle materie prime:** a bilancio sembra che l'azienda abbia speso meno per le materie prime (`46,87 milioni €` di consumo contro `52,76` a budget). In realtà ha acquistato materiali per `49,37 milioni €`, ma `2,5 milioni €` di materie prime e `500 mila €` di prodotti finiti sono rimasti invenduti in magazzino. Contabilmente questi `3 milioni €` di scorte alleggeriscono i costi dell'anno, ma dal punto di vista finanziario sono soldi già spesi e bloccati sugli scaffali.
+- **L'effetto del magazzino sulle materie prime:** a bilancio sembra che l'azienda abbia speso meno per le materie prime (`46,87 milioni €` di consumo contro `52,76` a budget). In realtà ha acquistato materiali per `49,37 milioni €`, ma `2,5 milioni €` di materie prime sono rimasti a scorta non consumata e `500 mila €` di prodotti finiti sono rimasti invenduti in magazzino. Contabilmente questi `3 milioni €` di scorte alleggeriscono i costi dell'anno, ma dal punto di vista finanziario sono soldi già spesi e bloccati sugli scaffali.
 - **Costi fissi e voci extra:** le spese fisse (stipendi, affitti, struttura) sono rimaste sotto controllo (`8,67 milioni €`, appena `+1%` sul budget), ma incidono di più perché il fatturato è sceso. Il margine operativo (EBITDA) passa così da `1,97` a `1,37 milioni €`. Sottraendo poi ammortamenti e svalutazioni (`1,03 milioni €`), oneri finanziari netti (`136,6 mila €`), spese straordinarie impreviste (`130,5 mila €`) e il `30%` di imposte, resta l'utile finale di `54,1 mila €`.
 
 ---
@@ -61,7 +61,7 @@ Per capire cosa ha causato il calo dell'EBITDA da `1,97` a `1,37 milioni €` (`
 
 - **Volumi a budget:** avevamo pianificato `34.183 tonnellate`, guidate da Polveri (`42,8%`), Acriliche (`28,2%`), Viniliche (`18,9%`), Conto Lavorazione (`9,7%`) e Materie Prime (`0,3%`).
 - **L'effetto trascinamento delle Polveri:** per fare `1` tonnellata di Polveri servono `1,67` tonnellate di emulsioni a monte più il gas per essiccarle. Con le Polveri esplose a `+27,5%`, la fabbrica ha prodotto il `+15,7%` di emulsioni in più.
-- **Conclusione:** in sostanza, abbiamo speso il `+16,7%` in più di energia per produrre il `+15,7%` in più (costo unitario da `129,5` a `134,1 €/t`, solo `+3,5%`). Nell'anno della crisi energetica vuol dire che l'impianto ha lavorato in modo **molto efficiente** — ma dovremo iniziare ad accantonare e gestire il costo delle quote CO₂ per il futuro.
+- **Conclusione:** a parità di perimetro (senza CO₂), abbiamo speso il `+16,7%` in più (`4,43 → 5,17 M€`) a fronte di `+15,7%` di emulsioni prodotte (costo unitario per tonnellata di emulsione sostanzialmente invariato da `100,9` a `101,8 €/t`, `+0,8%`; per tonnellata venduta da `129,5` a `134,1 €/t`, `+3,5%`, spiegato dal maggior peso delle Polveri). Il consuntivo senza CO₂ coincide al centesimo con il budget flessibile (`5,17 M€`): piena tenuta degli standard e delle tariffe previste nel 2022, ma per il futuro andrà accantonato e gestito il costo delle quote CO₂ (`~643 mila €` sui volumi effettivi).
 
 ---
 

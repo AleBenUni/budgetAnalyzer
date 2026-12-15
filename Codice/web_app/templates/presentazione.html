@@ -68,7 +68,7 @@
           <button type="button" class="pres-tab active" data-slide="0">1. Sintesi</button>
           <button type="button" class="pres-tab" data-slide="1">2. Ponte EBITDA</button>
           <button type="button" class="pres-tab" data-slide="2">3. Famiglie</button>
-          <button type="button" class="pres-tab" data-slide="3">4. Energia &amp; Costi</button>
+          <button type="button" class="pres-tab" data-slide="3">{{ '4. Energia & Costi' if data.mode == 'demo' else '4. Struttura Costi' }}</button>
           <button type="button" class="pres-tab" data-slide="4">5. Azioni</button>
           <button type="button" class="pres-tab" data-slide="5">6. Rischi</button>
         </nav>
@@ -255,19 +255,19 @@
           {% endfor %}
         </div>
 
-        <!-- Waterfall SVG Grande (+ Vista Budget Flessibile) -->
+        <!-- Waterfall SVG Grande (+ Vista Budget Flessibile di default quando disponibile) -->
         <div class="pres-card pres-grow-card d-flex flex-column">
           {% if pres.slide2.flex %}
           <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-            <div id="s2-chart-title" class="pres-card-title mb-0" data-title-ce="Ponte EBITDA per Macro-Voce CE" data-title-flex="Ponte EBITDA — Budget Flessibile (Δ Volume · Δ Mix · Δ Prezzo)">Ponte EBITDA per Macro-Voce CE</div>
+            <div id="s2-chart-title" class="pres-card-title mb-0" data-title-ce="Ponte EBITDA per Macro-Voce CE" data-title-flex="Ponte EBITDA — Budget Flessibile (Δ Volume · Δ Mix · Δ Prezzo)">Ponte EBITDA — Budget Flessibile (Δ Volume · Δ Mix · Δ Prezzo)</div>
             <div class="pres-toggle" role="group" aria-label="Modalità ponte EBITDA">
-              <button type="button" class="pres-toggle-btn active" data-s2-mode="ce">Per Voce CE</button>
-              <button type="button" class="pres-toggle-btn" data-s2-mode="flex">Budget Flessibile</button>
+              <button type="button" class="pres-toggle-btn active" data-s2-mode="flex">Budget Flessibile</button>
+              <button type="button" class="pres-toggle-btn" data-s2-mode="ce">Per Voce CE</button>
             </div>
           </div>
           {% endif %}
           <div class="pres-svg-wrap">
-            <svg id="s2-svg-ce" viewBox="0 0 820 305" class="pres-svg" role="img" aria-label="Ponte EBITDA Waterfall">
+            <svg id="s2-svg-ce" viewBox="0 0 820 305" class="pres-svg{{ ' d-none' if pres.slide2.flex else '' }}" role="img" aria-label="Ponte EBITDA Waterfall">
               <!-- Linea di zero -->
               <line x1="48" y1="{{ pres.slide2.zero_y }}" x2="795" y2="{{ pres.slide2.zero_y }}" class="pres-zero-line" />
               <text x="40" y="{{ pres.slide2.zero_y + 4 }}" text-anchor="end" class="pres-axis-tick">0</text>
@@ -291,7 +291,7 @@
             </svg>
 
             {% if pres.slide2.flex %}
-            <svg id="s2-svg-flex" viewBox="0 0 820 305" class="pres-svg d-none" role="img" aria-label="Ponte EBITDA Budget Flessibile">
+            <svg id="s2-svg-flex" viewBox="0 0 820 305" class="pres-svg" role="img" aria-label="Ponte EBITDA Budget Flessibile">
               <line x1="48" y1="{{ pres.slide2.flex.zero_y }}" x2="795" y2="{{ pres.slide2.flex.zero_y }}" class="pres-zero-line" />
               <text x="40" y="{{ pres.slide2.flex.zero_y + 4 }}" text-anchor="end" class="pres-axis-tick">0</text>
 
@@ -369,7 +369,7 @@
         <div class="pres-card pres-grow-card d-flex flex-column">
           {% if pres.slide3.has_fams %}
           <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-            <div id="s3-chart-title" class="pres-card-title mb-0" data-title-decomp="Scomposizione Scostamenti per Famiglia (Effetto Volume, Prezzo e Costo MP)" data-title-marg="{{ 'Margine MP = Ricavi − Costo Materie Prime (Consuntivo vs Budget)' if pres.slide3.has_cost_eff else 'Ricavi per Famiglia — Consuntivo vs Budget (€)' }}">Scomposizione Scostamenti per Famiglia (Effetto Volume, Prezzo e Costo MP)</div>
+            <div id="s3-chart-title" class="pres-card-title mb-0" data-title-decomp="{{ 'Scomposizione Scostamenti per Famiglia (Effetto Volume, Prezzo e Costo MP)' if pres.slide3.has_cost_eff else 'Scomposizione Scostamenti Ricavi per Famiglia (Effetto Volume e Prezzo)' }}" data-title-marg="{{ 'Margine MP = Ricavi − Costo Materie Prime (Consuntivo vs Budget)' if pres.slide3.has_cost_eff else 'Ricavi per Famiglia — Consuntivo vs Budget (€)' }}">{{ 'Scomposizione Scostamenti per Famiglia (Effetto Volume, Prezzo e Costo MP)' if pres.slide3.has_cost_eff else 'Scomposizione Scostamenti Ricavi per Famiglia (Effetto Volume e Prezzo)' }}</div>
             <div class="pres-toggle" role="group" aria-label="Modalità grafico Slide 3">
               <button type="button" class="pres-toggle-btn active" data-s3-mode="decomp">Scomposizione</button>
               <button type="button" class="pres-toggle-btn" data-s3-mode="marg">{{ pres.slide3.marg_mode_label }}</button>
@@ -428,11 +428,11 @@
               {% for b in pres.slide3.marg_bars %}
               <g class="pres-click-group" tabindex="0" role="button" aria-label="Dettaglio {{ b.label }}" data-drill-target="s3-drill" data-drill='{{ b.drill|tojson }}'>
                 <rect x="{{ b.cx - 62 }}" y="16" width="124" height="284" fill="transparent" />
-                <rect x="{{ b.x_cons }}" y="{{ b.y_cons }}" width="{{ b.bw }}" height="{{ b.h_cons }}" rx="3" class="pres-bar-cons">
+                <rect x="{{ b.x_cons }}" y="{{ b.y_cons }}" width="{{ b.bw }}" height="{{ b.h_cons }}" rx="3" class="{{ b.cls_cons }}">
                   <title>{{ b.label }} Consuntivo: {{ b.lbl_cons }}</title>
                 </rect>
                 <text x="{{ b.x_cons + b.bw / 2 }}" y="{{ b.txt_cons_y }}" text-anchor="middle" class="pres-bar-val">{{ b.lbl_cons }}</text>
-                <rect x="{{ b.x_bgt }}" y="{{ b.y_bgt }}" width="{{ b.bw }}" height="{{ b.h_bgt }}" rx="3" class="pres-bar-bgt">
+                <rect x="{{ b.x_bgt }}" y="{{ b.y_bgt }}" width="{{ b.bw }}" height="{{ b.h_bgt }}" rx="3" class="{{ b.cls_bgt }}">
                   <title>{{ b.label }} Budget: {{ b.lbl_bgt }}</title>
                 </rect>
                 <text x="{{ b.x_bgt + b.bw / 2 }}" y="{{ b.txt_bgt_y }}" text-anchor="middle" class="pres-bar-val-muted">{{ b.lbl_bgt }}</text>
@@ -443,7 +443,7 @@
             </svg>
           </div>
           <div id="s3-drill" class="pres-drill-bar">
-            <span class="pres-drill-hint">Clicca su una famiglia nel grafico per vedere volumi, prezzi medi, costi unitari MP e Margine MP (Ricavi − Costo MP).</span>
+            <span class="pres-drill-hint">{{ 'Clicca su una famiglia nel grafico per vedere volumi, prezzi medi, costi unitari MP e Margine MP (Ricavi − Costo MP).' if pres.slide3.has_cost_eff else 'Clicca su una famiglia nel grafico per vedere volumi, ricavi e prezzi medi.' }}</span>
           </div>
           {% if pres.slide3.reconcile_note %}
           <div class="pres-reconcile">{{ pres.slide3.reconcile_note }}</div>

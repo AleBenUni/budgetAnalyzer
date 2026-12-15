@@ -1460,8 +1460,10 @@ def compute_presentation(data):
             marg_bars.append({
                 "label": item["label"], "cx": cx, "bw": mbw,
                 "x_cons": round(cx - mbw - 3.0, 1), "y_cons": yc, "h_cons": 6.0 if mc < 0 else hc,
+                "cls_cons": "pres-bar-neg" if mc < 0 else "pres-bar-cons",
                 "lbl_cons": _short_eur(mc), "txt_cons_y": max(16.0, round(yc - 7.0, 1)),
                 "x_bgt": round(cx + 3.0, 1), "y_bgt": yb, "h_bgt": 6.0 if mb < 0 else hb,
+                "cls_bgt": "pres-bar-neg" if mb < 0 else "pres-bar-bgt",
                 "lbl_bgt": _short_eur(mb), "txt_bgt_y": max(16.0, round(yb - 7.0, 1)),
                 "dmarg_lbl": _signed_short(dm_val),
                 "dmarg_cls": "pres-val-pos" if dm_val > 0 else ("pres-val-neg" if dm_val < 0 else "pres-axis-tick"),
@@ -1651,7 +1653,7 @@ def compute_presentation(data):
     ch_bd = data["charts"]["breakdown"]
     en_compare = None
     if mode == "demo":
-        c_tot_b = abs(totals["C"]["budget"])
+        c_tot_c = abs(totals["C"]["consuntivo"])
         en_row = rows_by_id.get("c_energia")
         en_bgt_abs = abs(en_row["budget"]) if en_row else abs(data["energy"]["totale"])
         en_cons_abs = abs(en_row["consuntivo"]) if en_row else 0.0
@@ -1667,7 +1669,7 @@ def compute_presentation(data):
             "cons_w": round(en_cons_abs / en_max * 100, 1),
             "bgt_w": round(en_bgt_abs / en_max * 100, 1),
         }
-        en_share = round(en_bgt_abs / c_tot_b * 100, 1) if c_tot_b > 0 else 0.0
+        en_share = round(en_cons_abs / c_tot_c * 100, 1) if c_tot_c > 0 else 0.0
         co2_share = round(data["energy"]["co2"] / en_bgt_abs * 100, 1) if en_bgt_abs > 0 else 0.0
         s4_pills = [
             _kpi_card("Energia Consuntivo", en_compare["cons_lbl"], f"Bgt {en_compare['bgt_lbl']}", f"{format_it(en_share, 1)}% Costi C", "neutral"),
@@ -1847,13 +1849,13 @@ def compute_presentation(data):
 
     if mode == "demo":
         s5_actions.append({
-            "priority": "Priorità Media",
+            "priority": "Presidio Continuo",
             "sev": "info",
             "title": "Fissi, Finanza e USD",
             "owner": "Finanza & Direzione · Continuo",
             "hero": _signed_short(d_fg + d_fin, True),
-            "hero_sub": f"Fissi {_signed_short(d_fg)} · Interessi {_signed_short(d_fin)} · USD {format_it(usd_rev_pct, 1)}%",
-            "action": f"Tenere sotto controllo costi fissi e interessi bancari; proteggere con coperture sul cambio il {format_it(usd_rev_pct, 1)}% di vendite in dollari.",
+            "hero_sub": f"Fissi {_signed_short(d_fg)} · Interessi {_signed_short(d_fin)} · USD Bgt {format_it(usd_rev_pct, 1)}%",
+            "action": f"Tenere sotto controllo costi fissi e interessi bancari; proteggere con coperture sul cambio il {format_it(usd_rev_pct, 1)}% di vendite a budget in dollari.",
         })
     else:
         a4_med = (d_fg < 0 or d_fin < 0)
@@ -1912,8 +1914,8 @@ def compute_presentation(data):
         _kpi_card(
             "Esposizione Ricavi USD" if usd_rev_bgt > 0.005 else "Gestione Fin. & Straord.",
             _short_eur(usd_rev_bgt, True) if usd_rev_bgt > 0.005 else _signed_short(d_fin_str, True),
-            f"Cambio {format_it(params['cambio_usd_eur'], 5)}" if usd_rev_bgt > 0.005 else f"Fin {_signed_short(d_fin)} · Str {_signed_short(d_str)}",
-            f"{format_it(usd_rev_pct, 1)}% Ricavi" if usd_rev_bgt > 0.005 else (_fmt_pct_signed(d_fin_str, totals["H"]["budget"]) or "n.d."),
+            f"Bgt · Cambio {format_it(params['cambio_usd_eur'], 5)}" if usd_rev_bgt > 0.005 else f"Fin {_signed_short(d_fin)} · Str {_signed_short(d_str)}",
+            f"{format_it(usd_rev_pct, 1)}% Ric. Bgt" if usd_rev_bgt > 0.005 else (_fmt_pct_signed(d_fin_str, totals["H"]["budget"]) or "n.d."),
             "neutral" if usd_rev_bgt > 0.005 else ("pos" if d_fin_str > 0 else ("neg" if d_fin_str < 0 else "neutral")),
         ),
     ]
@@ -1994,9 +1996,9 @@ def compute_presentation(data):
             "level": "Rischio Medio",
             "sev": "med",
             "origin": "Esogeno · Finanza & Direzione",
-            "hero": f"{format_it(usd_rev_pct, 1)}% Ricavi",
-            "hero_sub": f"{_short_eur(usd_rev_bgt, True)} USD · Fin./Str. {_signed_short(d_fin_str, True)}",
-            "desc": f"Quasi un quinto del fatturato ({_short_eur(usd_rev_bgt, True)}) è in dollari: se il dollaro si indebolisce o salgono gli interessi bancari, l'utile netto ({_short_eur(totals['NETTO']['consuntivo'], True)}) si azzera.",
+            "hero": f"{format_it(usd_rev_pct, 1)}% Ric. Bgt",
+            "hero_sub": f"{_short_eur(usd_rev_bgt, True)} USD Bgt · Fin./Str. {_signed_short(d_fin_str, True)}",
+            "desc": f"Quasi un quinto del fatturato a budget ({_short_eur(usd_rev_bgt, True)}) è in dollari: se il dollaro si indebolisce o salgono gli interessi bancari, l'utile netto ({_short_eur(totals['NETTO']['consuntivo'], True)}) si azzera.",
         })
     else:
         r4_med = (d_fg < 0 or d_fin_str < 0)
