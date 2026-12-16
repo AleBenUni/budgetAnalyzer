@@ -150,7 +150,7 @@
                     <line x1="62" y1="{{ t.y }}" x2="748" y2="{{ t.y }}" />
                     {% endfor %}
                   </g>
-                  <line x1="62" y1="236" x2="748" y2="236" class="svg-axis" />
+                  <line x1="62" y1="{{ pres.slide1.zero_y }}" x2="748" y2="{{ pres.slide1.zero_y }}" class="svg-axis" />
                   <g class="pres-axis-tick" text-anchor="end">
                     {% for t in pres.slide1.ticks %}
                     <text x="54" y="{{ t.y + 4 }}">{{ t.label }}</text>
@@ -167,7 +167,7 @@
                   </rect>
                   <text x="{{ b.x_bgt + 21 }}" y="{{ b.txt_bgt_y }}" text-anchor="middle" class="pres-bar-val-muted">{{ b.lbl_bgt }}</text>
 
-                  <text x="{{ b.cx }}" y="262" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+                  <text x="{{ b.cx }}" y="270" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
                   {% endfor %}
                 </svg>
 
@@ -177,7 +177,7 @@
                     <line x1="62" y1="{{ t.y }}" x2="748" y2="{{ t.y }}" />
                     {% endfor %}
                   </g>
-                  <line x1="62" y1="236" x2="748" y2="236" class="svg-axis" />
+                  <line x1="62" y1="{{ pres.slide1.pct_zero_y }}" x2="748" y2="{{ pres.slide1.pct_zero_y }}" class="svg-axis" />
                   <g class="pres-axis-tick" text-anchor="end">
                     {% for t in pres.slide1.pct_ticks %}
                     <text x="54" y="{{ t.y + 4 }}">{{ t.label }}%</text>
@@ -194,7 +194,7 @@
                   </rect>
                   <text x="{{ b.x_bgt + 21 }}" y="{{ b.txt_bgt_y }}" text-anchor="middle" class="pres-bar-val-muted">{{ b.lbl_bgt }}</text>
 
-                  <text x="{{ b.cx }}" y="262" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
+                  <text x="{{ b.cx }}" y="270" text-anchor="middle" class="pres-cat-lbl">{{ b.label }}</text>
                   {% endfor %}
                 </svg>
               </div>

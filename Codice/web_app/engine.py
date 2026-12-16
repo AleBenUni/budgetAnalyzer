@@ -970,59 +970,124 @@ def compute_presentation(data):
         ("EBITDA (H)", totals["H"]["consuntivo"], totals["H"]["budget"]),
     ]
     max_cmp = max((max(0.0, c, b) for _, c, b in cmp_items), default=0.0)
+    min_cmp = min((min(0.0, c, b) for _, c, b in cmp_items), default=0.0)
     top_cmp = _nice_top(max_cmp)
-    div, unit = (1_000_000.0, "M€") if top_cmp >= 1_000_000 else ((1_000.0, "k€") if top_cmp >= 1_000 else (1.0, "€"))
+    bot_cmp = _nice_top(abs(min_cmp)) if min_cmp < -0.005 else 0.0
+    scale_ref = max(top_cmp, bot_cmp)
+    div, unit = (1_000_000.0, "M€") if scale_ref >= 1_000_000 else ((1_000.0, "k€") if scale_ref >= 1_000 else (1.0, "€"))
     top_scaled = top_cmp / div
+    bot_scaled = bot_cmp / div
     tick_dec = 0 if (top_scaled >= 4 and top_scaled % 4 == 0) else 1
-    y_top1, y_base1, h1 = 34.0, 236.0, 202.0
-    cmp_ticks = [
-        {"y": round(y_top1 + i * (h1 / 4), 1), "label": format_it(top_scaled * (4 - i) / 4, tick_dec)}
-        for i in range(5)
-    ]
+    y_top1, y_bot1 = 30.0, 236.0
+    h_tot1 = y_bot1 - y_top1
+    if bot_cmp > 0:
+        y_base1 = round(y_top1 + (top_cmp / (top_cmp + bot_cmp)) * h_tot1, 1)
+        h_pos1 = max(1.0, y_base1 - y_top1)
+        h_neg1 = max(1.0, y_bot1 - y_base1)
+        cmp_ticks = [
+            {"y": round(y_top1 + i * (h_pos1 / 3), 1), "label": format_it(top_scaled * (3 - i) / 3, tick_dec)}
+            for i in range(4)
+        ] + [
+            {"y": round(y_base1 + h_neg1, 1), "label": f"-{format_it(bot_scaled, tick_dec)}"},
+        ]
+    else:
+        y_base1 = y_bot1
+        h_pos1 = h_tot1
+        h_neg1 = 0.0
+        cmp_ticks = [
+            {"y": round(y_top1 + i * (h_pos1 / 4), 1), "label": format_it(top_scaled * (4 - i) / 4, tick_dec)}
+            for i in range(5)
+        ]
     cmp_bars = []
     for idx, (lbl, cv, bv) in enumerate(cmp_items):
         cx = 128.0 + idx * 140.0
-        hc = round(max(0.0, cv) / top_cmp * h1, 1) if top_cmp else 0.0
-        hb = round(max(0.0, bv) / top_cmp * h1, 1) if top_cmp else 0.0
-        yc = y_base1 if cv < 0 else round(y_base1 - hc, 1)
-        yb = y_base1 if bv < 0 else round(y_base1 - hb, 1)
+        if cv < 0 and bot_cmp > 0:
+            hc = max(4.0, round(abs(cv) / bot_cmp * h_neg1, 1))
+            yc = y_base1
+            tc_y = round(y_base1 + hc + 13.0, 1)
+        else:
+            hc = round(max(0.0, cv) / top_cmp * h_pos1, 1) if top_cmp else 0.0
+            yc = round(y_base1 - hc, 1)
+            tc_y = max(15.0, round(yc - 7.0, 1))
+        if bv < 0 and bot_cmp > 0:
+            hb = max(4.0, round(abs(bv) / bot_cmp * h_neg1, 1))
+            yb = y_base1
+            tb_y = round(y_base1 + hb + 13.0, 1)
+        else:
+            hb = round(max(0.0, bv) / top_cmp * h_pos1, 1) if top_cmp else 0.0
+            yb = round(y_base1 - hb, 1)
+            tb_y = max(15.0, round(yb - 7.0, 1))
         cmp_bars.append({
             "label": lbl, "cx": cx,
-            "x_cons": cx - 45.0, "y_cons": yc, "h_cons": 6.0 if cv < 0 else hc,
+            "x_cons": cx - 45.0, "y_cons": yc, "h_cons": hc,
             "cls_cons": "pres-bar-neg" if cv < 0 else "pres-bar-cons",
-            "txt_cons_y": round(y_base1 + 17.0, 1) if cv < 0 else max(16.0, round(yc - 7.0, 1)),
+            "txt_cons_y": tc_y,
             "lbl_cons": _short_eur(cv),
-            "x_bgt": cx + 3.0, "y_bgt": yb, "h_bgt": 6.0 if bv < 0 else hb,
+            "x_bgt": cx + 3.0, "y_bgt": yb, "h_bgt": hb,
             "cls_bgt": "pres-bar-neg" if bv < 0 else "pres-bar-bgt",
-            "txt_bgt_y": round(y_base1 + 17.0, 1) if bv < 0 else max(16.0, round(yb - 7.0, 1)),
+            "txt_bgt_y": tb_y,
             "lbl_bgt": _short_eur(bv),
             "cons": cv, "bgt": bv,
         })
 
     a_c_safe = totals["A"]["consuntivo"]
     a_b_safe = totals["A"]["budget"]
-    pct_ticks = [
-        {"y": round(y_top1 + i * (h1 / 4), 1), "label": str(100 - i * 25)}
-        for i in range(5)
+    pct_raw = [
+        (
+            lbl,
+            round(cv / a_c_safe * 100, 1) if abs(a_c_safe) > 0.005 else 0.0,
+            round(bv / a_b_safe * 100, 1) if abs(a_b_safe) > 0.005 else 0.0,
+        )
+        for lbl, cv, bv in cmp_items
     ]
+    min_pct = min((min(0.0, pc, pb) for _, pc, pb in pct_raw), default=0.0)
+    bot_pct = _nice_top(abs(min_pct)) if min_pct < -0.05 else 0.0
+    if bot_pct > 0:
+        y_base_p = round(y_top1 + (100.0 / (100.0 + bot_pct)) * h_tot1, 1)
+        h_pos_p = max(1.0, y_base_p - y_top1)
+        h_neg_p = max(1.0, y_bot1 - y_base_p)
+        pct_ticks = [
+            {"y": round(y_top1 + i * (h_pos_p / 2), 1), "label": str(100 - i * 50)}
+            for i in range(3)
+        ] + [
+            {"y": round(y_base_p + h_neg_p, 1), "label": f"-{int(round(bot_pct))}"},
+        ]
+    else:
+        y_base_p = y_bot1
+        h_pos_p = h_tot1
+        h_neg_p = 0.0
+        pct_ticks = [
+            {"y": round(y_top1 + i * (h_pos_p / 4), 1), "label": str(100 - i * 25)}
+            for i in range(5)
+        ]
     pct_bars = []
-    for idx, (lbl, cv, bv) in enumerate(cmp_items):
+    for idx, (lbl, pc, pb) in enumerate(pct_raw):
         cx = 128.0 + idx * 140.0
-        pc = round(cv / a_c_safe * 100, 1) if abs(a_c_safe) > 0.005 else 0.0
-        pb = round(bv / a_b_safe * 100, 1) if abs(a_b_safe) > 0.005 else 0.0
-        hc = round(min(100.0, max(0.0, pc)) / 100.0 * h1, 1)
-        hb = round(min(100.0, max(0.0, pb)) / 100.0 * h1, 1)
-        yc = y_base1 if pc < 0 else round(y_base1 - hc, 1)
-        yb = y_base1 if pb < 0 else round(y_base1 - hb, 1)
+        if pc < 0 and bot_pct > 0:
+            hc = max(4.0, round(min(bot_pct, abs(pc)) / bot_pct * h_neg_p, 1))
+            yc = y_base_p
+            tc_y = round(y_base_p + hc + 13.0, 1)
+        else:
+            hc = round(min(100.0, max(0.0, pc)) / 100.0 * h_pos_p, 1)
+            yc = round(y_base_p - hc, 1)
+            tc_y = max(15.0, round(yc - 7.0, 1))
+        if pb < 0 and bot_pct > 0:
+            hb = max(4.0, round(min(bot_pct, abs(pb)) / bot_pct * h_neg_p, 1))
+            yb = y_base_p
+            tb_y = round(y_base_p + hb + 13.0, 1)
+        else:
+            hb = round(min(100.0, max(0.0, pb)) / 100.0 * h_pos_p, 1)
+            yb = round(y_base_p - hb, 1)
+            tb_y = max(15.0, round(yb - 7.0, 1))
         pct_bars.append({
             "label": lbl, "cx": cx,
-            "x_cons": cx - 45.0, "y_cons": yc, "h_cons": 6.0 if pc < 0 else hc,
+            "x_cons": cx - 45.0, "y_cons": yc, "h_cons": hc,
             "cls_cons": "pres-bar-neg" if pc < 0 else "pres-bar-cons",
-            "txt_cons_y": round(y_base1 + 17.0, 1) if pc < 0 else max(16.0, round(yc - 7.0, 1)),
+            "txt_cons_y": tc_y,
             "lbl_cons": f"{format_it(pc, 1)}%",
-            "x_bgt": cx + 3.0, "y_bgt": yb, "h_bgt": 6.0 if pb < 0 else hb,
+            "x_bgt": cx + 3.0, "y_bgt": yb, "h_bgt": hb,
             "cls_bgt": "pres-bar-neg" if pb < 0 else "pres-bar-bgt",
-            "txt_bgt_y": round(y_base1 + 17.0, 1) if pb < 0 else max(16.0, round(yb - 7.0, 1)),
+            "txt_bgt_y": tb_y,
             "lbl_bgt": f"{format_it(pb, 1)}%",
             "cons": pc, "bgt": pb,
         })
@@ -2216,7 +2281,7 @@ def compute_presentation(data):
     }
 
     return {
-        "slide1": {"kpis": slide1_kpis, "margins": margins, "net_gauge": net_gauge, "unit": unit, "ticks": cmp_ticks, "bars": cmp_bars, "pct_ticks": pct_ticks, "pct_bars": pct_bars, "insight": s1_insight},
+        "slide1": {"kpis": slide1_kpis, "margins": margins, "net_gauge": net_gauge, "unit": unit, "zero_y": y_base1, "ticks": cmp_ticks, "bars": cmp_bars, "pct_zero_y": y_base_p, "pct_ticks": pct_ticks, "pct_bars": pct_bars, "insight": s1_insight},
         "slide2": {
             "kpis": s2_kpis,
             "zero_y": wf_zero_y, "bars": wf_bars, "connectors": wf_connectors,
