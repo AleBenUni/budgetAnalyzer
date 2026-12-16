@@ -1844,7 +1844,13 @@ def compute_presentation(data):
             "_impact": abs(da),
         })
 
-    if scorte_delta > 0.005 or var_pf_delta > 0.005:
+    if tot_mag > 0.005:
+        if scorte_delta > 0.005 and var_pf_delta > 0.005:
+            mag_action = f"Ridurre i nuovi acquisti per consumare le scorte MP ({_short_eur(scorte_delta, True)}) e vendere i PF già in casa ({_short_eur(var_pf_delta, True)}), liberando liquidità."
+        elif scorte_delta > 0.005:
+            mag_action = f"Ridurre i nuovi acquisti per consumare le scorte di materie prime già in magazzino ({_short_eur(scorte_delta, True)}), liberando liquidità."
+        else:
+            mag_action = f"Allineare la produzione agli ordini per vendere i prodotti finiti già in magazzino ({_short_eur(var_pf_delta, True)}), liberando liquidità."
         s5_actions.append({
             "priority": "Priorità Alta",
             "sev": "high",
@@ -1852,7 +1858,7 @@ def compute_presentation(data):
             "owner": "Produzione & Supply Chain · Breve termine",
             "hero": _signed_short(tot_mag, True),
             "hero_sub": f"MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)}",
-            "action": f"Ridurre i nuovi acquisti per consumare le scorte MP e vendere i prodotti finiti già in casa ({_short_eur(tot_mag, True)}), liberando liquidità.",
+            "action": mag_action,
             "_impact": abs(tot_mag),
         })
     else:
