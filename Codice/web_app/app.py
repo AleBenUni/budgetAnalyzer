@@ -261,6 +261,9 @@ def delete_row(row_id):
     """Rimuove una riga dal Conto Economico e ricalcola."""
     mode, auto_calc, rows, params, custom_calcs, families = _read_form_state()
     rows = [r for r in rows if r["id"] != row_id]
+    for c in custom_calcs:
+        if c.get("target_row_id") == row_id:
+            c["target_row_id"] = ""
     ctx = _build_context(rows, params, custom_calcs, mode=mode, auto_calc=auto_calc, families=families)
     return render_template("partials/workspace.html", **ctx)
 
@@ -313,24 +316,53 @@ def deploy_webhook():
     if not expected or not hmac.compare_digest(provided, expected):
         return jsonify({"ok": False, "error": "Forbidden"}), 403
 
+    wsgi_path = os.environ.get("WSGI_PATH", "/var/www/aleben_pythonanywhere_com_wsgi.py")
+    if not os.path.exists(wsgi_path):
+        return jsonify({"ok": False, "error": f"WSGI_PATH non trovato: {wsgi_path}"}), 500
+
     repo_dir = Path(__file__).resolve().parents[2]
-    res = subprocess.run(
-        ["git", "pull", "--ff-only"],
-        cwd=str(repo_dir),
-        capture_output=True,
-        text=True,
-        timeout=45,
-    )
+    target_sha = request.headers.get("X-Deploy-Sha", "").strip()
+    if target_sha:
+        if len(target_sha) != 40 or any(ch not in "0123456789abcdefABCDEF" for ch in target_sha):
+            return jsonify({"ok": False, "error": "Invalid X-Deploy-Sha"}), 400
+        fetch = subprocess.run(
+            ["git", "fetch", "origin", "main"],
+            cwd=str(repo_dir),
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+        if fetch.returncode != 0:
+            return jsonify({"ok": False, "error": (fetch.stderr or fetch.stdout).strip()}), 500
+        anc = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", "HEAD", target_sha],
+            cwd=str(repo_dir),
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        if anc.returncode != 0:
+            return jsonify({"ok": False, "error": "Target SHA is not a descendant of current HEAD"}), 409
+        res = subprocess.run(
+            ["git", "merge", "--ff-only", target_sha],
+            cwd=str(repo_dir),
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+    else:
+        res = subprocess.run(
+            ["git", "pull", "--ff-only"],
+            cwd=str(repo_dir),
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
     if res.returncode != 0:
         return jsonify({"ok": False, "error": (res.stderr or res.stdout).strip()}), 500
 
-    wsgi_path = os.environ.get("WSGI_PATH", "/var/www/aleben_pythonanywhere_com_wsgi.py")
-    reloaded = False
-    if os.path.exists(wsgi_path):
-        os.utime(wsgi_path, None)
-        reloaded = True
-
-    return jsonify({"ok": True, "git": res.stdout.strip(), "reloaded": reloaded})
+    os.utime(wsgi_path, None)
+    return jsonify({"ok": True, "git": res.stdout.strip(), "reloaded": True})
 
 
 if __name__ == "__main__":

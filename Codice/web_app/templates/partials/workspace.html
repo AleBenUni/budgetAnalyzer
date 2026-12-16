@@ -247,6 +247,8 @@
                 <label class="form-label fs-sm mb-1">Scrivi su voce Budget</label>
                 <select id="calc-target-{{ c.id }}" name="calc_target" class="form-select form-select-sm">
                   {% if data.rows %}
+                  {% set row_ids = data.rows | map(attribute='id') | list %}
+                  <option value=""{% if not c.target_row_id or c.target_row_id not in row_ids %} selected{% endif %}>(seleziona voce...)</option>
                   {% for r in data.rows %}
                   <option value="{{ r.id }}"{% if c.target_row_id == r.id %} selected{% endif %}>
                     [{{ r.section }}] {{ r.voce if r.voce else '(voce senza nome)' }}

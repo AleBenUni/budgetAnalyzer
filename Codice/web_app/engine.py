@@ -174,7 +174,8 @@ def parse_number(value, default=0.0):
     if isinstance(value, (int, float)):
         return float(value)
 
-    text = re.sub(r"[^0-9+\-,.]", "", str(value))
+    raw = str(value).replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
+    text = re.sub(r"[^0-9+\-,.]", "", raw)
     if not text:
         return default
 
@@ -190,10 +191,11 @@ def parse_number(value, default=0.0):
         head, tail = text.rsplit(",", 1)
         text = head.replace(",", "") + "." + tail
     elif text.count(".") > 1:
-        text = text.replace(".", "")
+        if re.fullmatch(r"\d{1,3}(\.\d{3})+", text):
+            text = text.replace(".", "")
     elif "." in text:
         head, tail = text.split(".", 1)
-        if len(tail) == 3 and head.isdigit() and tail.isdigit() and head != "0":
+        if len(tail) == 3 and 1 <= len(head) <= 3 and head.isdigit() and tail.isdigit() and head != "0":
             text = head + tail
 
     try:
@@ -430,17 +432,18 @@ def apply_families(rows, params, families, mode="empty"):
     tot_cost_cons_neg = round(-sum(eff[f["code"]][1] * f["c_cons"] for f in families), 2)
     first_a = next((r for r in updated_rows if r["section"] == "A"), None)
     first_b = next((r for r in updated_rows if r["section"] == "B"), None)
+    has_cons_input = any(f["q_cons"] > 0 or f["p_cons"] > 0 or f["c_cons"] > 0 for f in families)
     if first_a is not None:
         first_a["budget"] = tot_rev
-        if tot_rev_cons > 0:
+        if has_cons_input:
             first_a["consuntivo"] = tot_rev_cons
-    elif tot_rev or tot_rev_cons:
+    elif tot_rev or has_cons_input:
         updated_rows.insert(0, {"id": "row_a_auto", "section": "A", "voce": "Ricavi vendite", "consuntivo": tot_rev_cons, "budget": tot_rev, "note": "Da famiglie"})
     if first_b is not None:
         first_b["budget"] = tot_cost_neg
-        if tot_cost_cons_neg < 0:
+        if has_cons_input:
             first_b["consuntivo"] = tot_cost_cons_neg
-    elif tot_cost_neg or tot_cost_cons_neg:
+    elif tot_cost_neg or has_cons_input:
         updated_rows.append({"id": "row_b_auto", "section": "B", "voce": "Costi variabili / MP", "consuntivo": tot_cost_cons_neg, "budget": tot_cost_neg, "note": "Da famiglie"})
     return updated_rows, updated_params, compute_energy(updated_params, mode=mode)
 
@@ -567,17 +570,26 @@ def compute_families(families, mode="empty", params=None):
             c_cons_tot = raw["c_cons"]
         else:
             c_cons_tot = q_cons_e * f["c_cons"]
+        def _fmt_qty_input(v):
+            if mode == "demo" or abs(v - round(v, 2)) < 1e-9:
+                return format_it(v, 2)
+            s = f"{float(v):.6f}".rstrip("0").rstrip(".")
+            dec = len(s.split(".")[1]) if "." in s else 0
+            return format_it(v, max(2, dec))
+
         out.append({
             "code": f["code"],
             "label": f["label"],
             "p_cur": f.get("p_cur", "EUR"),
             "c_cur": f.get("c_cur", "EUR"),
             "has_duty": bool(f.get("has_duty", False)),
-            "q_cons": round(f["q_cons"], 2),
+            "q_cons": round(f["q_cons"], 2) if mode == "demo" else f["q_cons"],
+            "q_cons_fmt": _fmt_qty_input(f["q_cons"]),
             "p_cons": round(f["p_cons"], 2),
             "p_cons_eur": round(p_cons_e, 2),
             "c_cons": round(f["c_cons"], 2),
-            "q_bgt": round(f["q_bgt"], 2),
+            "q_bgt": round(f["q_bgt"], 2) if mode == "demo" else f["q_bgt"],
+            "q_bgt_fmt": _fmt_qty_input(f["q_bgt"]),
             "p_bgt": round(f["p_bgt"], 2),
             "p_bgt_eur": round(p_bgt_e, 2),
             "c_bgt": round(f["c_bgt"], 2),
@@ -1339,11 +1351,14 @@ def compute_presentation(data):
         else:
             x["dvol_puro"] = 0.0
             x["dmix"] = 0.0
-        if has_cost_eff and x["q_bgt"] > 0 and x["q_cons"] > 0:
-            cb_u = x["c_bgt"] / x["q_bgt"]
-            cc_u = x["c_cons"] / x["q_cons"]
-            x["dcost"] = round((cb_u - cc_u) * x["q_cons"], 2)
+        if has_cost_eff:
             x["dmarg"] = round((x["r_cons"] - x["c_cons"]) - (x["r_bgt"] - x["c_bgt"]), 2)
+            if x["q_bgt"] > 0 and x["q_cons"] > 0:
+                cb_u = x["c_bgt"] / x["q_bgt"]
+                cc_u = x["c_cons"] / x["q_cons"]
+                x["dcost"] = round((cb_u - cc_u) * x["q_cons"], 2)
+            else:
+                x["dcost"] = 0.0
         else:
             x["dcost"] = 0.0
             x["dmarg"] = x["dr"]
@@ -1598,11 +1613,18 @@ def compute_presentation(data):
         s3_insight = "Nessuna famiglia compilata: inserisci quantità e prezzi in Budget Vendite per Famiglia per scomporre Δ Volume e Δ Prezzo."
     elif has_cost_eff:
         worst_marg = min(fam_items, key=lambda x: x["dmarg"])
-        s3_insight = (
-            f"Il calo dei prezzi ({_signed_short(tot_dprice, True)}) è in gran parte compensato dal calo del costo unitario MP "
-            f"({_signed_short(tot_dcost, True)}): l'impatto netto sul margine MP si riduce a {_signed_short(tot_dmarg, True)} "
-            f"(area più critica: {worst_marg['label']}, {_signed_short(worst_marg['dmarg'], True)})."
-        )
+        if tot_dprice < 0 and tot_dcost > 0:
+            s3_insight = (
+                f"Il calo dei prezzi ({_signed_short(tot_dprice, True)}) è in gran parte compensato dal calo del costo unitario MP "
+                f"({_signed_short(tot_dcost, True)}): l'impatto netto sul margine MP si riduce a {_signed_short(tot_dmarg, True)} "
+                f"(area più critica: {worst_marg['label']}, {_signed_short(worst_marg['dmarg'], True)})."
+            )
+        else:
+            s3_insight = (
+                f"Effetto Prezzo ({_signed_short(tot_dprice, True)}) ed Effetto Costo unitario MP ({_signed_short(tot_dcost, True)}) "
+                f"portano a uno scostamento netto sul margine MP di {_signed_short(tot_dmarg, True)} "
+                f"(area più critica: {worst_marg['label']}, {_signed_short(worst_marg['dmarg'], True)})."
+            )
     else:
         top_vol = max(fam_items, key=lambda x: abs(x["dvol"]))
         s3_insight = (

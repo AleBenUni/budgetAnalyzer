@@ -41,10 +41,10 @@
       <input type="hidden" name="fam_p_cur" value="{{ f.p_cur }}" />
       <input type="hidden" name="fam_c_cur" value="{{ f.c_cur }}" />
       {% if f.has_duty %}<input type="hidden" name="fam_duty" value="{{ f.code }}" />{% endif %}
-      <input type="hidden" name="fam_q_cons" value="{{ fmt(f.q_cons, 2) }}" />
+      <input type="hidden" name="fam_q_cons" value="{{ f.q_cons_fmt }}" />
       <input type="hidden" name="fam_p_cons" value="{{ fmt(f.p_cons, 2) }}" />
       <input type="hidden" name="fam_c_cons" value="{{ fmt(f.c_cons, 2) }}" />
-      <input type="hidden" name="fam_q_bgt" value="{{ fmt(f.q_bgt, 2) }}" />
+      <input type="hidden" name="fam_q_bgt" value="{{ f.q_bgt_fmt }}" />
       <input type="hidden" name="fam_p_bgt" value="{{ fmt(f.p_bgt, 2) }}" />
       <input type="hidden" name="fam_c_bgt" value="{{ fmt(f.c_bgt, 2) }}" />
       {% endfor %}
