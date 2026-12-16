@@ -1700,6 +1700,7 @@ def compute_presentation(data):
         en_pct = round((en_cons_abs - en_bgt_abs) / en_bgt_abs * 100, 1) if en_bgt_abs > 0 else None
         en_max = max(en_cons_abs, en_bgt_abs, 1.0)
         en_compare = {
+            "delta": en_delta,
             "cons_lbl": _short_eur(en_cons_abs, True),
             "bgt_lbl": _short_eur(en_bgt_abs, True),
             "delta_lbl": _signed_short(en_delta, True),
@@ -1828,6 +1829,7 @@ def compute_presentation(data):
             "hero": _signed_short(worst_m["dmarg"], True),
             "hero_sub": f"{worst_m['label']} (peggiore) · {best_m['label']} {_signed_short(best_m['dmarg'], True)}",
             "action": f"Alzare i prezzi e ridurre gli sconti su {worst_m['label']} e aree in perdita; spingere le vendite sui prodotti più redditizi ({best_m['label']}).",
+            "_impact": abs(tot_dmarg),
         })
     else:
         a1_high = da < 0
@@ -1839,6 +1841,7 @@ def compute_presentation(data):
             "hero": _signed_short(da, True),
             "hero_sub": f"Δ Ricavi · MOL {_short_eur(totals['E']['consuntivo'], True)}",
             "action": "Rivedere prezzi e sconti per linea di prodotto per recuperare il calo sul margine operativo lordo.",
+            "_impact": abs(da),
         })
 
     if scorte_delta > 0.005 or var_pf_delta > 0.005:
@@ -1850,6 +1853,7 @@ def compute_presentation(data):
             "hero": _signed_short(tot_mag, True),
             "hero_sub": f"MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)}",
             "action": f"Produrre meno e vendere i {_short_eur(tot_mag, True)} di scorte già in magazzino per trasformarle di nuovo in liquidità.",
+            "_impact": abs(tot_mag),
         })
     else:
         s5_actions.append({
@@ -1860,6 +1864,7 @@ def compute_presentation(data):
             "hero": _short_eur(abs(totals["B"]["consuntivo"]), True),
             "hero_sub": f"Scostamento {_signed_short(db, True)} vs Budget",
             "action": "Allineare acquisti e consumi di materie prime per proteggere margini e liquidità.",
+            "_impact": abs(db),
         })
 
     if en_compare:
@@ -1872,6 +1877,7 @@ def compute_presentation(data):
             "hero": en_compare["delta_lbl"],
             "hero_sub": f"Cons {en_compare['cons_lbl']} vs Bgt {en_compare['bgt_lbl']}",
             "action": "Bloccare parte dei prezzi di gas e luce con contratti fissi e ridurre i consumi di vapore per pagare meno CO₂.",
+            "_impact": abs(en_compare["delta"]),
         })
     else:
         dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
@@ -1884,6 +1890,7 @@ def compute_presentation(data):
             "hero": _signed_short(dc, True),
             "hero_sub": "Scostamento Costi Variabili (C)",
             "action": "Ridurre gli sprechi su energia, materiali di consumo e lavorazioni per recuperare efficienza.",
+            "_impact": abs(dc),
         })
 
     if mode == "demo":
@@ -1895,6 +1902,7 @@ def compute_presentation(data):
             "hero": _signed_short(d_fg + d_fin, True),
             "hero_sub": f"Fissi {_signed_short(d_fg)} · Interessi {_signed_short(d_fin)} · USD Bgt {format_it(usd_rev_pct, 1)}%",
             "action": f"Tenere sotto controllo costi fissi e interessi bancari; proteggere con coperture sul cambio il {format_it(usd_rev_pct, 1)}% di vendite a budget in dollari.",
+            "_impact": abs(d_fg + d_fin),
         })
     else:
         a4_med = (d_fg < 0 or d_fin < 0)
@@ -1906,10 +1914,11 @@ def compute_presentation(data):
             "hero": _signed_short(d_fg + d_fin, True),
             "hero_sub": f"Fissi {_signed_short(d_fg)} · Interessi {_signed_short(d_fin)}",
             "action": "Tenere sotto controllo i costi fissi di struttura e il peso degli interessi bancari sull'utile netto.",
+            "_impact": abs(d_fg + d_fin),
         })
 
     _sev_rank = {"high": 0, "med": 1, "info": 2, "low": 3}
-    s5_actions.sort(key=lambda item: _sev_rank.get(item.get("sev"), 9))
+    s5_actions.sort(key=lambda item: (_sev_rank.get(item.get("sev"), 9), -item.get("_impact", 0.0)))
 
     if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
         s5_insight = "Compila il Conto Economico nel Modello Dati per generare automaticamente il piano d'azione manageriale."
@@ -1973,6 +1982,7 @@ def compute_presentation(data):
             "hero": _signed_short(tot_dmarg, True),
             "hero_sub": f"{worst_m_s6['label']} {_signed_short(worst_m_s6['dmarg'], True)} · Prz {_signed_short(tot_dprice)}",
             "desc": "Se i prezzi di vendita continuano a scendere più in fretta del costo delle materie prime, il margine sparisce e si va in perdita.",
+            "_impact": abs(tot_dmarg),
         })
     else:
         r1_high = da < 0
@@ -1984,6 +1994,7 @@ def compute_presentation(data):
             "hero": _signed_short(da, True),
             "hero_sub": f"MOL Consuntivo {_short_eur(totals['E']['consuntivo'], True)}",
             "desc": "Un ulteriore calo di volumi o prezzi riduce rapidamente il margine operativo e mette a rischio la copertura dei costi fissi.",
+            "_impact": abs(da),
         })
 
     if tot_mag > 0.005:
@@ -1995,6 +2006,7 @@ def compute_presentation(data):
             "hero": f"{format_it(mag_vs_eb, 0)}% EBITDA" if mag_vs_eb is not None else _signed_short(tot_mag, True),
             "hero_sub": f"Stock {_signed_short(tot_mag, True)} (MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)})",
             "desc": f"{_short_eur(tot_mag, True)} di merce ferma in magazzino bloccano liquidità vitale ed espongono l'azienda al rischio di svalutazione delle scorte.",
+            "_impact": abs(tot_mag),
         })
     else:
         r2_high = db < 0
@@ -2006,6 +2018,7 @@ def compute_presentation(data):
             "hero": _signed_short(db, True),
             "hero_sub": f"Cons {_short_eur(abs(totals['B']['consuntivo']), True)}",
             "desc": "Rincari improvvisi delle materie prime non trasferiti subito sui listini comprimono direttamente la marginalità lorda.",
+            "_impact": abs(db),
         })
 
     if en_compare:
@@ -2018,6 +2031,7 @@ def compute_presentation(data):
             "hero": en_compare["cons_lbl"],
             "hero_sub": f"{en_compare['delta_lbl']} vs Bgt · CO₂ Bgt {_short_eur(co2_bgt, True)}",
             "desc": f"Restando esposti a gas, luce e permessi CO₂ ({_short_eur(co2_bgt, True)} a budget, non ancora contabilizzati a consuntivo), un nuovo rincaro erode subito l'utile.",
+            "_impact": abs(en_compare["delta"]),
         })
     else:
         dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
@@ -2030,6 +2044,7 @@ def compute_presentation(data):
             "hero": _signed_short(dc, True),
             "hero_sub": "Scostamento Costi Variabili (C)",
             "desc": "Aumenti nei costi unitari di energia, consumabili o lavorazioni riducono subito il margine per ogni unità prodotta.",
+            "_impact": abs(dc),
         })
 
     if usd_rev_bgt > 0.005:
@@ -2041,6 +2056,7 @@ def compute_presentation(data):
             "hero": f"{format_it(usd_rev_pct, 1)}% Ric. Bgt",
             "hero_sub": f"{_short_eur(usd_rev_bgt, True)} USD Bgt · Fin./Str. {_signed_short(d_fin_str, True)}",
             "desc": f"Quasi un quinto del fatturato a budget ({_short_eur(usd_rev_bgt, True)}) è in dollari: se il dollaro si indebolisce o salgono gli interessi bancari, l'utile netto ({_short_eur(totals['NETTO']['consuntivo'], True)}) si azzera.",
+            "_impact": abs(usd_rev_bgt),
         })
     else:
         r4_med = (d_fg < 0 or d_fin_str < 0)
@@ -2052,9 +2068,15 @@ def compute_presentation(data):
             "hero": _signed_short(d_fg + d_fin_str, True),
             "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin./Str. {_signed_short(d_fin_str)}",
             "desc": "Costi fissi rigidi e interessi bancari in crescita riducono il margine di sicurezza e comprimono rapidamente l'utile netto.",
+            "_impact": abs(d_fg + d_fin_str),
         })
 
-    s6_risks.sort(key=lambda item: _sev_rank.get(item.get("sev"), 9))
+    s6_pairs = sorted(
+        zip(s6_risks, s6_kpis),
+        key=lambda pair: (_sev_rank.get(pair[0].get("sev"), 9), -pair[0].get("_impact", 0.0)),
+    )
+    s6_risks = [pair[0] for pair in s6_pairs]
+    s6_kpis = [pair[1] for pair in s6_pairs]
 
     if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
         s6_insight = "Compila il Conto Economico nel Modello Dati per identificare automaticamente i rischi principali e le relative azioni di mitigazione."
