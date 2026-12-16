@@ -2181,8 +2181,36 @@ def compute_presentation(data):
             f"mantenere presidio attivo su scorte, volatilità materie prime/energia ed esposizione finanziaria."
         )
 
+    net_c = totals["NETTO"]["consuntivo"]
+    net_b = totals["NETTO"]["budget"]
+    if net_c > 0.005:
+        ng_status, ng_css = "IN UTILE", "pos"
+        ng_scale = max(net_c, net_b, 1.0)
+        ng_fill_w = max(5.0, min(100.0, round(net_c / ng_scale * 100.0, 1)))
+        ng_bgt_x = round(net_b / ng_scale * 100.0, 1) if (net_b > 0.005 and net_c > net_b) else None
+        ng_note = f"{format_it(round(net_c / net_b * 100.0, 1), 1)}% del target Bgt" if net_b > 0.005 else "Sopra pareggio (0 €)"
+    elif net_c < -0.005:
+        ng_status, ng_css = "IN PERDITA", "neg"
+        ng_scale = max(abs(net_c), abs(net_b), 1.0)
+        ng_fill_w = max(8.0, min(100.0, round(abs(net_c) / ng_scale * 100.0, 1)))
+        ng_bgt_x = None
+        ng_note = "Sotto pareggio (0 €)"
+    else:
+        ng_status, ng_css = "PAREGGIO", "neutral"
+        ng_fill_w, ng_bgt_x = 0.0, None
+        ng_note = "Risultato nullo (0 €)"
+    net_gauge = {
+        "status": ng_status,
+        "css": ng_css,
+        "val_lbl": _signed_short(net_c, True) if abs(net_c) > 0.005 else "0 €",
+        "bgt_lbl": _short_eur(net_b, True),
+        "fill_w": ng_fill_w,
+        "bgt_x": ng_bgt_x,
+        "note": ng_note,
+    }
+
     return {
-        "slide1": {"kpis": slide1_kpis, "margins": margins, "unit": unit, "ticks": cmp_ticks, "bars": cmp_bars, "pct_ticks": pct_ticks, "pct_bars": pct_bars, "insight": s1_insight},
+        "slide1": {"kpis": slide1_kpis, "margins": margins, "net_gauge": net_gauge, "unit": unit, "ticks": cmp_ticks, "bars": cmp_bars, "pct_ticks": pct_ticks, "pct_bars": pct_bars, "insight": s1_insight},
         "slide2": {
             "kpis": s2_kpis,
             "zero_y": wf_zero_y, "bars": wf_bars, "connectors": wf_connectors,

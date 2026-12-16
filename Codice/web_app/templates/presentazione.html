@@ -203,8 +203,30 @@
 
           <div class="col-12 lg:col-3">
             <div class="pres-card h-100 d-flex flex-column justify-content-between gap-2">
-              <div class="pres-card-title">Incidenza Margini</div>
-              <div class="d-flex flex-column gap-3 my-auto">
+              {% set ng = pres.slide1.net_gauge %}
+              <div class="pres-net-gauge pres-net-gauge-{{ ng.css }}">
+                <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                  <span class="pres-gauge-kicker">Esito Esercizio</span>
+                  <span class="pres-gauge-badge pres-gauge-badge-{{ ng.css }}">{{ ng.status }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-baseline gap-1 mb-1">
+                  <span class="pres-gauge-val">{{ ng.val_lbl }}</span>
+                  <span class="pres-gauge-note">{{ ng.note }}</span>
+                </div>
+                <div class="pres-gauge-track" aria-label="{{ ng.status }}: {{ ng.val_lbl }}">
+                  <div class="pres-gauge-fill pres-gauge-fill-{{ ng.css }}" style="width: {{ ng.fill_w }}%;"></div>
+                  {% if ng.bgt_x is not none %}
+                  <div class="pres-gauge-marker" style="left: {{ ng.bgt_x }}%;" title="Budget: {{ ng.bgt_lbl }}"></div>
+                  {% endif %}
+                </div>
+                <div class="pres-gauge-scale">
+                  <span>Pareggio 0 €</span>
+                  <span>Bgt {{ ng.bgt_lbl }}</span>
+                </div>
+              </div>
+
+              <div class="pres-card-title mb-0">Incidenza Margini</div>
+              <div class="d-flex flex-column gap-2">
                 {% for m in pres.slide1.margins %}
                 <div class="pres-margin-item">
                   <div class="fs-sm muted-text mb-1">{{ m.label }}</div>

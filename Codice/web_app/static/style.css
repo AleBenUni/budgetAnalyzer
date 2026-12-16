@@ -1120,6 +1120,104 @@
   font-variant-numeric: tabular-nums;
 }
 
+.pres-net-gauge {
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  border-left-width: 4px;
+  background-color: var(--surface-2);
+}
+
+.pres-net-gauge-pos {
+  background-color: var(--kpi-pos-bg);
+  border-color: var(--kpi-pos-border);
+  border-left-color: var(--kpi-pos-pill);
+  color: var(--kpi-tone-text);
+}
+
+.pres-net-gauge-neg {
+  background-color: var(--kpi-neg-bg);
+  border-color: var(--kpi-neg-border);
+  border-left-color: var(--kpi-neg-pill);
+  color: var(--kpi-tone-text);
+}
+
+.pres-net-gauge-neutral {
+  background-color: var(--kpi-neu-bg);
+  border-color: var(--kpi-neu-border);
+  border-left-color: var(--kpi-neu-pill);
+  color: var(--kpi-tone-text);
+}
+
+.pres-gauge-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.pres-gauge-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  color: #ffffff;
+}
+
+.pres-gauge-badge-pos { background-color: var(--kpi-pos-pill); }
+.pres-gauge-badge-neg { background-color: var(--kpi-neg-pill); }
+.pres-gauge-badge-neutral { background-color: var(--kpi-neu-pill); }
+
+.pres-gauge-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.pres-gauge-note {
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.pres-gauge-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  margin: 0.35rem 0 0.25rem;
+}
+
+.pres-gauge-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.pres-gauge-fill-pos { background-color: var(--kpi-pos-pill); }
+.pres-gauge-fill-neg { background-color: var(--kpi-neg-pill); }
+.pres-gauge-fill-neutral { background-color: var(--kpi-neu-pill); }
+
+.pres-gauge-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: #0f172a;
+}
+
+.pres-gauge-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  font-weight: 600;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
 .pres-insight {
   position: relative;
   z-index: 1;
@@ -1674,8 +1772,10 @@
   .pres-mini-val { font-size: 0.98rem; }
   .pres-card { padding: 0.65rem 0.85rem; }
   .pres-card-title { font-size: 0.88rem; margin-bottom: 0.35rem; }
-  .pres-margin-item { padding: 0.35rem 0.55rem; }
-  .pres-margin-big { font-size: 1.05rem; }
+  .pres-margin-item { padding: 0.32rem 0.55rem; }
+  .pres-margin-big { font-size: 1.02rem; }
+  .pres-net-gauge { padding: 0.4rem 0.55rem; }
+  .pres-gauge-val { font-size: 0.98rem; }
   .pres-svg { max-height: 255px; }
   .pres-donut-svg { max-width: 150px; }
   .pres-reconcile { margin-top: 0.3rem; padding-top: 0.3rem; font-size: 0.72rem; }
