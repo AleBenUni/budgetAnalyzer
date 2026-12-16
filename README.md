@@ -32,7 +32,7 @@ budgetAnalyzer/
 
 ## Percorsi della web app
 
-- **`/demo`**: apre direttamente la **Presentazione direzionale a 6 Slide** precompilata con i dati di **FAR Polymers s.r.l. (2022)** (*1. Sintesi KPI & Margini*, *2. Ponte EBITDA Waterfall*, *3. Famiglie: Volume, Prezzo, Costo u. MP e Margine*, *4. Energia Consuntivo vs Budget & Volumi*, *5. Conclusioni e Piano d'Azione*, *6. Rischi e Mitigazioni*), navigabile con tab, pulsanti, frecce `←` / `→` ed esportabile in PDF tramite stampa.
+- **`/demo`**: apre direttamente la **Presentazione direzionale a 6 Slide** precompilata con i dati di **FAR Polymers s.r.l. (2022)** (*1. Sintesi KPI & Margini*, *2. Ponte EBITDA Waterfall*, *3. Famiglie: Volume, Prezzo, Costo u. MP e Margine*, *4. Energia Consuntivo vs Budget & Volumi*, *5. Conclusioni e Piano d'Azione*, *6. Rischi Principali*), navigabile con tab, pulsanti, frecce `←` / `→` ed esportabile in PDF tramite stampa.
 - **`/demo/dati`**: apre l'editor completo di FAR Polymers (raggiungibile anche dal pulsante **Modifica dati** nella Presentazione, preservando eventuali modifiche).
 - **`/`**: versione generica vuota per costruire e simulare il Conto Economico di qualsiasi azienda, con il pulsante **Apri Presentazione ▶** per proiettare le 6 slide sui propri dati.
 
@@ -45,5 +45,5 @@ budgetAnalyzer/
 
 - **CE Consuntivo / Budget**: righe editabili su tutte le sezioni `A–O` con segni `-` sui costi, calcolo live senza reload via HTMX e aggiunta/rimozione voci.
 - **`+ Calcolo` & `+ Nuovo calcolo`**: su `/demo` tutti i 12 parametri FAR Polymers (*Energia e CO₂*, *Cambio USD → EUR*, *Dazio MP*, *Provvigioni*, *Inflazione costi fissi*, *Volumi* e *Aliquota imposte*); su `/` solo i parametri generali + blocchi personalizzabili (`Quantità × Costo`, `Base ± %`, `% su sezione / voce CE`).
-- **Budget Vendite per Famiglia**: selettori `€` / `$` separati per prezzo di vendita e costo MP, checkbox `Dazio` per riga, calcolo live e scomposizione `Δ Volume + Δ Prezzo = Δ Ricavi`.
+- **Budget Vendite per Famiglia**: selettori `€` / `$` separati per prezzo di vendita e costo MP, checkbox `Dazio` per riga, propagazione al Conto Economico (Budget e Consuntivo) tramite **Applica Famiglie al CE**, calcolo live e scomposizione `Δ Volume + Δ Prezzo = Δ Ricavi`.
 - **Grafici dinamici & Presentazione**: grafici SVG generati lato server in Python (incluso *Ponte EBITDA Waterfall*) con supporto ai temi **Auto / Chiaro / Scuro**.

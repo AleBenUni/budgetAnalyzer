@@ -66,20 +66,22 @@ Per capire cosa ha causato il calo dell'EBITDA da `1,97` a `1,37 milioni €` (`
 ---
 
 ## 5. Piano d'Azione (Le 4 priorità operative)
-Per riportare la redditività sui livelli attesi servono quattro interventi mirati:
+Per riportare la redditività sui livelli attesi servono quattro interventi mirati (ordinati per priorità e impatto economico):
 
-1. **Difendere i margini sui listini (Priorità alta · Breve termine · Commerciale & Acquisti):** intervenire subito su Acriliche e Conto Lavorazione rivedendo listini e sconti, e spingere le vendite sui prodotti che tengono meglio i margini, come le Viniliche.
-2. **Smaltire il magazzino (Priorità alta · Breve termine · Produzione & Supply Chain):** ridurre i nuovi acquisti per consumare le scorte di materie prime (`2,50 milioni €`) e vendere i prodotti finiti già in casa (`500 mila €`), trasformando i `3 milioni €` di stock in liquidità.
-3. **Stabilizzare i costi energetici (Priorità media · Medio termine · Operations & Acquisti):** bloccare una parte dei prezzi di gas ed elettricità con contratti a tariffa fissa e ridurre i consumi di vapore, risparmiando sia sul metano sia sulle quote CO₂.
-4. **Controllare spese fisse e cambio dollaro (Priorità media · Continuo · Finanza & Direzione):** tenere sotto controllo i costi di struttura e gli oneri finanziari, proteggendo dal rischio di cambio il `18,7%` del fatturato che viene incassato in dollari americani.
+1. **Scorte e Circolante (Priorità alta · Breve termine · Produzione & Supply Chain):** ridurre i nuovi acquisti per consumare le scorte di materie prime (`2,50 milioni €`) e vendere i prodotti finiti già in casa (`500 mila €`), liberando `3 milioni €` di liquidità.
+2. **Pricing, Spread e Mix (Priorità alta · Breve termine · Commerciale & Acquisti):** alzare i prezzi e ridurre gli sconti su Acriliche (`-1,04 milioni €`) e Conto Lavorazione (`-609 mila €`), spingendo le vendite sui prodotti che tengono meglio i margini come le Viniliche (`+220,6 mila €`).
+3. **Energia e Quote CO₂ (Priorità media · Medio termine · Operations & Acquisti):** bloccare una parte dei prezzi di gas ed elettricità con contratti a tariffa fissa e ridurre i consumi di vapore, risparmiando sia sul metano sia sulle quote CO₂.
+4. **Fissi, Finanza e USD (Presidio continuo · Finanza & Direzione):** tenere sotto controllo i costi fissi di struttura (`-87 mila €`) e gli interessi bancari (`-49,1 mila €`), proteggendo con coperture sul cambio il `18,7%` di vendite a budget in dollari americani.
 
 ---
 
-## 6. Rischi Principali e Mitigazioni (Cosa monitorare)
-- **Erosione dei margini (`-1,94 milioni €`, Misto · Commerciale & Acquisti):** se i prezzi di vendita scendono più in fretta dei costi d'acquisto, l'utile sparisce. *Mitigazione:* legare automaticamente i listini all'andamento delle materie prime e centralizzare il controllo sugli sconti.
-- **Liquidità bloccata in magazzino (`219%` dell'EBITDA, Endogeno · Produzione & Supply Chain):** i `3 milioni €` fermi a scorta valgono più del doppio dell'intero margine operativo dell'anno (`1,37 milioni €`). *Mitigazione:* piano mensile di rientro delle scorte e monitoraggio stretto della cassa.
-- **Rincari energetici e CO₂ (`5,17 milioni €` + `~643 mila €` CO₂ non contabilizzata, Esogeno · Operations & Acquisti):** pesano troppo sui costi di fabbrica per restare esposti al mercato. *Mitigazione:* contratti a prezzo fisso su metano/EE, efficienza sul vapore e accantonamento sistematico delle quote CO₂.
-- **Esposizione al dollaro e oneri finanziari (`18,7%` Ricavi / `13,31 milioni €`, Esogeno · Finanza & Direzione):** quasi un quinto delle vendite a budget è in dollari, mentre oneri finanziari e straordinari (`-179,6 mila €` di scostamento) comprimono l'utile. *Mitigazione:* coperture valutarie (forward USD/EUR) sull'esposizione netta e tesoreria rolling a 13 settimane.
+## 6. Rischi Principali (Cosa monitorare)
+I quattro rischi principali, ordinati per gravità e impatto economico:
+
+- **Liquidità e Scorte (`3,00 milioni €` · `219%` dell'EBITDA · Rischio alto · Endogeno · Produzione & Supply Chain):** `3 milioni €` di scorte MP (`+2,50 M€`) e PF (`+500 k€`) ferme in magazzino bloccano liquidità vitale ed espongono l'azienda al rischio di svalutazione.
+- **Spread Prezzi / MP (`-1,94 milioni €` · Rischio alto · Misto · Commerciale & Acquisti):** se i prezzi di vendita continuano a scendere più in fretta delle materie prime (critico su PF Acriliche `-1,04 M€`), il margine sparisce e si va in perdita.
+- **Energia e Quote CO₂ (`5,17 milioni €` · `-175 k€` vs Bgt · Rischio alto · Esogeno · Operations & Acquisti):** spesa energetica sopra budget; restando esposti a gas, luce e permessi CO₂ (`564,9 mila €` a budget, non contabilizzati a consuntivo), nuovi rincari erodono subito l'utile.
+- **Cambio USD e Oneri (`18,7%` Ric. Bgt / `13,31 milioni €` · Fin./Str. `-179,6 k€` · Rischio medio · Esogeno · Finanza & Direzione):** il `18,7%` del fatturato a budget è in dollari; se il dollaro si indebolisce o salgono gli interessi bancari, l'utile netto (`54,1 mila €`) si azzera.
 
 ---
 
