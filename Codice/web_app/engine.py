@@ -1908,6 +1908,9 @@ def compute_presentation(data):
             "action": "Tenere sotto controllo i costi fissi di struttura e il peso degli interessi bancari sull'utile netto.",
         })
 
+    _sev_rank = {"high": 0, "med": 1, "info": 2, "low": 3}
+    s5_actions.sort(key=lambda item: _sev_rank.get(item.get("sev"), 9))
+
     if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
         s5_insight = "Compila il Conto Economico nel Modello Dati per generare automaticamente il piano d'azione manageriale."
     elif dh < 0:
@@ -2050,6 +2053,8 @@ def compute_presentation(data):
             "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin./Str. {_signed_short(d_fin_str)}",
             "desc": "Costi fissi rigidi e interessi bancari in crescita riducono il margine di sicurezza e comprimono rapidamente l'utile netto.",
         })
+
+    s6_risks.sort(key=lambda item: _sev_rank.get(item.get("sev"), 9))
 
     if totals["A"]["budget"] == 0 and totals["A"]["consuntivo"] == 0:
         s6_insight = "Compila il Conto Economico nel Modello Dati per identificare automaticamente i rischi principali e le relative azioni di mitigazione."
