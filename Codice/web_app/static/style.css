@@ -1121,101 +1121,119 @@
 }
 
 .pres-net-gauge {
-  padding: 0.75rem 0.9rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-soft);
-  border-left-width: 4px;
-  background-color: var(--surface-2);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  padding: 0.85rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-main);
+  border-left-width: 5px;
+  background-color: var(--surface-1);
+  color: var(--fg-main);
 }
 
 .pres-net-gauge-pos {
-  background-color: var(--kpi-pos-bg);
-  border-color: var(--kpi-pos-border);
-  border-left-color: var(--kpi-pos-pill);
-  color: var(--kpi-tone-text);
+  background-color: var(--pres-pos-card-bg);
+  border-color: var(--pres-pos-card-border);
+  border-left-color: var(--pres-pos-pill-bg);
 }
 
 .pres-net-gauge-neg {
-  background-color: var(--kpi-neg-bg);
-  border-color: var(--kpi-neg-border);
-  border-left-color: var(--kpi-neg-pill);
-  color: var(--kpi-tone-text);
+  background-color: var(--pres-neg-card-bg);
+  border-color: var(--pres-neg-card-border);
+  border-left-color: var(--pres-neg-pill-bg);
 }
 
 .pres-net-gauge-neutral {
-  background-color: var(--kpi-neu-bg);
-  border-color: var(--kpi-neu-border);
-  border-left-color: var(--kpi-neu-pill);
-  color: var(--kpi-tone-text);
+  background-color: var(--pres-info-card-bg);
+  border-color: var(--pres-info-card-border);
+  border-left-color: var(--pres-info-pill-bg);
 }
 
 .pres-gauge-kicker {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.85;
+  letter-spacing: 0.05em;
+  color: var(--fg-main);
+  opacity: 0.82;
 }
 
 .pres-gauge-badge {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  padding: 0.12rem 0.45rem;
-  border-radius: 999px;
-  color: #ffffff;
+  padding: 0.16rem 0.55rem;
+  border-radius: 4px;
+  white-space: nowrap;
 }
 
-.pres-gauge-badge-pos { background-color: var(--kpi-pos-pill); }
-.pres-gauge-badge-neg { background-color: var(--kpi-neg-pill); }
-.pres-gauge-badge-neutral { background-color: var(--kpi-neu-pill); }
+.pres-gauge-badge-pos {
+  background-color: var(--pres-pos-pill-bg);
+  color: var(--pres-pos-pill-fg);
+}
+
+.pres-gauge-badge-neg {
+  background-color: var(--pres-neg-pill-bg);
+  color: var(--pres-neg-pill-fg);
+}
+
+.pres-gauge-badge-neutral {
+  background-color: var(--pres-info-pill-bg);
+  color: var(--pres-info-pill-fg);
+}
 
 .pres-gauge-val {
-  font-size: 1.15rem;
+  font-size: 1.45rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   line-height: 1.1;
+  color: var(--fg-main);
 }
 
 .pres-gauge-note {
-  font-size: 0.7rem;
-  font-weight: 600;
-  opacity: 0.85;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--fg-main);
+  opacity: 0.82;
 }
 
 .pres-gauge-track {
   position: relative;
-  height: 10px;
+  height: 12px;
   border-radius: 999px;
-  background-color: rgba(15, 23, 42, 0.14);
+  background-color: var(--surface-1);
+  border: 1px solid var(--border-main);
   overflow: hidden;
-  margin: 0.35rem 0 0.25rem;
+  margin: 0.45rem 0 0.3rem;
 }
+
+.pres-net-gauge-pos .pres-gauge-track { border-color: var(--pres-pos-card-border); }
+.pres-net-gauge-neg .pres-gauge-track { border-color: var(--pres-neg-card-border); }
+.pres-net-gauge-neutral .pres-gauge-track { border-color: var(--pres-info-card-border); }
 
 .pres-gauge-fill {
   height: 100%;
   border-radius: 999px;
 }
 
-.pres-gauge-fill-pos { background-color: var(--kpi-pos-pill); }
-.pres-gauge-fill-neg { background-color: var(--kpi-neg-pill); }
-.pres-gauge-fill-neutral { background-color: var(--kpi-neu-pill); }
+.pres-gauge-fill-pos { background-color: var(--pres-pos-pill-bg); }
+.pres-gauge-fill-neg { background-color: var(--pres-neg-pill-bg); }
+.pres-gauge-fill-neutral { background-color: var(--pres-info-pill-bg); }
 
 .pres-gauge-marker {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 2px;
-  background-color: #0f172a;
+  background-color: var(--fg-main);
 }
 
 .pres-gauge-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 0.66rem;
-  font-weight: 600;
-  opacity: 0.82;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--fg-main);
+  opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }
 
