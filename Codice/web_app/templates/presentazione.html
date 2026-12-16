@@ -213,14 +213,18 @@
                 <span class="pres-gauge-note">{{ ng.note }}</span>
               </div>
               <div class="pres-gauge-track" aria-label="{{ ng.status }}: {{ ng.val_lbl }}">
-                <div class="pres-gauge-fill pres-gauge-fill-{{ ng.css }}" style="width: {{ ng.fill_w }}%;"></div>
+                <div class="pres-gauge-zero" title="Pareggio: 0 €"></div>
+                {% if ng.fill_w > 0 %}
+                <div class="pres-gauge-fill pres-gauge-fill-{{ ng.css }}" style="left: {{ ng.fill_left }}%; width: {{ ng.fill_w }}%;"></div>
+                {% endif %}
                 {% if ng.bgt_x is not none %}
                 <div class="pres-gauge-marker" style="left: {{ ng.bgt_x }}%;" title="Budget: {{ ng.bgt_lbl }}"></div>
                 {% endif %}
               </div>
               <div class="pres-gauge-scale">
-                <span>Pareggio 0 €</span>
-                <span>Bgt {{ ng.bgt_lbl }}</span>
+                <span>− Perdita</span>
+                <span>0 €</span>
+                <span>Utile +</span>
               </div>
             </div>
 

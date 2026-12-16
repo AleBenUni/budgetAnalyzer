@@ -1203,30 +1203,59 @@
   margin: 0.5rem 0 0.3rem;
 }
 
-.pres-gauge-fill {
-  height: 100%;
-  border-radius: 999px;
+.pres-gauge-zero {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background-color: var(--fg-main);
+  opacity: 0.65;
+  z-index: 2;
 }
 
-.pres-gauge-fill-pos { background-color: var(--pres-pos-pill-bg); }
-.pres-gauge-fill-neg { background-color: var(--pres-neg-pill-bg); }
+.pres-gauge-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.pres-gauge-fill-pos {
+  background-color: var(--pres-pos-pill-bg);
+  border-radius: 0 999px 999px 0;
+}
+
+.pres-gauge-fill-neg {
+  background-color: var(--pres-neg-pill-bg);
+  border-radius: 999px 0 0 999px;
+}
+
 .pres-gauge-fill-neutral { background-color: var(--pres-info-pill-bg); }
 
 .pres-gauge-marker {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background-color: var(--fg-main);
+  width: 3px;
+  margin-left: -1.5px;
+  background-color: var(--pres-bgt);
+  z-index: 3;
 }
 
 .pres-gauge-scale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.7rem;
-  font-weight: 600;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.pres-gauge-scale span:last-child {
+  text-align: right;
 }
 
 .pres-insight {
