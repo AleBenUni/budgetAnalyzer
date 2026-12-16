@@ -381,6 +381,45 @@ def apply_families(rows, params, families, mode="empty"):
         for row_id, val in ce_updates.items():
             if row_id in by_id:
                 by_id[row_id]["budget"] = val
+
+        # Propaga anche il Consuntivo (ricavi e consumo MP da famiglie, preservando le rettifiche di bilancio 2022)
+        groups = ("PF_P", "PF_A", "PF_V", "PCL", "MP")
+        rev_c = {g: 0.0 for g in groups}
+        extra_rev_c = 0.0
+        tot_cost_c = 0.0
+        cost_c_changed = len(families) != len(DEMO_RAW_FAM)
+        for f in families:
+            code = f["code"]
+            rc_eur = eff[code][4]
+            matched = next((g for g in groups if code == g or code.startswith(g + "_")), None)
+            if matched:
+                rev_c[matched] += rc_eur
+            else:
+                extra_rev_c += rc_eur
+            raw = DEMO_RAW_FAM.get(code)
+            if raw:
+                qc_same = round(f["q_cons"], 2) == round(raw["q_cons"], 2)
+                cc_same = round(f["c_cons"], 2) == round(raw["c_cons"] / raw["q_cons"], 2)
+                if qc_same and cc_same:
+                    tot_cost_c += raw["c_cons"]
+                else:
+                    tot_cost_c += f["q_cons"] * f["c_cons"]
+                    cost_c_changed = True
+            else:
+                tot_cost_c += f["q_cons"] * f["c_cons"]
+                cost_c_changed = True
+
+        ce_cons_updates = {
+            "a_ricavi_pf": round(rev_c["PF_P"] + rev_c["PF_A"] + rev_c["PF_V"] + extra_rev_c + 66_957.51, 2),
+            "a_ricavi_mp": round(rev_c["MP"], 2),
+            "a_ricavi_pcl": round(rev_c["PCL"], 2),
+        }
+        if cost_c_changed:
+            var_scorte_c = by_id["b_var_scorte"]["consuntivo"] if "b_var_scorte" in by_id else 0.0
+            ce_cons_updates["b_acquisto_mp"] = round(-(tot_cost_c + var_scorte_c), 2)
+        for row_id, val in ce_cons_updates.items():
+            if row_id in by_id:
+                by_id[row_id]["consuntivo"] = val
         return updated_rows, updated_params, energy
 
     # Modalità generica (/): scrive totale Ricavi su prima riga A e -Costi Variabili su prima riga B (Budget + Consuntivo se compilati)
