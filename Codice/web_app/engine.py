@@ -1821,18 +1821,29 @@ def compute_presentation(data):
         worst_m = min(fam_items, key=lambda x: x["dmarg"])
         best_m = max(fam_items, key=lambda x: x["dmarg"])
         a1_high = tot_dmarg < 0
+        if a1_high:
+            a1_text = f"Alzare i prezzi e ridurre gli sconti su {worst_m['label']} e aree in perdita; spingere le vendite sui prodotti più redditizi ({best_m['label']})."
+        elif worst_m["dmarg"] < 0:
+            a1_text = f"Margine complessivo sopra budget: consolidare la crescita su {best_m['label']} e recuperare lo scostamento residuo su {worst_m['label']}."
+        else:
+            a1_text = f"Tutte le famiglie sopra budget: difendere i listini e spingere il mix sulle linee più redditizie ({best_m['label']})."
         s5_actions.append({
             "priority": "Priorità Alta" if a1_high else "Opportunità",
             "sev": "high" if a1_high else "low",
             "title": "Pricing, Spread e Mix",
             "owner": "Commerciale & Acquisti · Breve termine",
-            "hero": _signed_short(worst_m["dmarg"], True),
+            "hero": _signed_short(worst_m["dmarg"], True) if worst_m["dmarg"] < 0 else _signed_short(tot_dmarg, True),
             "hero_sub": f"{worst_m['label']} (peggiore) · {best_m['label']} {_signed_short(best_m['dmarg'], True)}",
-            "action": f"Alzare i prezzi e ridurre gli sconti su {worst_m['label']} e aree in perdita; spingere le vendite sui prodotti più redditizi ({best_m['label']}).",
+            "action": a1_text,
             "_impact": abs(tot_dmarg),
         })
     else:
         a1_high = da < 0
+        a1_text = (
+            "Rivedere prezzi e sconti per linea di prodotto per recuperare il calo sul margine operativo lordo."
+            if a1_high
+            else "Ricavi sopra budget: difendere listini e mix commerciale per consolidare il margine operativo lordo."
+        )
         s5_actions.append({
             "priority": "Priorità Alta" if a1_high else "Monitoraggio",
             "sev": "high" if a1_high else "low",
@@ -1840,7 +1851,7 @@ def compute_presentation(data):
             "owner": "Commerciale · Breve termine",
             "hero": _signed_short(da, True),
             "hero_sub": f"Δ Ricavi · MOL {_short_eur(totals['E']['consuntivo'], True)}",
-            "action": "Rivedere prezzi e sconti per linea di prodotto per recuperare il calo sul margine operativo lordo.",
+            "action": a1_text,
             "_impact": abs(da),
         })
 
@@ -1875,6 +1886,11 @@ def compute_presentation(data):
 
     if en_compare:
         a3_neg = en_compare["css"] == "neg"
+        a3_text = (
+            "Bloccare parte dei prezzi di gas e luce con contratti fissi e ridurre i consumi di vapore per pagare meno CO₂."
+            if a3_neg
+            else "Spesa energetica sotto budget: consolidare l'efficienza sul vapore e bloccare parte delle tariffe gas/luce contro futuri rincari."
+        )
         s5_actions.append({
             "priority": "Priorità Media" if a3_neg else "Monitoraggio",
             "sev": "med" if a3_neg else "low",
@@ -1882,12 +1898,17 @@ def compute_presentation(data):
             "owner": "Operations & Acquisti · Medio termine",
             "hero": en_compare["delta_lbl"],
             "hero_sub": f"Cons {en_compare['cons_lbl']} vs Bgt {en_compare['bgt_lbl']}",
-            "action": "Bloccare parte dei prezzi di gas e luce con contratti fissi e ridurre i consumi di vapore per pagare meno CO₂.",
+            "action": a3_text,
             "_impact": abs(en_compare["delta"]),
         })
     else:
         dc = totals["C"]["consuntivo"] - totals["C"]["budget"]
         a3_neg = dc < 0
+        a3_text = (
+            "Ridurre gli sprechi su energia, materiali di consumo e lavorazioni per recuperare efficienza."
+            if a3_neg
+            else "Costi variabili sotto budget: mantenere il presidio su energia, consumabili e lavorazioni per consolidare l'efficienza."
+        )
         s5_actions.append({
             "priority": "Priorità Media" if a3_neg else "Monitoraggio",
             "sev": "med" if a3_neg else "low",
@@ -1895,11 +1916,21 @@ def compute_presentation(data):
             "owner": "Operations · Medio termine",
             "hero": _signed_short(dc, True),
             "hero_sub": "Scostamento Costi Variabili (C)",
-            "action": "Ridurre gli sprechi su energia, materiali di consumo e lavorazioni per recuperare efficienza.",
+            "action": a3_text,
             "_impact": abs(dc),
         })
 
     if mode == "demo":
+        usd_clause = (
+            f"; proteggere con coperture sul cambio il {format_it(usd_rev_pct, 1)}% di vendite a budget in dollari."
+            if usd_rev_pct > 0.05
+            else "."
+        )
+        a4_text = (
+            f"Tenere sotto controllo costi fissi e interessi bancari{usd_clause}"
+            if (d_fg + d_fin) < 0
+            else f"Costi fissi e oneri finanziari sotto budget: mantenere la disciplina sui costi di struttura{usd_clause}"
+        )
         s5_actions.append({
             "priority": "Presidio Continuo",
             "sev": "info",
@@ -1907,11 +1938,16 @@ def compute_presentation(data):
             "owner": "Finanza & Direzione · Continuo",
             "hero": _signed_short(d_fg + d_fin, True),
             "hero_sub": f"Fissi {_signed_short(d_fg)} · Interessi {_signed_short(d_fin)} · USD Bgt {format_it(usd_rev_pct, 1)}%",
-            "action": f"Tenere sotto controllo costi fissi e interessi bancari; proteggere con coperture sul cambio il {format_it(usd_rev_pct, 1)}% di vendite a budget in dollari.",
+            "action": a4_text,
             "_impact": abs(d_fg + d_fin),
         })
     else:
         a4_med = (d_fg < 0 or d_fin < 0)
+        a4_text = (
+            "Tenere sotto controllo i costi fissi di struttura e il peso degli interessi bancari sull'utile netto."
+            if a4_med
+            else "Costi fissi e interessi sotto budget: preservare la leva operativa e la solidità finanziaria."
+        )
         s5_actions.append({
             "priority": "Priorità Media" if a4_med else "Monitoraggio",
             "sev": "med" if a4_med else "low",
@@ -1919,7 +1955,7 @@ def compute_presentation(data):
             "owner": "Finanza & Direzione · Continuo",
             "hero": _signed_short(d_fg + d_fin, True),
             "hero_sub": f"Fissi {_signed_short(d_fg)} · Interessi {_signed_short(d_fin)}",
-            "action": "Tenere sotto controllo i costi fissi di struttura e il peso degli interessi bancari sull'utile netto.",
+            "action": a4_text,
             "_impact": abs(d_fg + d_fin),
         })
 
@@ -1987,7 +2023,11 @@ def compute_presentation(data):
             "origin": "Misto · Commerciale & Acquisti",
             "hero": _signed_short(tot_dmarg, True),
             "hero_sub": f"{worst_m_s6['label']} {_signed_short(worst_m_s6['dmarg'], True)} · Prz {_signed_short(tot_dprice)}",
-            "desc": "Se i prezzi di vendita continuano a scendere più in fretta del costo delle materie prime, il margine sparisce e si va in perdita.",
+            "desc": (
+                "Se i prezzi di vendita continuano a scendere più in fretta del costo delle materie prime, il margine sparisce e si va in perdita."
+                if r1_high
+                else "Margine MP sopra budget, ma se i prezzi tornano a scendere più in fretta delle materie prime la redditività si comprime rapidamente."
+            ),
             "_impact": abs(tot_dmarg),
         })
     else:
@@ -2054,6 +2094,12 @@ def compute_presentation(data):
         })
 
     if usd_rev_bgt > 0.005:
+        net_c = totals["NETTO"]["consuntivo"]
+        net_tail = (
+            f"l'utile netto ({_short_eur(net_c, True)}) si azzera."
+            if net_c > 0
+            else f"la perdita netta ({_short_eur(net_c, True)}) si aggrava ulteriormente."
+        )
         s6_risks.append({
             "title": "Cambio USD e Oneri",
             "level": "Rischio Medio",
@@ -2061,7 +2107,7 @@ def compute_presentation(data):
             "origin": "Esogeno · Finanza & Direzione",
             "hero": f"{format_it(usd_rev_pct, 1)}% Ric. Bgt",
             "hero_sub": f"{_short_eur(usd_rev_bgt, True)} USD Bgt · Fin./Str. {_signed_short(d_fin_str, True)}",
-            "desc": f"Quasi un quinto del fatturato a budget ({_short_eur(usd_rev_bgt, True)}) è in dollari: se il dollaro si indebolisce o salgono gli interessi bancari, l'utile netto ({_short_eur(totals['NETTO']['consuntivo'], True)}) si azzera.",
+            "desc": f"Quasi un quinto del fatturato a budget ({_short_eur(usd_rev_bgt, True)}) è in dollari: se il dollaro si indebolisce o salgono gli interessi bancari, {net_tail}",
             "_impact": abs(usd_rev_bgt),
         })
     else:
