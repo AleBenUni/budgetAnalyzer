@@ -977,6 +977,16 @@ def compute_presentation(data):
     div, unit = (1_000_000.0, "M€") if scale_ref >= 1_000_000 else ((1_000.0, "k€") if scale_ref >= 1_000 else (1.0, "€"))
     top_scaled = top_cmp / div
     bot_scaled = bot_cmp / div
+    def _fmt_tick(val, base_dec=0):
+        if abs(val) < 1e-9:
+            return "0"
+        dec = base_dec
+        while dec < 4 and abs(round(val, dec)) < 1e-9:
+            dec += 1
+        if dec == 0 and abs(val - round(val)) > 1e-6:
+            dec = 1
+        return format_it(val, dec)
+
     tick_dec = 0 if (top_scaled >= 4 and top_scaled % 4 == 0) else 1
     y_top1, y_bot1 = 30.0, 236.0
     h_tot1 = y_bot1 - y_top1
@@ -984,18 +994,19 @@ def compute_presentation(data):
         y_base1 = round(y_top1 + (top_cmp / (top_cmp + bot_cmp)) * h_tot1, 1)
         h_pos1 = max(1.0, y_base1 - y_top1)
         h_neg1 = max(1.0, y_bot1 - y_base1)
+        pos_dec = 1 if (top_scaled % 3 != 0 and tick_dec == 0) else tick_dec
         cmp_ticks = [
-            {"y": round(y_top1 + i * (h_pos1 / 3), 1), "label": format_it(top_scaled * (3 - i) / 3, tick_dec)}
+            {"y": round(y_top1 + i * (h_pos1 / 3), 1), "label": _fmt_tick(top_scaled * (3 - i) / 3, pos_dec)}
             for i in range(4)
-        ] + [
-            {"y": round(y_base1 + h_neg1, 1), "label": f"-{format_it(bot_scaled, tick_dec)}"},
         ]
+        if h_neg1 >= 12.0:
+            cmp_ticks.append({"y": round(y_base1 + h_neg1, 1), "label": f"-{_fmt_tick(bot_scaled, tick_dec)}"})
     else:
         y_base1 = y_bot1
         h_pos1 = h_tot1
         h_neg1 = 0.0
         cmp_ticks = [
-            {"y": round(y_top1 + i * (h_pos1 / 4), 1), "label": format_it(top_scaled * (4 - i) / 4, tick_dec)}
+            {"y": round(y_top1 + i * (h_pos1 / 4), 1), "label": _fmt_tick(top_scaled * (4 - i) / 4, tick_dec)}
             for i in range(5)
         ]
     cmp_bars = []
@@ -1049,9 +1060,9 @@ def compute_presentation(data):
         pct_ticks = [
             {"y": round(y_top1 + i * (h_pos_p / 2), 1), "label": str(100 - i * 50)}
             for i in range(3)
-        ] + [
-            {"y": round(y_base_p + h_neg_p, 1), "label": f"-{int(round(bot_pct))}"},
         ]
+        if h_neg_p >= 12.0:
+            pct_ticks.append({"y": round(y_base_p + h_neg_p, 1), "label": f"-{_fmt_tick(bot_pct, 0)}"})
     else:
         y_base_p = y_bot1
         h_pos_p = h_tot1
