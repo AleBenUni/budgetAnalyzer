@@ -69,7 +69,7 @@ Per capire cosa ha causato il calo dell'EBITDA da `1,97` a `1,37 milioni €` (`
 Per riportare la redditività sui livelli attesi servono quattro interventi mirati:
 
 1. **Difendere i margini sui listini (Priorità alta · Breve termine · Commerciale & Acquisti):** intervenire subito su Acriliche e Conto Lavorazione rivedendo listini e sconti, e spingere le vendite sui prodotti che tengono meglio i margini, come le Viniliche.
-2. **Smaltire il magazzino (Priorità alta · Breve termine · Produzione & Supply Chain):** allineare la produzione agli ordini reali per vendere i `3 milioni €` di scorte accumulate e trasformarle di nuovo in liquidità.
+2. **Smaltire il magazzino (Priorità alta · Breve termine · Produzione & Supply Chain):** ridurre i nuovi acquisti per consumare le scorte di materie prime (`2,50 milioni €`) e vendere i prodotti finiti già in casa (`500 mila €`), trasformando i `3 milioni €` di stock in liquidità.
 3. **Stabilizzare i costi energetici (Priorità media · Medio termine · Operations & Acquisti):** bloccare una parte dei prezzi di gas ed elettricità con contratti a tariffa fissa e ridurre i consumi di vapore, risparmiando sia sul metano sia sulle quote CO₂.
 4. **Controllare spese fisse e cambio dollaro (Priorità media · Continuo · Finanza & Direzione):** tenere sotto controllo i costi di struttura e gli oneri finanziari, proteggendo dal rischio di cambio il `18,7%` del fatturato che viene incassato in dollari americani.
 

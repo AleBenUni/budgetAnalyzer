@@ -1852,7 +1852,7 @@ def compute_presentation(data):
             "owner": "Produzione & Supply Chain · Breve termine",
             "hero": _signed_short(tot_mag, True),
             "hero_sub": f"MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)}",
-            "action": f"Produrre meno e vendere i {_short_eur(tot_mag, True)} di scorte già in magazzino per trasformarle di nuovo in liquidità.",
+            "action": f"Ridurre i nuovi acquisti per consumare le scorte MP e vendere i prodotti finiti già in casa ({_short_eur(tot_mag, True)}), liberando liquidità.",
             "_impact": abs(tot_mag),
         })
     else:
