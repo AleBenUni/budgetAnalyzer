@@ -1969,8 +1969,13 @@ def compute_presentation(data):
             f"volumi e mix avrebbero portato l'EBITDA a {flex_wf['eb_flex_mix_lbl']}; "
             if flex_wf and flex_wf["eb_flex_mix"] > totals["H"]["budget"] else ""
         )
+        net_phrase = (
+            f"l'azienda resta in utile ({_short_eur(totals['NETTO']['consuntivo'], True)})"
+            if totals["NETTO"]["consuntivo"] > 0
+            else f"l'azienda chiude in perdita ({_short_eur(totals['NETTO']['consuntivo'], True)})"
+        )
         s5_insight = (
-            f"Sintesi direzionale: {flex_note}l'azienda resta in utile ({_short_eur(totals['NETTO']['consuntivo'], True)}), "
+            f"Sintesi direzionale: {flex_note}{net_phrase}, "
             f"ma per riportare l'EBITDA verso il target ({_short_eur(totals['H']['budget'], True)}) servono interventi mirati su spread prezzi/MP, rotazione scorte ed efficienza energetica."
         )
     else:
@@ -2024,7 +2029,7 @@ def compute_presentation(data):
             "hero": _signed_short(tot_dmarg, True),
             "hero_sub": f"{worst_m_s6['label']} {_signed_short(worst_m_s6['dmarg'], True)} · Prz {_signed_short(tot_dprice)}",
             "desc": (
-                "Se i prezzi di vendita continuano a scendere più in fretta del costo delle materie prime, il margine sparisce e si va in perdita."
+                f"Se i prezzi di vendita continuano a scendere più in fretta delle materie prime (critico su {worst_m_s6['label']}), il margine sparisce e si va in perdita."
                 if r1_high
                 else "Margine MP sopra budget, ma se i prezzi tornano a scendere più in fretta delle materie prime la redditività si comprime rapidamente."
             ),
@@ -2039,11 +2044,21 @@ def compute_presentation(data):
             "origin": "Misto · Commerciale",
             "hero": _signed_short(da, True),
             "hero_sub": f"MOL Consuntivo {_short_eur(totals['E']['consuntivo'], True)}",
-            "desc": "Un ulteriore calo di volumi o prezzi riduce rapidamente il margine operativo e mette a rischio la copertura dei costi fissi.",
+            "desc": (
+                "Un ulteriore calo di volumi o prezzi riduce rapidamente il margine operativo e mette a rischio la copertura dei costi fissi."
+                if r1_high
+                else "Ricavi sopra budget: un'inversione di volumi o prezzi comprimerebbe rapidamente il margine operativo."
+            ),
             "_impact": abs(da),
         })
 
     if tot_mag > 0.005:
+        if scorte_delta > 0.005 and var_pf_delta > 0.005:
+            mag_what = "scorte MP e PF"
+        elif scorte_delta > 0.005:
+            mag_what = "materie prime ferme a scorta"
+        else:
+            mag_what = "prodotti finiti invenduti"
         s6_risks.append({
             "title": "Liquidità e Scorte",
             "level": "Rischio Alto",
@@ -2051,7 +2066,7 @@ def compute_presentation(data):
             "origin": "Endogeno · Produzione & Supply Chain",
             "hero": f"{format_it(mag_vs_eb, 0)}% EBITDA" if mag_vs_eb is not None else _signed_short(tot_mag, True),
             "hero_sub": f"Stock {_signed_short(tot_mag, True)} (MP {_signed_short(scorte_delta)} · PF {_signed_short(var_pf_delta)})",
-            "desc": f"{_short_eur(tot_mag, True)} di merce ferma in magazzino bloccano liquidità vitale ed espongono l'azienda al rischio di svalutazione delle scorte.",
+            "desc": f"{_short_eur(tot_mag, True)} di {mag_what} in magazzino bloccano liquidità vitale ed espongono l'azienda al rischio di svalutazione.",
             "_impact": abs(tot_mag),
         })
     else:
@@ -2063,12 +2078,21 @@ def compute_presentation(data):
             "origin": "Esogeno · Acquisti",
             "hero": _signed_short(db, True),
             "hero_sub": f"Cons {_short_eur(abs(totals['B']['consuntivo']), True)}",
-            "desc": "Rincari improvvisi delle materie prime non trasferiti subito sui listini comprimono direttamente la marginalità lorda.",
+            "desc": (
+                "Costi materie prime sopra budget: ulteriori rincari non trasferiti sui listini comprimono direttamente la marginalità lorda."
+                if r2_high
+                else "Costi materie prime sotto budget, ma rincari improvvisi non trasferiti sui listini comprimono subito la marginalità lorda."
+            ),
             "_impact": abs(db),
         })
 
     if en_compare:
         r3_high = en_compare["css"] == "neg"
+        r3_desc = (
+            f"Spesa energetica sopra budget ({en_compare['delta_lbl']}): restando esposti a gas, luce e permessi CO₂ ({_short_eur(co2_bgt, True)} a budget), nuovi rincari erodono subito l'utile."
+            if r3_high
+            else f"Spesa energetica sotto budget ({en_compare['delta_lbl']}), ma l'esposizione a gas, luce e permessi CO₂ ({_short_eur(co2_bgt, True)} a budget) resta sensibile a nuovi rincari."
+        )
         s6_risks.append({
             "title": "Energia e Quote CO₂",
             "level": "Rischio Alto" if r3_high else "Rischio Medio",
@@ -2076,7 +2100,7 @@ def compute_presentation(data):
             "origin": "Esogeno · Operations & Acquisti",
             "hero": en_compare["cons_lbl"],
             "hero_sub": f"{en_compare['delta_lbl']} vs Bgt · CO₂ Bgt {_short_eur(co2_bgt, True)}",
-            "desc": f"Restando esposti a gas, luce e permessi CO₂ ({_short_eur(co2_bgt, True)} a budget, non ancora contabilizzati a consuntivo), un nuovo rincaro erode subito l'utile.",
+            "desc": r3_desc,
             "_impact": abs(en_compare["delta"]),
         })
     else:
@@ -2089,7 +2113,11 @@ def compute_presentation(data):
             "origin": "Misto · Operations",
             "hero": _signed_short(dc, True),
             "hero_sub": "Scostamento Costi Variabili (C)",
-            "desc": "Aumenti nei costi unitari di energia, consumabili o lavorazioni riducono subito il margine per ogni unità prodotta.",
+            "desc": (
+                "Costi variabili sopra budget: ulteriori aumenti unitari su energia, consumabili o lavorazioni riducono subito il margine per unità."
+                if r3_high
+                else "Costi variabili sotto budget: monitorare energia, consumabili e lavorazioni per evitare derive nei costi unitari."
+            ),
             "_impact": abs(dc),
         })
 
@@ -2107,7 +2135,7 @@ def compute_presentation(data):
             "origin": "Esogeno · Finanza & Direzione",
             "hero": f"{format_it(usd_rev_pct, 1)}% Ric. Bgt",
             "hero_sub": f"{_short_eur(usd_rev_bgt, True)} USD Bgt · Fin./Str. {_signed_short(d_fin_str, True)}",
-            "desc": f"Quasi un quinto del fatturato a budget ({_short_eur(usd_rev_bgt, True)}) è in dollari: se il dollaro si indebolisce o salgono gli interessi bancari, {net_tail}",
+            "desc": f"Il {format_it(usd_rev_pct, 1)}% del fatturato a budget ({_short_eur(usd_rev_bgt, True)}) è in dollari: se il dollaro si indebolisce o salgono gli interessi bancari, {net_tail}",
             "_impact": abs(usd_rev_bgt),
         })
     else:
@@ -2119,7 +2147,11 @@ def compute_presentation(data):
             "origin": "Endogeno · Finanza & Direzione",
             "hero": _signed_short(d_fg + d_fin_str, True),
             "hero_sub": f"Fissi {_signed_short(d_fg)} · Fin./Str. {_signed_short(d_fin_str)}",
-            "desc": "Costi fissi rigidi e interessi bancari in crescita riducono il margine di sicurezza e comprimono rapidamente l'utile netto.",
+            "desc": (
+                "Costi fissi e oneri finanziari sopra budget riducono il margine di sicurezza e comprimono rapidamente l'utile netto."
+                if r4_med
+                else "Costi fissi e gestione finanziaria sotto budget: preservare la disciplina di struttura per proteggere l'utile netto."
+            ),
             "_impact": abs(d_fg + d_fin_str),
         })
 
@@ -2134,8 +2166,13 @@ def compute_presentation(data):
         s6_insight = "Compila il Conto Economico nel Modello Dati per identificare automaticamente i rischi principali e le relative azioni di mitigazione."
     elif dh < 0:
         mag_phrase = f"proteggere la cassa dall'accumulo scorte ({_signed_short(tot_mag, True)}) e " if tot_mag > 0.005 else ""
+        net_s6 = (
+            f"l'azienda chiude in utile ({_short_eur(totals['NETTO']['consuntivo'], True)}) ma con margine di sicurezza ridotto"
+            if totals["NETTO"]["consuntivo"] > 0
+            else f"l'azienda chiude in perdita ({_short_eur(totals['NETTO']['consuntivo'], True)})"
+        )
         s6_insight = (
-            f"Profilo di rischio: l'azienda chiude in utile ({_short_eur(totals['NETTO']['consuntivo'], True)}) ma con margine di sicurezza ridotto; "
+            f"Profilo di rischio: {net_s6}; "
             f"priorità a {mag_phrase}stabilizzare spread prezzi/MP, coperture energetiche e gestione finanziaria."
         )
     else:
