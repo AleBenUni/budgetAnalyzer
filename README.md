@@ -55,9 +55,11 @@ budgetAnalyzer/
 │   ├── discorso_presentazione.md  # Traccia presentazione orale e glossario
 │   └── scg_project.xlsx           # File Excel di riferimento FAR Polymers s.r.l. (2022)
 ├── CHANGELOG.md
+├── LICENSE
 └── README.md
 ```
 
 ## Licenza e crediti
 
-Nessun file `LICENSE` è attualmente presente nella repository.
+Distribuito con licenza **GNU General Public License v3.0 (GPLv3)** — vedi il file [LICENSE](./LICENSE) per il testo completo.  
+Copyright © 2026 Alessandro Benigni.
